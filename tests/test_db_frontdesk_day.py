@@ -85,7 +85,7 @@ def test_front_desk_day_on_the_demo_data(
     assert "Bill of Supply" in printed and "999316" in printed and UTR in printed
     assert f"Referred by: {referrer.name}" in printed
     labels = db_client.get(f"/frontdesk/visits/{visit.id}/labels").text
-    assert labels.count('<section class="label"') == 3 and "Container not set" not in labels
+    assert labels.count('<section class="sample-label"') == 3 and "Container not set" not in labels
 
     samples = seeded.scalars(select(Sample).where(Sample.visit_id == visit.id)).all()
     for tube in samples:
