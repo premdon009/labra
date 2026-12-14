@@ -14,7 +14,7 @@
       <td>{{ u.full_name }}</td>
       <td>{{ u.username }}</td>
       <td>{{ 'Yes' if u.can_login else 'No' }}</td>
-      <td>{% if u.is_active %}<span class="badge">Active</span>{% else %}<span class="badge-outline">Left</span>{% endif %}</td>
+      <td>{% if u.is_active %}<span class="badge">Active</span>{% else %}<span class="badge" data-variant="outline">Left</span>{% endif %}</td>
       <td>{% if can_edit %}<a href="/admin/users/{{ u.id }}">Edit</a>{% endif %}</td>
     </tr>
     {% else %}

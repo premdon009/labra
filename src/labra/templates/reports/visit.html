@@ -4,7 +4,7 @@
 {% block content %}
 <div class="page-head">
   <h1>Report <span class="muted">{{ planned.patient.full_name }} · {{ planned.visit.visit_no }}</span></h1>
-  <a class="btn-outline" href="/lab/visits/{{ planned.visit.id }}">Back to the results</a>
+  <a class="btn" data-variant="outline" href="/lab/visits/{{ planned.visit.id }}">Back to the results</a>
 </div>
 {% if versions %}
 <section aria-labelledby="h-versions">
@@ -14,7 +14,7 @@
     <tbody>
       {% for report, released_by in versions %}
       <tr>
-        <td>{{ report.report_no }} v{{ report.version }}{% if report.is_partial %} <span class="badge-outline">Partial</span>{% endif %}{% if report.amendment_reason %} <span class="badge-outline">Amended</span>{% endif %}</td>
+        <td>{{ report.report_no }} v{{ report.version }}{% if report.is_partial %} <span class="badge" data-variant="outline">Partial</span>{% endif %}{% if report.amendment_reason %} <span class="badge" data-variant="outline">Amended</span>{% endif %}</td>
         <td>{{ kinds[report.kind] }}</td>
         <td>{{ report.released_at|local_time }}</td>
         <td>{{ released_by }}</td>
@@ -26,7 +26,7 @@
   </table>
 </section>
 {% endif %}
-{% if errors.get('release') %}<div class="alert-destructive" role="alert"><p>{{ errors.release }}</p></div>{% endif %}
+{% if errors.get('release') %}<div class="alert" data-variant="destructive" role="alert"><p>{{ errors.release }}</p></div>{% endif %}
 {% if planned.has_outside %}
 <section aria-labelledby="h-mode">
   <h2 id="h-mode">Outside lab results</h2>
@@ -41,7 +41,7 @@
       <label><input type="radio" name="mode" value="{{ value }}"{% if value == planned.mode %} checked{% endif %}> {{ label }}</label>
       {% endfor %}
     </fieldset>
-    <div class="form-actions"><button type="submit" class="btn-outline">Save the choice</button></div>
+    <div class="form-actions"><button type="submit" class="btn" data-variant="outline">Save the choice</button></div>
   </form>
   {% endif %}
 </section>
@@ -55,7 +55,7 @@
   <p class="muted">Every test you can report is on the current version. A test signed off later is released as the next version.</p>
   {% endif %}
   {% if planned.problems %}
-  <div class="alert-destructive" role="alert">
+  <div class="alert" data-variant="destructive" role="alert">
     <h3>This report can't be released yet</h3>
     <ul>{% for problem in planned.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
   </div>

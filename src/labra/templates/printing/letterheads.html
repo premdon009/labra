@@ -11,7 +11,7 @@
     <tr>
       <td>{{ row.branch.code }} · {{ row.branch.name }}</td>
       <td>{{ k.label }}</td>
-      <td>{% if k.published %}Version {{ k.published.version }}, {{ k.published.published_at | local_time('%d %b %Y') }}{% else %}<span class="badge-outline">Built-in header</span>{% endif %}</td>
+      <td>{% if k.published %}Version {{ k.published.version }}, {{ k.published.published_at | local_time('%d %b %Y') }}{% else %}<span class="badge" data-variant="outline">Built-in header</span>{% endif %}</td>
       <td>{% if k.draft %}<span class="badge">Draft</span>{% else %}—{% endif %}</td>
       <td><a href="/admin/letterheads/{{ row.branch.id }}/{{ k.doc_kind }}">Open</a></td>
     </tr>

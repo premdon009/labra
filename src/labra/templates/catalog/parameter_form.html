@@ -13,7 +13,7 @@
 
 <p><a href="/admin/catalog/tests/{{ test.id }}">Back to {{ test.name }}</a></p>
 
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
 
 <form method="post" action="/admin/catalog/parameters">
 
@@ -102,7 +102,7 @@
 
   <div class="form-actions">
     <button type="submit" class="btn">Save</button>
-    <a class="btn-outline" href="/admin/catalog/tests/{{ test.id }}">Cancel</a>
+    <a class="btn" data-variant="outline" href="/admin/catalog/tests/{{ test.id }}">Cancel</a>
   </div>
 
   {% endif %}
@@ -114,7 +114,7 @@
 <div class="page-head">
   <h2>Reference ranges</h2>
 
-  {% if can_edit %}<a class="btn-outline" href="/admin/catalog/parameters/{{ parameter.id }}/ranges/new">Add range</a>{% endif %}
+  {% if can_edit %}<a class="btn" data-variant="outline" href="/admin/catalog/parameters/{{ parameter.id }}/ranges/new">Add range</a>{% endif %}
 
 </div>
 <table class="table">
@@ -129,7 +129,7 @@
       <td>{{ condition_label(r.condition) }}</td>
       <td>{{ r.display_text or limits(r.low, r.high) }}</td>
       <td>{{ limits(r.critical_low, r.critical_high) }}</td>
-      <td>{% if r.is_active %}{{ approval(r) }}{% else %}<span class="badge-outline">Not in use</span>{% endif %}</td>
+      <td>{% if r.is_active %}{{ approval(r) }}{% else %}<span class="badge" data-variant="outline">Not in use</span>{% endif %}</td>
       <td><a href="/admin/catalog/ranges/{{ r.id }}">Open</a></td>
     </tr>
 

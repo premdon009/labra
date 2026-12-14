@@ -33,7 +33,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 3. **Release gate:** the pilot tag can't be created while any `W`, `M` or gate-P `EC` item is still open. The script checks this. A pilot candidate (`v0.1.0rcN`) skips W09, W11, W12 and EC-G02, which can only close on or after it (W47).
 4. **Later, mirror to GitHub Issues + Projects (X34).** While it's a one-person project, the markdown table is faster, works offline and gets reviewed in PRs. When outside contributors arrive, open one issue per open ID (e.g. `[X15] Culture & sensitivity`) on a Projects board, and decide in an ADR whether the issues or this file is the source of truth. Not now.
 
-**Progress** (maintained by the script): Work 44/51 · Minimal 43/44 · After pilot (P2) 3/12 · Checklist gate P 52/61 · gate 1 0/31
+**Progress** (maintained by the script): Work 44/55 · Minimal 43/44 · After pilot (P2) 3/14 · Checklist gate P 52/61 · gate 1 0/31
 
 **Gate `P2`** (owner, 2026-10-08, pilot-first cut, §18.2): the item is part of the minimal version but is built in the first release *after* the pilot. The pilot tag is checked against gate `P` only. `P2` items must be done before the first tagged release after the pilot.
 
@@ -94,6 +94,12 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~W50~~ | ~~The log scrubber no longer cuts a 10-digit run out of a request ID's hex as if it were a phone, which left some request IDs in the logs unmatchable to the error page~~ | P | done | 2026-11-19 · 6ba4c5f |
 | ~~W51~~ | ~~On the new-visit screen the consent tick box stays a tick box: it was stretched to the full width of its column, which squeezed the consent text to a word a line and grew the foot until it covered the patient's sex and date of birth at 1366 x 768~~ | P | done | 2026-11-19 · 88fbc0b |
 | ~~W52~~ | ~~filelock 4.3.3 in the lock: 4.2.4 had thirty published advisories (fixed in 4.3.0), which failed the audit stage once W21's pypdf and opentelemetry-api fixes were in~~ | P | done | 2026-12-14 · dd45e49 |
+| W53 | The 50 × 25 mm sample label stacks barcode, sample number, patient, container and tests: it no longer takes Basecoat's `.label` (a flex row for form labels), which cut the sample number to a few characters on paper | P | doing | |
+| W54 | Buttons, badges and alerts use Basecoat 1.0's `data-variant` and `data-size` attributes instead of the 0.x class names (`btn-outline`, `alert-destructive`, …) that 1.0.2 no longer has, so secondary and destructive buttons and error alerts are styled again; a test fails on any component class or variant the stylesheets don't define | P | doing | |
+| W55 | The app's pages have base type (headings, `<dl>` labels, underlined links, smaller field hints), and the test catalog's menu is a row of buttons like the owner tabs instead of a column of links with stray dots | P | doing | |
+| W56 | New visit: the sticky footer stays short over the patient and visit fields: the consent line spans the footer (its tick box stays a tick box since W51, radios too) and the payment hint is shorter | P | doing | |
+| W57 | The demo seed approves its reference ranges and prices every seeded test, so a demo can release a report; the release page is today the first place that says a range is unapproved | P2 | todo | |
+| W58 | Small layout fixes from the 2026-12-14 walkthrough: Collect samples' two fields at one height, the Settings table fits 1366 px, and the report visit page doesn't show "Holds: Every test" beside a Partial badge | P2 | todo | |
 | ~~M01~~ | ~~Login and roles~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.1~~ | ~~Permission switches per role (`role_permission`)~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.2~~ | ~~Staff without login (collected/delivered by)~~ | P | done | 2026-10-09 · 635a0db |

@@ -16,7 +16,7 @@
 
 <p><a href="/admin/catalog/tests/{{ test.id }}">Back to {{ test.name }}</a></p>
 
-{% if errors %}<div class="alert-destructive" role="alert"><h2>That change was not saved. See the highlighted row.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>That change was not saved. See the highlighted row.</h2></div>{% endif %}
 
 <h2>Methods</h2>
 <p class="muted">How the lab runs this test. The default is printed on the report unless the technician picks another.</p>
@@ -42,7 +42,7 @@
 
           <input type="hidden" name="method_id" value="{{ m.id }}">
           <input type="hidden" name="row_version" value="{{ m.row_version }}">
-          <button type="submit" class="btn-sm-outline">Save</button>
+          <button type="submit" class="btn" data-size="sm" data-variant="outline">Save</button>
         </form>
 
         {% endif %}
@@ -68,7 +68,7 @@
   <label class="label" for="f-new-method">New method</label>
   <input class="input" id="f-new-method" name="name" required placeholder="Westergren">
   <label class="label"><input class="input" type="checkbox" name="is_default" value="true"> Default</label>
-  <button type="submit" class="btn-outline">Add method</button>
+  <button type="submit" class="btn" data-variant="outline">Add method</button>
 </form>
 
 {{ error('name', 'method-new') }}
@@ -104,7 +104,7 @@
           <input type="hidden" name="test_id" value="{{ test.id }}">
           <input type="hidden" name="row_version" value="{{ p.row_version }}">
           <input type="hidden" name="back" value="{{ back }}">
-          <button type="submit" class="btn-sm-outline">Save</button>
+          <button type="submit" class="btn" data-size="sm" data-variant="outline">Save</button>
         </form>
 
         {% endif %}
@@ -139,7 +139,7 @@
     <textarea class="textarea" id="f-new-text" name="text" rows="2" required></textarea>
     {{ error('text', 'preset-new') }}
   </div>
-  <div class="form-actions"><button type="submit" class="btn-outline">Add preset</button></div>
+  <div class="form-actions"><button type="submit" class="btn" data-variant="outline">Add preset</button></div>
 </form>
 
 {% endif %}

@@ -4,11 +4,11 @@
 {% block content %}
 <div class="page-head">
   <h1>Settings</h1>
-  <a class="btn-outline" href="/admin/settings/numbering">Number formats</a>
-  <a class="btn-outline" href="/admin/settings/currency">Currency</a>
-  <a class="btn-outline" href="/admin/settings/consent">Consent notice</a>
+  <a class="btn" data-variant="outline" href="/admin/settings/numbering">Number formats</a>
+  <a class="btn" data-variant="outline" href="/admin/settings/currency">Currency</a>
+  <a class="btn" data-variant="outline" href="/admin/settings/consent">Consent notice</a>
 </div>
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Some settings were not saved.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Some settings were not saved.</h2></div>{% endif %}
 {% if no_place_of_supply %}
 <div class="alert" role="status">
   <h2>Bills from {{ no_place_of_supply|join(', ') }} will print no place of supply</h2>

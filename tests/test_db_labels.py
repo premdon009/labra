@@ -50,7 +50,7 @@ def test_labels_one_per_container(
     sheet = db_client.get(f"/frontdesk/visits/{visit.id}/labels").text
 
     assert len(samples) == 3
-    assert sheet.count('<section class="label"') == 3
+    assert sheet.count('<section class="sample-label"') == 3
     for sample in samples:
         assert re.fullmatch(r"B2\d{4}\d{6}", sample.sample_no)
         assert f'aria-label="Barcode {sample.sample_no}"' in sheet

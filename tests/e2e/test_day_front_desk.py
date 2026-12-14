@@ -86,6 +86,8 @@ def test_the_foot_leaves_the_patient_fields_in_view(page: "Page") -> None:
 @pytest.mark.e2e
 @pytest.mark.item("M18")
 @pytest.mark.item("M08")
+@pytest.mark.item("W53")
+@pytest.mark.item("W56")
 @pytest.mark.item("EC-J01")
 @pytest.mark.item("EC-J02")
 @pytest.mark.item("EC-J03")
@@ -166,6 +168,9 @@ def test_front_desk_day_with_keys_only(page: "Page", committed_engine: Engine) -
     save = page.locator("#visit-save").bounding_box()
     assert save is not None and save["y"] + save["height"] <= VIEWPORT["height"]
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    # Ticking consent doesn't stretch the sticky footer over the fields above it.
+    foot = page.locator(".visit-foot").bounding_box()
+    assert foot is not None and foot["height"] < 160, foot
 
     # Save prints the bill, then the labels, then shows the visit.
     keys.press("Alt+KeyS")
@@ -175,8 +180,17 @@ def test_front_desk_day_with_keys_only(page: "Page", committed_engine: Engine) -
     assert page.evaluate("window.printed") == 1
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.wait_for_url(re.compile(r"/frontdesk/visits/[^/]+/labels\?print=1$"))
-    expect(page.locator("section.label")).to_have_count(3)
-    expect(page.locator("section.label svg rect").first).to_be_attached()
+    expect(page.locator("section.sample-label")).to_have_count(3)
+    expect(page.locator("section.sample-label svg rect").first).to_be_attached()
+    # On paper a label stacks the barcode over the sample number, which fits in full.
+    page.emulate_media(media="print")
+    label = page.locator("section.sample-label").first
+    bars = label.locator("svg").bounding_box()
+    number = label.locator(".label-no").bounding_box()
+    assert bars is not None and number is not None
+    assert bars["y"] + bars["height"] <= number["y"], (bars, number)
+    assert label.locator(".label-no").evaluate("e => e.scrollWidth <= e.clientWidth")
+    page.emulate_media(media="screen")
     assert page.evaluate("window.printed") == 1
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     page.wait_for_url(re.compile(r"/frontdesk/visits/[^/?]+$"))

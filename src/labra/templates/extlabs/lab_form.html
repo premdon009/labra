@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head"><h1>{{ lab.name if editing else 'Add external lab' }}</h1></div>
 <p><a href="/admin/external-labs">Back to external labs</a></p>
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
 {% if can_edit %}
 <form method="post" action="/admin/external-labs">
   {{ csrf(csrf_token) }}
@@ -29,7 +29,7 @@
   {% if editing %}<p>{{ checkbox('is_active', 'We still send tests to this lab', values.is_active if values else True) }}</p>{% endif %}
   <div class="form-actions">
     <button type="submit" class="btn" {{ keys('alt+s') }}>Save</button>
-    <a class="btn-outline" href="/admin/external-labs">Cancel</a>
+    <a class="btn" data-variant="outline" href="/admin/external-labs">Cancel</a>
   </div>
 </form>
 {% else %}
@@ -60,7 +60,7 @@
         {% if can_edit %}
         <form method="post" action="/admin/external-labs/{{ lab.id }}/rates/{{ r.rate.id }}/end">
           {{ csrf(csrf_token) }}
-          <button type="submit" class="btn-sm-outline">Stop sending</button>
+          <button type="submit" class="btn" data-size="sm" data-variant="outline">Stop sending</button>
         </form>
         {% endif %}
       </td>

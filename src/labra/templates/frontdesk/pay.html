@@ -3,7 +3,7 @@
 {% block title %}Take payment{% endblock %}
 {% block content %}
 <div class="page-head"><h1>Take payment · bill {{ bill.bill_no }}</h1></div>
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
 <p>{{ bill.recipient_name }} · net {{ bill.net|money(fmt) }} · paid {{ bill.paid|money(fmt) }} · <strong>due {{ (bill.net - bill.paid)|money(fmt) }}</strong></p>
 {% if bill.status != 'open' %}
 <p>{{ 'This bill is cancelled.' if bill.status == 'cancelled' else 'This bill is fully paid.' }} <a href="/frontdesk/visits/{{ bill.visit_id }}">Back to the visit</a></p>
@@ -30,7 +30,7 @@
   </div>
   <div class="form-actions">
     <button type="submit" class="btn" {{ keys('alt+s') }}>Save and print receipt <kbd>Alt+S</kbd></button>
-    <a class="btn-outline" href="/frontdesk/dues">Back to dues</a>
+    <a class="btn" data-variant="outline" href="/frontdesk/dues">Back to dues</a>
   </div>
 </form>
 {% endif %}

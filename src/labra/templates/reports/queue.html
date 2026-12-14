@@ -27,7 +27,7 @@
   <tbody>
     {% for item in released %}
     <tr>
-      <td>{{ item.report_no }} v{{ item.version }}{% if item.is_partial %} <span class="badge-outline">Partial</span>{% endif %}</td>
+      <td>{{ item.report_no }} v{{ item.version }}{% if item.is_partial %} <span class="badge" data-variant="outline">Partial</span>{% endif %}</td>
       <td>{{ item.patient_name }}</td>
       <td>{{ item.visit_no }}</td>
       <td>{{ item.released_at|local_time }}</td>

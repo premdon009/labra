@@ -4,7 +4,7 @@
 {% block title %}{{ 'Edit staff' if editing else 'Add staff' }}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>{{ 'Edit ' ~ user.full_name if editing else 'Add staff' }}</h1></div>
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
 <form method="post" action="/admin/users">
   {{ csrf(csrf_token) }}
   <input type="hidden" name="user_id" value="{{ user.id if editing else '' }}">
@@ -49,7 +49,7 @@
   </table>
   <div class="form-actions">
     <button type="submit" class="btn">Save</button>
-    <a class="btn-outline" href="/admin/users">Cancel</a>
+    <a class="btn" data-variant="outline" href="/admin/users">Cancel</a>
   </div>
 </form>
 {% if editing %}
@@ -68,13 +68,13 @@
     <p class="muted">PNG or JPEG, up to 5 MB. Sign in dark ink on white paper; a PNG with a clear background prints best. It is made into a new PNG of at most 600 by 200 pixels.</p>
     {% if errors.signature %}<p class="field-error" id="e-signature">{{ errors.signature }}</p>{% endif %}
   </div>
-  <div class="form-actions"><button type="submit" class="btn-outline">Upload</button></div>
+  <div class="form-actions"><button type="submit" class="btn" data-variant="outline">Upload</button></div>
 </form>
 {% if signature %}
 <form method="post" action="/admin/users/{{ user.id }}/signature/remove">
   {{ csrf(csrf_token) }}
   <input type="hidden" name="row_version" value="{{ user.row_version }}">
-  <button type="submit" class="btn-sm-outline">Remove the signature</button>
+  <button type="submit" class="btn" data-size="sm" data-variant="outline">Remove the signature</button>
 </form>
 {% endif %}
 {% endif %}

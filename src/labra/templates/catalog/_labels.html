@@ -30,19 +30,17 @@
 {%- endmacro %}
 
 {% macro approval(r) -%}
-{% if r.approved_at %}<span class="badge">Approved</span>{% else %}<span class="badge-destructive">Waiting for approval</span>{% endif %}
+{% if r.approved_at %}<span class="badge">Approved</span>{% else %}<span class="badge" data-variant="destructive">Waiting for approval</span>{% endif %}
 {%- endmacro %}
 
 {% macro status(active, on='Active', off='Not in use') -%}
-{% if active %}<span class="badge">{{ on }}</span>{% else %}<span class="badge-outline">{{ off }}</span>{% endif %}
+{% if active %}<span class="badge">{{ on }}</span>{% else %}<span class="badge" data-variant="outline">{{ off }}</span>{% endif %}
 {%- endmacro %}
 
 {% macro catalog_menu(current) -%}
-<p class="stack">
-  <a {% if current == 'tests' %}aria-current="page"{% endif %} href="/admin/catalog">Tests</a> ·
-  <a {% if current == 'packages' %}aria-current="page"{% endif %} href="/admin/catalog/packages">Packages</a> ·
-  <a {% if current == 'departments' %}aria-current="page"{% endif %} href="/admin/catalog/departments">Departments and specimens</a> ·
-  <a {% if current == 'ranges' %}aria-current="page"{% endif %} href="/admin/catalog/ranges">Ranges to approve</a> ·
-  <a {% if current == 'presets' %}aria-current="page"{% endif %} href="/admin/catalog/presets">Comment presets</a>
-</p>
+<nav class="form-actions" aria-label="Test catalog">
+  {% for key, path, label in [('tests', '/admin/catalog', 'Tests'), ('packages', '/admin/catalog/packages', 'Packages'), ('departments', '/admin/catalog/departments', 'Departments and specimens'), ('ranges', '/admin/catalog/ranges', 'Ranges to approve'), ('presets', '/admin/catalog/presets', 'Comment presets')] %}
+  <a class="btn"{% if current != key %} data-variant="outline"{% endif %} href="{{ path }}"{% if current == key %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
 {%- endmacro %}

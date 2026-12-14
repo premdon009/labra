@@ -3,7 +3,7 @@
 {% block title %}{{ 'Edit branch' if branch and branch.id else 'Add branch' }}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>{{ 'Edit branch ' ~ branch.code if branch and branch.id else 'Add branch' }}</h1></div>
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
 {% if no_place_of_supply %}
 <div class="alert" role="status">
   <h2>Bills from this branch will print no place of supply</h2>
@@ -36,7 +36,7 @@
   {% if branch and branch.id %}<p>{{ checkbox('is_active', 'Branch is open', branch.is_active) }}</p>{% endif %}
   <div class="form-actions">
     <button type="submit" class="btn">Save</button>
-    <a class="btn-outline" href="/admin/branches">Cancel</a>
+    <a class="btn" data-variant="outline" href="/admin/branches">Cancel</a>
   </div>
 </form>
 {% endblock %}

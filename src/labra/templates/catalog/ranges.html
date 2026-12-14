@@ -37,7 +37,7 @@
           {{ csrf(csrf_token) }}
 
           <input type="hidden" name="row_version" value="{{ r.row_version }}">
-          <button type="submit" class="btn-sm-outline">Approve</button>
+          <button type="submit" class="btn" data-size="sm" data-variant="outline">Approve</button>
         </form>
 
         {% endif %}

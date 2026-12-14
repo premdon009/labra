@@ -9,7 +9,7 @@
 <form method="get" action="/frontdesk/referrers" class="form-actions" role="search">
   <label class="label" for="f-q">Name</label>
   <input class="input" type="search" id="f-q" name="q" value="{{ q }}">
-  <button type="submit" class="btn-outline">Find</button>
+  <button type="submit" class="btn" data-variant="outline">Find</button>
 </form>
 <table class="table">
   <thead><tr><th>Name</th><th>Kind</th><th>Qualification</th><th>Phone</th><th>Status</th><th></th></tr></thead>
@@ -20,7 +20,7 @@
       <td>{{ kinds[r.kind] }}</td>
       <td>{{ r.qualification }}</td>
       <td>{{ r.phone }}</td>
-      <td>{% if r.is_active %}<span class="badge">Active</span>{% else %}<span class="badge-outline">Not in use</span>{% endif %}</td>
+      <td>{% if r.is_active %}<span class="badge">Active</span>{% else %}<span class="badge" data-variant="outline">Not in use</span>{% endif %}</td>
       <td>{% if can_edit %}<a href="/frontdesk/referrers/{{ r.id }}">Edit</a>{% endif %}</td>
     </tr>
     {% else %}
