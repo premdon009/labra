@@ -25,8 +25,8 @@ FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 TITLE = re.compile(r"^title:\s*(.+?)\s*$", re.MULTILINE)
 HEADING = re.compile(r"^# (.+?)\s*$", re.MULTILINE)
 HREF = re.compile(r'(href|src)="([^"#:]*\.md)(#[^"]*)?"')
-# A screenshot in a page: a relative src that ends in img/<name>.png.
-IMG_SRC = re.compile(r'src="([^"#:?]*img/[a-z0-9-]+\.png)"')
+# A screenshot in a page, shown or linked: a relative src or href ending in img/<name>.png.
+IMG_SRC = re.compile(r'(src|href)="([^"#:?]*img/[a-z0-9-]+\.png)"')
 # The names the app serves from the manual's img/ folder: no folders, no other files.
 IMAGE_NAME = re.compile(r"[a-z0-9-]+\.png")
 SERVED_IMG = re.compile(r'src="/manual/img/([a-z0-9-]+\.png)"')
@@ -118,7 +118,7 @@ def render(source: str, text: str) -> tuple[str, str]:
     title = found.group(1) if found else source
     html = markdown.markdown(text, extensions=EXTENSIONS, output_format="html")
     html = HREF.sub(lambda m: f'{m[1]}="{_link(source, m[2], m[3] or "")}"', html)
-    html = IMG_SRC.sub(lambda m: f'src="{_image(source, m[1])}"', html)
+    html = IMG_SRC.sub(lambda m: f'{m[1]}="{_image(source, m[2])}"', html)
     return title, html
 
 

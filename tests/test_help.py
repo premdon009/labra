@@ -145,6 +145,7 @@ def test_a_manual_picture_is_served_to_anyone(
 
 
 @pytest.mark.item("M25.5")
+@pytest.mark.item("M25.6")
 def test_pictures_in_a_page_point_at_the_apps_picture_route() -> None:
     _, html = service.render("manual/admin/catalog.md", "![The catalog](../img/admin-catalog.png)")
     assert 'src="/manual/img/admin-catalog.png"' in html
@@ -153,6 +154,9 @@ def test_pictures_in_a_page_point_at_the_apps_picture_route() -> None:
     # A picture outside the manual's img/ folder is left alone.
     _, html = service.render("manual/admin/catalog.md", "![x](../../img/other.png)")
     assert 'src="../../img/other.png"' in html
+    # A link to a picture, as the list of every screen has, opens it from the app too.
+    _, html = service.render("manual/screens.md", "[System](img/admin-system.png)")
+    assert 'href="/manual/img/admin-system.png"' in html
 
 
 IMAGE_REF = re.compile(r"!\[[^\]]*\]\(([^)\s]+\.png)\)")

@@ -10,7 +10,7 @@ from pydantic import SecretStr
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm.exc import StaleDataError
 
-from labra.auth.deps import PUBLIC_PATHS
+from labra.auth.deps import PUBLIC_PATHS, route_guards
 from labra.auth.routes import safe_next
 from labra.core.config import Settings
 from labra.core.db import get_session
@@ -221,15 +221,7 @@ def api_routes(app: FastAPI) -> list[RouteContext]:
 
 
 def _guards(route: RouteContext) -> set[str]:
-    found = set()
-    stack = list(route.dependant.dependencies)
-    while stack:
-        dep = stack.pop()
-        guard = getattr(dep.call, "__guard__", None)
-        if guard:
-            found.add(guard)
-        stack.extend(dep.dependencies)
-    return found
+    return route_guards(route.dependant)
 
 
 @pytest.mark.item("EC-A05")
