@@ -34,7 +34,7 @@ version is kept as it was released.
 
 ## Screenshot
 
-<!-- screenshot: reports-amended.png (taken with the demo data) -->
+![Amended reports with the demo data](../img/reports-amended.png)
 
 ## What the amended report shows
 

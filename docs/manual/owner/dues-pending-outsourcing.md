@@ -33,7 +33,7 @@ role.
 
 ## Screenshot
 
-<!-- screenshot: owner-dues-pending-outsourcing.png (taken with the demo data) -->
+![Dues, pending tests and outsourcing with the demo data](../img/owner-dues-pending-outsourcing.png)
 
 ## Good to know
 

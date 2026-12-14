@@ -23,7 +23,10 @@ One or two sentences on the job this screen does.
 
 ## Screenshot
 
-<!-- screenshot: <area>-<screen>.png (taken with the demo data) -->
+![<Title> with the demo data](../img/<area>-<screen>.png)
+
+<!-- Add a row for the picture to SHOTS in scripts/gen_manual_screenshots.py and run it;
+     see docs/dev/manual-screenshots.md. -->
 
 ## Good to know
 

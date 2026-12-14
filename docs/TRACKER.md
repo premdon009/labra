@@ -147,8 +147,8 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~M24~~ | ~~Starter catalog import: the tests the lab already reports (Appendix A), ranges cited (§1c)~~ | P | done | 2026-10-12 · 00f924d |
 | M24.1 | Rest of the ~300-test starter set | P2 | todo | |
 | M25 | User manual, in-app help, screenshot generator (§13a); done when M25.1–M25.3 are done | P / P2 | todo | |
-| M25.1 | Manual site (Zensical, reads `mkdocs.yml`; §19.3), page template, `manual_page=` registry gate, staleness gate (§16.1) | P | doing | screenshots pending, to be taken by hand |
-| M25.2 | Playwright screenshot generator; until then manual pages carry hand-taken screenshots of seed data | P2 | todo | |
+| M25.1 | Manual site (Zensical, reads `mkdocs.yml`; §19.3), page template, `manual_page=` registry gate, staleness gate (§16.1) | P | doing | screenshots taken by the M25.2 generator |
+| M25.2 | Playwright screenshot generator; until then manual pages carry hand-taken screenshots of seed data | P2 | doing | |
 | ~~M25.3~~ | ~~In-app `?` help and printable manual PDF~~ | P2 | done | 2026-10-21 · ea7847a (help key is Alt+H) |
 | ~~M25.4~~ | ~~The runbooks inside the app's manual and its PDF: a Runbooks section in the contents at `/manual/runbooks/<page>/`, links between the manual and the runbooks stay in the app, the image carries `docs/runbooks`~~ | P2 | done | 2026-10-21 · c6c0255 |
 | M25.5 | Pictures in the manual inside the app and its PDF: the pages' screenshots in `docs/manual/img/` shown at `/manual/img/<name>.png` (open to anyone, like the manual), and inlined in the printable PDF so it fetches nothing | P2 | doing | |

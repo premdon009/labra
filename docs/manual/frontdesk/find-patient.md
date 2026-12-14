@@ -47,7 +47,7 @@ To change a patient's details, select **Edit** on their row, change the fields, 
 
 ## Screenshot
 
-<!-- screenshot: frontdesk-find-patient.png (taken with the demo data) -->
+![Find or register a patient with the demo data](../img/frontdesk-find-patient.png)
 
 ## Good to know
 

@@ -47,7 +47,7 @@ The whole screen works from the keyboard. **Tab** moves forward, **Shift+Tab** m
 
 ## Screenshot
 
-<!-- screenshot: frontdesk-new-visit.png (taken with the demo data) -->
+![New visit with the demo data](../img/frontdesk-new-visit.png)
 
 ## Good to know
 

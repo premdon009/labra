@@ -163,14 +163,15 @@ def test_every_picture_named_in_the_manual_exists_and_every_picture_is_used() ->
     manual = ROOT / "docs" / "manual"
     named = set()
     for page in manual.rglob("*.md"):
+        if page.name.startswith("_"):  # the page template, left out of the site
+            continue
         for target in IMAGE_REF.findall(page.read_text()):
             path = (page.parent / target).resolve()
             assert path.is_file(), f"{page.relative_to(ROOT)}: {target}"
             assert path.parent == manual / "img", f"{page.relative_to(ROOT)}: {target}"
             assert service.IMAGE_NAME.fullmatch(path.name), path.name
             named.add(path.name)
-    on_disk = {p.name for p in (manual / "img").glob("*")} if (manual / "img").is_dir() else set()
-    assert on_disk == named
+    assert {p.name for p in (manual / "img").glob("*")} == named
 
 
 @pytest.mark.item("M25.5")
@@ -210,6 +211,6 @@ def test_the_manual_pdf_holds_every_page_and_fetches_nothing(client: TestClient)
         assert page.title in text, page.title
     assert "Restore from backup" in text
     pictures = list((ROOT / "docs" / "manual" / "img").glob("*.png"))
-    if pictures:
-        reader = PdfReader(BytesIO(response.content))
-        assert sum(len(p.images) for p in reader.pages) >= len(pictures)
+    assert pictures
+    reader = PdfReader(BytesIO(response.content))
+    assert sum(len(p.images) for p in reader.pages) >= len(pictures)

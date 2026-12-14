@@ -40,7 +40,7 @@ To record a collection:
 
 ## Screenshot
 
-<!-- screenshot: frontdesk-labels.png (taken with the demo data) -->
+![Sample labels and collection with the demo data](../img/frontdesk-labels.png)
 
 ## Good to know
 

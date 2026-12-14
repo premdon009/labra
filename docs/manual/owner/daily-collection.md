@@ -36,7 +36,7 @@ branches where they hold that role.
 
 ## Screenshot
 
-<!-- screenshot: owner-daily-collection.png (taken with the demo data) -->
+![Daily figures with the demo data](../img/owner-daily-collection.png)
 
 ## Good to know
 

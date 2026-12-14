@@ -27,7 +27,7 @@ as collected, not as in the lab.
 
 ## Screenshot
 
-<!-- screenshot: lab-receiving-samples.png (taken with the demo data) -->
+![Receiving samples with the demo data](../img/lab-receiving-samples.png)
 
 ## Good to know
 

@@ -85,7 +85,7 @@ reports](amended.md).
 
 ## Screenshot
 
-<!-- screenshot: reports-releasing.png (taken with the demo data) -->
+![Releasing reports with the demo data](../img/reports-releasing.png)
 
 ## Versions
 

@@ -25,7 +25,7 @@ To leave, select **Sign out** at the top right. Always sign out on a shared comp
 
 ## Screenshot
 
-<!-- screenshot: getting-started-login.png (taken with the demo data) -->
+![Signing in with the demo data](../img/getting-started-login.png)
 
 ## Good to know
 

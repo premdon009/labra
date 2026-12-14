@@ -34,7 +34,7 @@ opens its own page, and the whole manual can be printed as one PDF for training.
 
 ## Screenshot
 
-<!-- screenshot: getting-started-help.png (taken with the demo data) -->
+![Help and the manual with the demo data](../img/getting-started-help.png)
 
 ## Good to know
 

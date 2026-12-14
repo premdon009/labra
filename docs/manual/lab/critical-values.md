@@ -29,7 +29,7 @@ in the row of the critical value.
 
 ## Screenshot
 
-<!-- screenshot: lab-critical-values.png (taken with the demo data) -->
+![Critical values with the demo data](../img/lab-critical-values.png)
 
 ## Good to know
 

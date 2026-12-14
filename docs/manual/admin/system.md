@@ -50,7 +50,7 @@ snapshot the message names.
 
 ## Screenshot
 
-<!-- screenshot: admin-system.png (taken with the demo data) -->
+![System with the demo data](../img/admin-system.png)
 
 ## Good to know
 

@@ -51,7 +51,7 @@ To cancel a bill:
 
 ## Screenshot
 
-<!-- screenshot: frontdesk-bills-and-receipts.png (taken with the demo data) -->
+![Bills and receipts with the demo data](../img/frontdesk-bills-and-receipts.png)
 
 ## Good to know
 

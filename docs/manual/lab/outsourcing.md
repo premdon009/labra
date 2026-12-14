@@ -41,7 +41,7 @@ visit, under **Results from outside labs**.
 
 ## Screenshot
 
-<!-- screenshot: lab-outsourcing.png (taken with the demo data) -->
+![Outsourcing with the demo data](../img/lab-outsourcing.png)
 
 ## Good to know
 

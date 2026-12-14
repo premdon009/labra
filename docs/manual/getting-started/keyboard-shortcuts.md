@@ -39,7 +39,7 @@ its name, such as **Save and print** `Alt+S`.
 
 ## Screenshot
 
-<!-- screenshot: getting-started-keyboard-shortcuts.png (taken with the demo data) -->
+![Keyboard shortcuts with the demo data](../img/getting-started-keyboard-shortcuts.png)
 
 ## Good to know
 

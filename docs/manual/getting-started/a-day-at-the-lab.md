@@ -113,7 +113,7 @@ dues with this patient's balance, pending tests, and what was sent out with its 
 
 ## Screenshot
 
-<!-- screenshot: getting-started-a-day-at-the-lab.png (taken with the demo data) -->
+![A day at the lab with the demo data](../img/getting-started-a-day-at-the-lab.png)
 
 ## Good to know
 

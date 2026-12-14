@@ -46,7 +46,7 @@ select **Save**.
 
 ## Screenshot
 
-<!-- screenshot: admin-external-labs.png (taken with demo data) -->
+![External labs with the demo data](../img/admin-external-labs.png)
 
 ## Good to know
 

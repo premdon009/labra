@@ -32,7 +32,7 @@ An administrator can also import it from the server's command line:
 
 ## Screenshot
 
-<!-- screenshot: admin-starter-catalog.png (taken with demo data) -->
+![Starter catalog with the demo data](../img/admin-starter-catalog.png)
 
 ## Good to know
 
