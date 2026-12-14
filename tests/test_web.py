@@ -247,7 +247,8 @@ def test_admin_routes_need_a_permission(app: FastAPI) -> None:
             assert _guards(r) - {"signed_in"}, r.path
 
 
-MACHINE_PATHS = frozenset({"/healthz", "/readyz", "/metrics"})
+# Not screens: probes, metrics and the manual's pictures (the same set as scripts/check_manual.py).
+MACHINE_PATHS = frozenset({"/healthz", "/readyz", "/metrics", "/manual/img/{name}"})
 
 
 @pytest.mark.item("M25.1")

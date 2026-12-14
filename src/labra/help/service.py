@@ -6,6 +6,7 @@ package; a checkout reads them from the repository. Nothing is fetched from the 
 help works in a lab whose line is down.
 """
 
+import base64
 import posixpath
 import re
 import tomllib
@@ -24,6 +25,11 @@ FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 TITLE = re.compile(r"^title:\s*(.+?)\s*$", re.MULTILINE)
 HEADING = re.compile(r"^# (.+?)\s*$", re.MULTILINE)
 HREF = re.compile(r'(href|src)="([^"#:]*\.md)(#[^"]*)?"')
+# A screenshot in a page: a relative src that ends in img/<name>.png.
+IMG_SRC = re.compile(r'src="([^"#:?]*img/[a-z0-9-]+\.png)"')
+# The names the app serves from the manual's img/ folder: no folders, no other files.
+IMAGE_NAME = re.compile(r"[a-z0-9-]+\.png")
+SERVED_IMG = re.compile(r'src="/manual/img/([a-z0-9-]+\.png)"')
 # Folders under docs/ that the app serves, and where: the manual's pages at /manual/<page>/,
 # the runbooks at /manual/runbooks/<page>/.
 SERVED = {"manual/": "", "runbooks/": "runbooks/"}
@@ -87,6 +93,21 @@ def _link(source: str, target: str, fragment: str) -> str:
     return f"/manual/{name}/{fragment}"
 
 
+def image_path(name: str) -> Path | None:
+    """The file behind /manual/img/<name>, or None when there is no such picture."""
+    if not IMAGE_NAME.fullmatch(name):
+        return None
+    path = manual_dir() / "img" / name
+    return path if path.is_file() else None
+
+
+def _image(source: str, target: str) -> str:
+    """A relative picture in `source` (a path under docs/) as the app serves it."""
+    path = posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
+    folder, _, name = path.rpartition("/")
+    return f"/manual/img/{name}" if folder == "manual/img" else target
+
+
 def render(source: str, text: str) -> tuple[str, str]:
     """(title, HTML) of one Markdown page; `source` is its path under docs/."""
     front = FRONT_MATTER.match(text)
@@ -97,6 +118,7 @@ def render(source: str, text: str) -> tuple[str, str]:
     title = found.group(1) if found else source
     html = markdown.markdown(text, extensions=EXTENSIONS, output_format="html")
     html = HREF.sub(lambda m: f'{m[1]}="{_link(source, m[2], m[3] or "")}"', html)
+    html = IMG_SRC.sub(lambda m: f'src="{_image(source, m[1])}"', html)
     return title, html
 
 
@@ -126,6 +148,15 @@ def sections() -> list[tuple[str, list[Page]]]:
     return list(grouped.items())
 
 
+def _data_uri(name: str) -> str:
+    """A served picture inlined, so the PDF fetches nothing. A missing one stays a link,
+    which the PDF refuses and reports."""
+    path = image_path(name)
+    if path is None:
+        return f"/manual/img/{name}"
+    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
 @lru_cache
 def manual_pdf(version: str) -> bytes:
     """The whole manual as one printable PDF, with the vendored fonts and nothing fetched."""
@@ -135,6 +166,7 @@ def manual_pdf(version: str) -> bytes:
     html = templates.get_template("help/manual_pdf.html").render(
         sections=sections(), version=version
     )
+    html = SERVED_IMG.sub(lambda m: f'src="{_data_uri(m[1])}"', html)
     rendered = render_pdf(html, stylesheets=[BASE_CSS, "labra-asset:pdf/manual.css"])
     if rendered.refused:
         raise RuntimeError(f"the manual named files it may not fetch: {rendered.refused}")

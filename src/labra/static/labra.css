@@ -27,6 +27,7 @@
 .manual code { font-size: 0.9em; background: var(--muted, #f3f4f6); padding: 0 0.2em; border-radius: 0.2rem; }
 .manual pre { background: var(--muted, #f3f4f6); padding: 0.6rem; overflow-x: auto; }
 .manual pre code { padding: 0; }
+.manual img { max-width: 100%; height: auto; border: 1px solid var(--border, #e5e7eb); border-radius: 0.3rem; }
 .manual table { border-collapse: collapse; display: block; overflow-x: auto; }
 .manual th, .manual td { border: 1px solid var(--border, #e5e7eb); padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
 .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }

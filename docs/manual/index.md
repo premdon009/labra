@@ -140,6 +140,7 @@ Every feature Labra has, and the manual page that explains it.
 | M25.3 | In-app `?` help and printable manual PDF | [Help and the manual](getting-started/help.md) |
 | M25.3 | In-app `?` help and printable manual PDF | [Keyboard shortcuts](getting-started/keyboard-shortcuts.md) |
 | M25.4 | The runbooks inside the app's manual and its PDF: a Runbooks section in the contents at `/manual/runbooks/<page>/`, links between the manual and the runbooks stay in the app, the image carries `docs/runbooks` | [Help and the manual](getting-started/help.md) |
+| M25.5 | Pictures in the manual inside the app and its PDF: the pages' screenshots in `docs/manual/img/` shown at `/manual/img/<name>.png` (open to anyone, like the manual), and inlined in the printable PDF so it fetches nothing | [Help and the manual](getting-started/help.md) |
 | M26 | Integration seam: event outbox + daily accounting export + full data export (CSV + Parquet) (§17) | [Data export](admin/data-export.md) |
 | M26 | Integration seam: event outbox + daily accounting export + full data export (CSV + Parquet) (§17) | [Bills and receipts](frontdesk/bills-and-receipts.md) |
 | M27 | Change my own password: the current one, then a new one twice; a wrong current password counts towards the sign-in lockout; other sessions end; audited | [Changing my password](getting-started/change-password.md) |
