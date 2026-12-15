@@ -33,7 +33,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 3. **Release gate:** the pilot tag can't be created while any `W`, `M` or gate-P `EC` item is still open. The script checks this. A pilot candidate (`v0.1.0rcN`) skips W09, W11, W12 and EC-G02, which can only close on or after it (W47).
 4. **Later, mirror to GitHub Issues + Projects (X34).** While it's a one-person project, the markdown table is faster, works offline and gets reviewed in PRs. When outside contributors arrive, open one issue per open ID (e.g. `[X15] Culture & sensitivity`) on a Projects board, and decide in an ADR whether the issues or this file is the source of truth. Not now.
 
-**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 37/46 · Checklist gate P 53/61 · gate 1 0/31
+**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 40/46 · Checklist gate P 53/61 · gate 1 0/31
 
 **Gate `P2`** (owner, 2026-10-08, pilot-first cut, §18.2): the item is part of the minimal version but is built in the first release *after* the pilot. The pilot tag is checked against gate `P` only. `P2` items must be done before the first tagged release after the pilot.
 
@@ -85,7 +85,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~W41~~ | ~~The database runs with least privilege: the app connects as `labra_app` (data only: no DDL, not a superuser) and the backup job as `labra_backup` (read-only); `labra migrate` creates and updates both roles every run; the owner `labra` is used only by migrate, restore and upgrade~~ | P | done | 2026-10-27 · 57a1356 |
 | ~~W42~~ | ~~Containers run with limits and hardening by default: memory, CPU and process caps (overridable), no new privileges, every capability dropped where none is needed, and a read-only root with a tmpfs `/tmp` for web~~ | P | done | 2026-10-27 · abb3f0d |
 | ~~W43~~ | ~~Web has no internet access: it sits on internal networks only, and the timers' wrapper hands the audit-check and disk-check results to the backup job, which sends the heartbeats~~ | P | done | 2026-10-27 · dedb2bc |
-| W44 | nerdctl: make the `db` and `edge` networks internal there too. nerdctl compose ignores `internal: true`; networks made with `nerdctl network create --internal` and named as external ones in an override file do hold | P2 | todo | |
+| ~~W44~~ | ~~nerdctl: make the `db` and `edge` networks internal there too. nerdctl compose ignores `internal: true`; networks made with `nerdctl network create --internal` and named as external ones in an override file do hold~~ | P2 | done | 2026-12-15 · 7276bb4 |
 | ~~W45~~ | ~~The audit stage checks the locked Python packages by their hashes in `uv.lock` (`pip-audit --require-hashes`) instead of `--no-deps`, which made pip-audit print two warnings on every run~~ | P | done | 2026-10-27 · a116256 |
 | ~~W46~~ | ~~GitHub CI runs the banned-terms check with the list from the `BANNED_TERMS` secret; without it (a fork's pull request) the check skips instead of failing the `--strict` gate, and a release fails~~ | P | done | 2026-10-27 · 8bf5472 |
 | ~~W47~~ | ~~A pilot release candidate (`v0.1.0rcN`) may be tagged with W09, W11, W12 and EC-G02 still open, since each needs the tag first; the final pilot tag checks them~~ | P | done | 2026-11-19 · 398dd4b |
@@ -159,7 +159,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~M07.3~~ | ~~A UPI reference already on another receipt is refused until the desk confirms one payment covers both bills~~ | P | done | 2026-10-13 · ba826bb |
 | ~~M07.4~~ | ~~A bill can't be cancelled once a test on it is sent out, resulted, verified or released~~ | P | done | 2026-10-13 · 2c9bb8a |
 | ~~M07.5~~ | ~~The branch and settings screens warn when bills from an open branch would print no place of supply (no branch or main-lab state code); the main lab's code must be two digits or empty; the demo seed sets one. The bill itself stays blank when unset (owner, 2026-10-15)~~ | P | done | 2026-10-15 · d598dc1 |
-| M20.1 | Optional "abnormal results at a glance" box at the top of page 1 (§7.0) | P2 | todo | |
+| ~~M20.1~~ | ~~Optional "abnormal results at a glance" box at the top of page 1 (§7.0)~~ | P2 | done | 2026-12-15 · 62b08bb |
 | ~~M14~~ | ~~Admin screens (own HTMX, ADR-0010)~~ | P | done | 2026-10-12 · 00f924d |
 | ~~M14.1~~ | ~~Admin lists: a page number that isn't a number shows the first page, a row saved on a later page stays on that page, and package and preset forms take tests by code instead of listing every test~~ | P | done | 2026-10-13 · 9123107 |
 | ~~M14.2~~ | ~~A row version that isn't a number counts as out of date; pager links on the setup screen work after a refused save~~ | P | done | 2026-10-13 · ba826bb |
@@ -168,7 +168,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~M17~~ | ~~Letterhead and margin calibration (§7.2)~~ | P | done | 2026-10-14 · cd556ef |
 | M17.1 | Convert-to-SVG suggestion (§7.2) | P2 | todo | |
 | ~~M18~~ | ~~Fast front desk: one-screen visit~~ | P | done | 2026-10-13 · 21d84e9 |
-| M18.1 | Keyboard shortcuts and `?` overlay (§1c); the shortcuts themselves ship in M18, the overlay waits | P2 | todo | |
+| ~~M18.1~~ | ~~Keyboard shortcuts and `?` overlay (§1c); the shortcuts themselves ship in M18, the overlay waits~~ | P2 | done | 2026-12-15 · 1d7ab5f |
 | ~~M18.2~~ | ~~Visit screen keeps codes typed while the last test is still being added, and drops test searches that are out of date~~ | P | done | 2026-10-13 · 6bdf904 |
 | ~~M19~~ | ~~Patient history and cumulative results~~ | P | done | 2026-10-14 · fa44780 |
 | ~~M20~~ | ~~Report options: selected tests, reference column, A4/A5, methods, barcode~~ | P | done | 2026-10-14 · fa44780 |
