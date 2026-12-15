@@ -110,6 +110,7 @@ Each cut was measured against the numbers above.
 | W79 | the fast `checks` job, apart from the tests | a lint, tracker, manual or docs failure shows in about a minute instead of 7½ |
 | W80 | the tests in three shards balanced by `tests/durations.json` | locally each shard took 104–143 s against 256 s for the whole run; on GitHub an estimate of the tests' 6½ minutes falling to about 2½ per shard plus setup, to be measured on the first pull request |
 | W78 | a newer push to a pull request cancels the run it supersedes | (already in place; checked) |
+| W79 | every job in every workflow has a `timeout-minutes` well past its usual time, and the tests' browser install is stopped and tried again after 4 minutes | a stalled Ubuntu mirror held a test shard for over 10 minutes on this change's first runs; without a limit GitHub waits 6 hours |
 
 Two cuts were measured and dropped:
 

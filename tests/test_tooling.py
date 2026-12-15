@@ -392,7 +392,7 @@ def test_action_pinning(line: str, pinned: bool) -> None:
 def _apt_packages(text: str) -> set[str]:
     """The packages named by the first `apt-get install` in a Dockerfile or a workflow job."""
     text = text.replace("\\\n", " ")
-    m = re.search(r"apt-get install (.*?)(?:&&|\n\s*- |\Z)", text, re.S)
+    m = re.search(r"apt-get install (.*?)(?:&&|\n\s*(?:- |#)|\Z)", text, re.S)
     return {w for w in m.group(1).split() if not w.startswith("-")} if m else set()
 
 
@@ -507,6 +507,25 @@ def test_a_new_push_cancels_only_the_pull_requests_older_run(workflow: str) -> N
     text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
     assert CONCURRENCY in text
     assert text.index(CONCURRENCY) < text.index("\njobs:\n")
+
+
+@pytest.mark.item("W79")
+@pytest.mark.parametrize(
+    "workflow", sorted(p.name for p in (ROOT / ".github" / "workflows").glob("*.yml"))
+)
+def test_every_job_stops_well_before_githubs_six_hours(workflow: str) -> None:
+    # A stalled download once held a test shard for over 10 minutes; without a limit a job
+    # waits 6 hours before GitHub stops it.
+    jobs = yaml.safe_load((ROOT / ".github" / "workflows" / workflow).read_text("utf-8"))["jobs"]
+    limits = {name: job.get("timeout-minutes") for name, job in jobs.items()}
+    assert all(isinstance(m, int) and 0 < m <= 60 for m in limits.values()), limits
+
+
+@pytest.mark.item("W79")
+def test_the_browser_install_is_tried_again_when_it_stalls() -> None:
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "timeout 240 uv run playwright install --with-deps chromium && exit 0" in text
+    assert "for try in 1 2 3; do" in text
 
 
 @pytest.mark.item("W77")
