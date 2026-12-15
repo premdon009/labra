@@ -65,6 +65,7 @@ class Shot:
     url: str = ""
     heading: str = ""  # a heading to scroll to the top first
     day: bool = True  # False: the demo data alone is enough, no day needed
+    press: str = ""  # a key to press once the screen is open, nothing focused
 
 
 SHOTS: dict[str, Shot] = {
@@ -77,7 +78,7 @@ SHOTS: dict[str, Shot] = {
     "getting-started-help": Shot("/manual/", None, "/manual/", day=False),
     "getting-started-about": Shot("/about", "priya", "/about", day=False),
     "getting-started-keyboard-shortcuts": Shot(
-        "/frontdesk/visits/new", "priya", "/frontdesk/visits/new", day=False
+        "/frontdesk/visits/new", "priya", "/frontdesk/visits/new", day=False, press="?"
     ),
     "getting-started-a-day-at-the-lab": Shot(
         "/frontdesk/visits/{visit_id}", "priya", "/frontdesk/visits/{visit1}"
@@ -271,6 +272,9 @@ class Day:
             self.sign_in(shot.user)
             self.page.goto(shot.url.format(**ids))
             self.page.wait_for_load_state("networkidle")
+            if shot.press:
+                self.page.evaluate("document.activeElement && document.activeElement.blur()")
+                self.page.keyboard.press(shot.press)
             self.snap(name)
 
     # People

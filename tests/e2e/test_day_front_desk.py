@@ -213,3 +213,25 @@ def test_front_desk_day_with_keys_only(page: "Page", committed_engine: Engine) -
     with Session(committed_engine) as db:
         collected = db.scalars(select(Sample).where(Sample.sample_no == sample_no)).one()
         assert (collected.status, collected.collected_by) == ("collected", walker.id)
+
+
+@pytest.mark.e2e
+@pytest.mark.item("M18.1")
+def test_question_mark_lists_the_keys_but_not_while_typing(page: "Page") -> None:
+    from playwright.sync_api import expect
+
+    sign_in(page)
+    help_ = page.locator("#shortcuts-help")
+    page.keyboard.press("?")
+    expect(help_).to_be_visible()
+    expect(help_).to_contain_text("Start a new visit")
+    page.keyboard.press("Escape")
+    expect(help_).to_be_hidden()
+
+    # A "?" typed into a box is text, not a key.
+    page.goto("/frontdesk/visits/new")
+    box = page.locator("#f-q")
+    box.focus()
+    page.keyboard.type("?")
+    expect(box).to_have_value("?")
+    expect(help_).to_be_hidden()

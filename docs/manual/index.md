@@ -117,6 +117,8 @@ Every feature Labra has, and the manual page that explains it.
 | M17 | Letterhead and margin calibration (§7.2) | [Bills and receipts](frontdesk/bills-and-receipts.md) |
 | M18 | Fast front desk: one-screen visit | [New visit](frontdesk/new-visit.md) |
 | M18 | Fast front desk: one-screen visit | [Keyboard shortcuts](getting-started/keyboard-shortcuts.md) |
+| M18.1 | Keyboard shortcuts and `?` overlay (§1c); the shortcuts themselves ship in M18, the overlay waits | [Keyboard shortcuts](getting-started/keyboard-shortcuts.md) |
+| M18.1 | Keyboard shortcuts and `?` overlay (§1c); the shortcuts themselves ship in M18, the overlay waits | [Screen layout](getting-started/screen-layout.md) |
 | M18.2 | Visit screen keeps codes typed while the last test is still being added, and drops test searches that are out of date | [New visit](frontdesk/new-visit.md) |
 | M19 | Patient history and cumulative results | [Find or register a patient](frontdesk/find-patient.md) |
 | M19 | Patient history and cumulative results | [Patient history](frontdesk/patient-history.md) |

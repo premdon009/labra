@@ -34,6 +34,16 @@
     box.hidden = !message;
   }
 
+  // "?" lists the keys, unless it is being typed into a box or a dialog is already open.
+  function showShortcuts(event) {
+    var help = byId("shortcuts-help");
+    var at = event.target;
+    if (!help || !help.showModal || document.querySelector("dialog[open]")) return;
+    if (at && at.closest && at.closest("input, textarea, select, [contenteditable]")) return;
+    event.preventDefault();
+    help.showModal();
+  }
+
   document.addEventListener(
     "keydown",
     function (event) {
@@ -47,6 +57,10 @@
           event.stopPropagation();
           activate(target);
         }
+        return;
+      }
+      if (event.key === "?" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        showShortcuts(event);
         return;
       }
       var field = event.target;

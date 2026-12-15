@@ -1,5 +1,6 @@
 """The keyboard shortcuts, in one place. Templates mark the element a key acts on with
-`data-shortcut`, taken from here; `static/frontdesk.js` does the rest. The keys that move
+`data-shortcut`, taken from here; `static/frontdesk.js` does the rest. The list that `?`
+opens on every screen (`base.html`) is drawn from here too. The keys that move
 through the result grid belong to that screen alone and live in `static/lab.js`. Browser
 keys such as Ctrl+N, Ctrl+P and Ctrl+W are never used."""
 

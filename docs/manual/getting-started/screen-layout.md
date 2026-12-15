@@ -1,6 +1,6 @@
 ---
 title: Screen layout
-features: [M01.1, EC-A05, EC-E03, M25.1, W90]
+features: [M01.1, EC-A05, EC-E03, M25.1, W90, M18.1]
 ---
 
 # Screen layout
@@ -27,7 +27,8 @@ area you can use.
 4. **Your name and Sign out (top right).**
 5. **Version, About and Website (bottom).** The Labra version this lab runs.
    [About](about.md) shows the version and the licence; **Website** opens the Labra
-   website in a new tab, which needs the internet.
+   website in a new tab, which needs the internet. **Keys** `?` is a reminder that pressing
+   **?** lists the [keyboard shortcuts](keyboard-shortcuts.md).
 
 ## Screenshot
 
