@@ -33,7 +33,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 3. **Release gate:** the pilot tag can't be created while any `W`, `M` or gate-P `EC` item is still open. The script checks this. A pilot candidate (`v0.1.0rcN`) skips W09, W11, W12 and EC-G02, which can only close on or after it (W47).
 4. **Later, mirror to GitHub Issues + Projects (X34).** While it's a one-person project, the markdown table is faster, works offline and gets reviewed in PRs. When outside contributors arrive, open one issue per open ID (e.g. `[X15] Culture & sensitivity`) on a Projects board, and decide in an ADR whether the issues or this file is the source of truth. Not now.
 
-**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 14/48 · Checklist gate P 53/61 · gate 1 0/31
+**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 18/48 · Checklist gate P 53/61 · gate 1 0/31
 
 **Gate `P2`** (owner, 2026-10-08, pilot-first cut, §18.2): the item is part of the minimal version but is built in the first release *after* the pilot. The pilot tag is checked against gate `P` only. `P2` items must be done before the first tagged release after the pilot.
 
@@ -104,10 +104,10 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~W60~~ | ~~The portability run's builders row retries Kaniko's base-image pulls: Docker Desktop's proxy now and then answers "server gave HTTP response to HTTPS client", which failed Kaniko's first build on 2026-12-15 though the rebuild passed, and the row counts only the first build~~ | P2 | done | 2026-12-15 · 84b8c37 |
 | ~~W61~~ | ~~Two portability runs started in the same second each get a lab of their own: the lab's container name is only the UTC second and the row, so the second run can't start and the first run's cleanup removes the other's lab~~ | P2 | done | 2026-12-15 · 84b8c37 |
 | ~~W62~~ | ~~New visit: looking up a phone number no longer makes the form jump: while a lookup runs, "Searching…" wraps under the Look up button at 1366 px and pushes every field below it 22 px down, then back; the Referred by picker's search moved its list 32 px the same way~~ | P2 | done | 2026-12-15 · fae5dc8 |
-| W63 | Demo letterhead backgrounds: synthetic A4 backgrounds (a made-up lab name, a logo shape, a footer band) that the demo seed publishes as the `report_a4` and `bill_a4` letterhead layouts, so demo printouts look like stationery | P2 | todo | |
-| W64 | Starter letterhead backgrounds: a few ready A4 backgrounds (plain, banded, bordered) that a lab can pick on the **Letterheads** screen before it has its own scanned | P2 | todo | |
-| W65 | More sample results in the demo: the seed releases normal, abnormal, critical and outsourced reports, so a demo has reports to open and print straight away (builds on W57) | P2 | todo | |
-| W66 | Sample report and bill PDFs in the manual, generated from the demo data alongside the screenshot generator and shown on the reports, bills and letterhead pages | P2 | todo | |
+| ~~W63~~ | ~~Demo letterhead backgrounds: synthetic A4 backgrounds (a made-up lab name, a logo shape, a footer band) that the demo seed publishes as the `report_a4` and `bill_a4` letterhead layouts, so demo printouts look like stationery~~ | P2 | done | 2026-12-15 · a48d7a1 6a04b73 |
+| ~~W64~~ | ~~Starter letterhead backgrounds: a few ready A4 backgrounds (plain, banded, bordered) that a lab can pick on the **Letterheads** screen before it has its own scanned~~ | P2 | done | 2026-12-15 · d8f0403 |
+| ~~W65~~ | ~~More sample results in the demo: the seed releases normal, abnormal, critical and outsourced reports, so a demo has reports to open and print straight away (builds on W57)~~ | P2 | done | 2026-12-15 · dd98bf7 |
+| ~~W66~~ | ~~Sample report and bill PDFs in the manual, generated from the demo data alongside the screenshot generator and shown on the reports, bills and letterhead pages~~ | P2 | done | 2026-12-15 · 6a04b73 |
 | W67 | A test fails when a `# noqa` has no written reason, trailing or on the line above (about 33 in `src` and `scripts` today) | P2 | todo | |
 | W68 | A test checks that every `src/labra/*` package is named in the import-linter contracts: `pyproject.toml` lists the modules by hand, so a new package escapes every contract | P2 | todo | |
 | W69 | Developer pages `docs/dev/ci.md` (gate stages, lanes, timings, what each check catches) and `docs/dev/testing.md` (what to test, golden outputs, drift gates), plus a short note of the ruff rules measured and rejected | P2 | todo | |
