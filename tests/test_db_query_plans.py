@@ -10,14 +10,17 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
-from sqlalchemy import event, text
+from sqlalchemy import event, select, text
 from sqlalchemy.orm import Session
 
 from labra.billing import service as billing
+from labra.catalog.models import Test
 from labra.core.registry import Platform
+from labra.org.models import Branch
 from labra.patients import service as patients
 from labra.results import worklist
 from labra.seed import seed
+from labra.visits.models import OrderTest
 from tests.conftest import SEED_DAY
 from tests.frontdesk import as_user, register
 from tests.test_db_lab_entry import _approve, _in_lab
@@ -41,7 +44,9 @@ def _caught(db: Session) -> Iterator[list[tuple[str, Any]]]:
 
 
 def _plan(db: Session, run: Callable[[], object], table: str) -> str:
-    """The plan of the statement `run` sends that reads `table`."""
+    """The plan of the statement `run` sends that reads `table`, with the table's statistics
+    fresh: whether autovacuum had analysed it before must not change the plan."""
+    db.execute(text(f"analyze {table}"))
     db.execute(text("set local enable_seqscan = off"))
     with _caught(db) as sent:
         run()
@@ -120,8 +125,29 @@ def test_the_bill_list_by_date_reads_the_bill_date_index(lab: Session, platform:
     assert "ix_bill_branch_date" in plan, plan
 
 
+def _finished_work(db: Session) -> None:
+    """A lab's order_test is mostly finished tests, some of them done at other branches. With
+    only the one panel in the lab the planner sees no filter worth an index for."""
+    waiting = db.scalars(select(OrderTest)).one()
+    other = db.scalars(select(Branch.id).where(Branch.id != waiting.perform_branch_id)).first()
+    tests = db.scalars(select(Test.id).where(Test.id != waiting.test_id)).all()
+    for n, test_id in enumerate(tests):
+        db.add(
+            OrderTest(
+                visit_id=waiting.visit_id,
+                order_item_id=waiting.order_item_id,
+                test_id=test_id,
+                status="released",
+                due_at=waiting.due_at,
+                perform_branch_id=other if n % 3 == 0 and other else waiting.perform_branch_id,
+            )
+        )
+    db.flush()
+
+
 @pytest.mark.item("EC-F02")
 def test_the_worklist_reads_the_order_status_index(lab: Session, platform: Platform) -> None:
+    _finished_work(lab)
     suresh = as_user(lab, platform, "suresh")
     plan = _plan(lab, lambda: worklist.work_page(lab, suresh), "order_test")
     assert not _scans(plan, "order_test"), plan
