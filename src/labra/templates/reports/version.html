@@ -36,6 +36,11 @@
     <label><input type="radio" name="reference" value="0"{% if not s.stored.reference %} checked{% endif %}> Hide</label>
   </fieldset>
   <fieldset>
+    <legend>Abnormal results box on page 1</legend>
+    <label><input type="radio" name="summary" value="1"{% if s.stored.summary %} checked{% endif %}> Show</label>
+    <label><input type="radio" name="summary" value="0"{% if not s.stored.summary %} checked{% endif %}> Hide</label>
+  </fieldset>
+  <fieldset>
     <legend>Tests (none ticked means all)</legend>
     {% for test_id, name in s.tests %}
     <label><input type="checkbox" name="tests" value="{{ test_id }}"> {{ name }}</label>

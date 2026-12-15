@@ -1,6 +1,6 @@
 ---
 title: Handing over reports
-features: [M21, M20]
+features: [M21, M20, M20.1]
 ---
 
 # Handing over reports
@@ -27,7 +27,8 @@ signatories can open the screen and make copies, but don't see the hand-over for
 2. If the bill isn't fully paid, a red box shows **Due ₹… on the bill**. You can still
    print and hand over the report: tick the box that says you are going ahead although
    money is due.
-3. To print or download, see [Print or send](print-vs-digital.md).
+3. To print or download, see [Print or send](print-vs-digital.md). The choices for the
+   copy, the abnormal results box among them, are on [Report options](options.md).
 4. Under **Hand over**, fill in:
     - **Received by**: the patient, or who collected the report for them, such as "Patient's
       son".

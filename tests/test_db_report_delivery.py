@@ -96,7 +96,7 @@ def test_a_copy_needs_the_dues_tick_and_is_logged(lab: Session, platform: Platfo
     assert hashlib.sha256(data).hexdigest() == report.sha256
     logged = _last_print(lab)
     assert logged.output == "digital" and logged.order_test_ids == []
-    assert logged.options == {"paper": "A4", "reference": True}
+    assert logged.options == {"paper": "A4", "reference": True, "summary": False}
     assert logged.dues_at_print == due and logged.printed_by == priya.user_id
     # So is a copy with every test ticked.
     lipid, hb = _ordered(lab, visit, "lipid"), _ordered(lab, visit, "hb")
@@ -113,7 +113,7 @@ def test_a_copy_needs_the_dues_tick_and_is_logged(lab: Session, platform: Platfo
     assert _last_print(lab).order_test_ids == [str(lipid.id)]
     hidden = _copy(lab, platform, report, reference="0", paper="A5")
     assert "Bio. ref. interval" not in _flat(hidden) and "Bio. ref. interval" in _flat(data)
-    assert _last_print(lab).options == {"paper": "A5", "reference": False}
+    assert _last_print(lab).options == {"paper": "A5", "reference": False, "summary": False}
     assert len(lab.scalars(select(ReportPrint)).all()) == 5
 
     with pytest.raises(NotFoundError):
@@ -136,7 +136,7 @@ def test_the_stored_copy_follows_the_reference_setting(lab: Session, platform: P
 
     report = _release(lab, platform, visit)
 
-    assert report.content["stored"] == {"paper": "A4", "reference": False}
+    assert report.content["stored"] == {"paper": "A4", "reference": False, "summary": False}
     _, data = read_file(lab, platform.filestore, report.file_id)
     assert "Bio. ref. interval" not in _flat(data)
     assert stored_options(report.content) == Options("A4", False)
@@ -248,3 +248,24 @@ def test_the_report_screen(lab: Session, platform: Platform, db_client: TestClie
     sign_in(db_client, "b3desk")
     assert db_client.get(screen).status_code == 404
     assert db_client.get(f"/reports/{uuid.uuid4()}").status_code == 404
+
+
+@pytest.mark.item("M20.1")
+def test_the_stored_copy_follows_the_abnormal_box_setting(lab: Session, platform: Platform) -> None:
+    anil = as_user(lab, platform, "anil")
+    lab_settings.set_value(lab, "report.abnormal_summary", "show", anil.user_id)
+    visit = _day(lab, platform)
+
+    report = _release(lab, platform, visit)
+
+    assert report.content["stored"]["summary"] is True
+    _, data = read_file(lab, platform.filestore, report.file_id)
+    assert "Abnormal results at a glance" in _flat(data)
+    assert _copy(lab, platform, report) == data
+    # A copy can leave the box out, and the print log says so.
+    priya = as_user(lab, platform, "priya")
+    _, plain = delivery.make_copy(
+        lab, platform.filestore, priya, report.id, "digital", True, summary="0"
+    )
+    assert "Abnormal results at a glance" not in _flat(plain)
+    assert _last_print(lab).options["summary"] is False

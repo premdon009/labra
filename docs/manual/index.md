@@ -129,6 +129,9 @@ Every feature Labra has, and the manual page that explains it.
 | M20 | Report options: selected tests, reference column, A4/A5, methods, barcode | [Report options](reports/options.md) |
 | M20 | Report options: selected tests, reference column, A4/A5, methods, barcode | [Print or send](reports/print-vs-digital.md) |
 | M20 | Report options: selected tests, reference column, A4/A5, methods, barcode | [Releasing reports](reports/releasing.md) |
+| M20.1 | Optional "abnormal results at a glance" box at the top of page 1 (§7.0) | [Settings](admin/settings.md) |
+| M20.1 | Optional "abnormal results at a glance" box at the top of page 1 (§7.0) | [Handing over reports](reports/delivery.md) |
+| M20.1 | Optional "abnormal results at a glance" box at the top of page 1 (§7.0) | [Report options](reports/options.md) |
 | M21 | Delivery tracking and outsourcing timeline | [Entering results](lab/entering-results.md) |
 | M21 | Delivery tracking and outsourcing timeline | [Outsourcing](lab/outsourcing.md) |
 | M21 | Delivery tracking and outsourcing timeline | [Handing over reports](reports/delivery.md) |
