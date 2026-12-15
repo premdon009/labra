@@ -1116,7 +1116,9 @@ def test_compose_flow_style_services_refused(text: str, line: int) -> None:
 
 
 def _gate(logs: Path, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
-    env = {**os.environ, "LABRA_CI_LOGS": str(logs), "LABRA_CI_LEDGER": "off", **env}
+    # A CI test job runs as a shard; the gate under test is in one only when a test says so.
+    inherited = {k: v for k, v in os.environ.items() if k != "LABRA_TEST_SHARD"}
+    env = {**inherited, "LABRA_CI_LOGS": str(logs), "LABRA_CI_LEDGER": "off", **env}
     return subprocess.run(
         [str(ROOT / "scripts" / "ci_local.sh"), *args],
         env=env,
