@@ -40,8 +40,10 @@ released list only.
       time each is expected, and the report is marked **PARTIAL REPORT**.
 3. If you want to check the PDF first, use **Preview** (see below).
 4. Tick **Yes, release B2/R/2627/000001 v1** and press **Release B2/R/2627/000001 v1**.
-5. The screen comes back with the version under **Released versions**. Press **Open** to
-   see the report's own screen, where you can open the stored copy with **PDF to send**.
+5. The screen comes back with the version under **Released versions**. **Holds** says what
+   the version carries: **Every test**, or **The tests ready so far** for a partial report.
+   Press **Open** to see the report's own screen, where you can open the stored copy with
+   **PDF to send**.
 
 ### Preview
 

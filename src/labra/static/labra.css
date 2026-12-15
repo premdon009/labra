@@ -35,7 +35,7 @@
 .form-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
 nav.form-actions { flex-wrap: wrap; margin-bottom: 0.75rem; }
 .field-error { color: var(--destructive, #b91c1c); font-size: 0.85rem; }
-.field-row { display: grid; gap: 0.4rem; }
+.field-row { display: grid; gap: 0.4rem; align-content: start; }
 .stack { display: flex; flex-direction: column; gap: 0.75rem; }
 .muted { opacity: 0.7; }
 /* Base type for the app's own pages. It sits in Basecoat's components layer, so Basecoat's
@@ -51,6 +51,8 @@ nav.form-actions { flex-wrap: wrap; margin-bottom: 0.75rem; }
 .pager { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
 @media (max-width: 48rem) { .app { grid-template-columns: 1fr; } .app-nav { border-right: 0; } }
 .table-scroll { overflow-x: auto; }
+.setting-rows td:last-child { width: 20rem; }
+.setting-rows :is(.input, .select) { width: 100%; max-width: 20rem; }
 .search-row { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin-bottom: 1rem; }
 .num { text-align: right; white-space: nowrap; }
 kbd { font-size: 0.75rem; opacity: 0.7; margin-left: 0.35rem; }

@@ -15,7 +15,7 @@
       {% for report, released_by in versions %}
       <tr>
         <td>{{ report.report_no }} v{{ report.version }}{% if report.is_partial %} <span class="badge" data-variant="outline">Partial</span>{% endif %}{% if report.amendment_reason %} <span class="badge" data-variant="outline">Amended</span>{% endif %}</td>
-        <td>{{ kinds[report.kind] }}</td>
+        <td>{{ 'The tests ready so far' if report.is_partial and report.kind == 'combined' else kinds[report.kind] }}</td>
         <td>{{ report.released_at|local_time }}</td>
         <td>{{ released_by }}</td>
         <td>{% if report.status == 'released' %}Current{% else %}Superseded{% endif %}</td>
