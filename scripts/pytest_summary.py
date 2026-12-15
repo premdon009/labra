@@ -59,7 +59,7 @@ def record(history: Path, run: str, commit: str, failed: list[str], flaky: list[
     rows += [(run, commit, test, "failed") for test in failed]
     rows += [(run, commit, test, "flaky") for test in flaky]
     new = not history.exists() or history.stat().st_size == 0
-    with history.open("a") as out:
+    with history.open("a", encoding="utf-8") as out:
         if new:
             out.write(HISTORY_HEADER)
         out.writelines("\t".join(row) + "\n" for row in rows)
@@ -73,7 +73,10 @@ def run_order(run: str) -> tuple[str, int]:
 
 def recent_flaky(history: Path, test: str, runs: int = RECENT_RUNS) -> tuple[int, int]:
     """How many of the last `runs` recorded runs had `test` flaky, and how many runs that is."""
-    rows = [line.rstrip("\n").split("\t") for line in history.read_text().splitlines()[1:]]
+    rows = [
+        line.rstrip("\n").split("\t")
+        for line in history.read_text(encoding="utf-8").splitlines()[1:]
+    ]
     rows = [row for row in rows if len(row) == 4]
     recent = sorted({row[0] for row in rows if row[3] == "run"}, key=run_order)[-runs:]
     times = {row[0] for row in rows if row[2] == test and row[3] == "flaky"} & set(recent)
@@ -89,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--commit", default="", help="the commit tested, for the history")
     args = parser.parse_args(argv)
 
-    failed, flaky = read(args.pytest_txt.read_text(errors="replace"))
+    failed, flaky = read(args.pytest_txt.read_text(encoding="utf-8", errors="replace"))
     if args.history:
         record(args.history, args.run or args.run_dir.name, args.commit or "unknown", failed, flaky)
     for test in failed:
@@ -102,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
             over = "this run" if runs == 1 else f"the last {runs} runs"
             print(f"  flaky {seen} in {over}; see scripts/flaky_report.py")
     if flaky:
-        (args.run_dir / "flaky.txt").write_text("".join(f"{t}\n" for t in flaky))
+        (args.run_dir / "flaky.txt").write_text("".join(f"{t}\n" for t in flaky), encoding="utf-8")
     return 1 if failed or flaky else 0
 
 

@@ -275,8 +275,8 @@ def parameter_save(
     decimals: Annotated[str, Form()] = "0",
     formula: Annotated[str, Form()] = "",
     formula_valid_if: Annotated[str, Form()] = "",
-    option_value: Annotated[list[str], Form()] = [],  # noqa: B006
-    option_abnormal: Annotated[list[str], Form()] = [],  # noqa: B006
+    option_value: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
+    option_abnormal: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
     option_default: Annotated[str, Form()] = "",
     text_pattern: Annotated[str, Form()] = "",
     display_order: Annotated[str, Form()] = "0",
@@ -492,7 +492,7 @@ def package_save(
     code: Annotated[str, Form()] = "",
     name: Annotated[str, Form()] = "",
     description: Annotated[str, Form()] = "",
-    test_ids: Annotated[list[str], Form()] = [],  # noqa: B006
+    test_ids: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
     test_codes: Annotated[str, Form()] = "",
     is_active: Annotated[bool, Form()] = False,
     package_id: Annotated[str, Form()] = "",
@@ -635,10 +635,10 @@ def range_save(
     display_text: Annotated[str, Form()] = "",
     source_citation: Annotated[str, Form()] = "",
     is_active: Annotated[bool, Form()] = False,
-    band_label: Annotated[list[str], Form()] = [],  # noqa: B006
-    band_severity: Annotated[list[str], Form()] = [],  # noqa: B006
-    band_low: Annotated[list[str], Form()] = [],  # noqa: B006
-    band_high: Annotated[list[str], Form()] = [],  # noqa: B006
+    band_label: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
+    band_severity: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
+    band_low: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
+    band_high: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
     range_id: Annotated[str, Form()] = "",
     row_version: RowVersion = 0,
 ) -> Response:

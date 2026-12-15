@@ -38,7 +38,7 @@ templates = Jinja2Templates(
 
 @lru_cache
 def vendor_manifest() -> dict[str, dict[str, str]]:
-    return json.loads((PACKAGE / "static" / "vendor" / "manifest.json").read_text())
+    return json.loads((PACKAGE / "static" / "vendor" / "manifest.json").read_text(encoding="utf-8"))
 
 
 def vendor_url(prefix: str) -> str:

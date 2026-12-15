@@ -1,0 +1,60 @@
+# gitleaks rules: the defaults plus the shapes of Labra's own secrets.
+# scripts/check_secrets.sh passes this file; tests/test_hygiene.py proves each rule fires.
+
+title = "Labra"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "labra-database-url"
+description = "A Postgres URL with a password in it (LABRA_DATABASE_URL and friends)"
+regex = '''postgres(?:ql)?(?:\+psycopg)?://[^:/\s@]+:([^@/\s{}$]{8,})@'''
+secretGroup = 1
+keywords = ["postgres"]
+
+[[rules]]
+id = "labra-smtp-url"
+description = "An SMTP URL with a password in it (LABRA_SMTP_URL)"
+regex = '''smtps?://[^:/\s@]+:([^@/\s{}$]{8,})@'''
+secretGroup = 1
+keywords = ["smtp"]
+
+[[rules]]
+id = "labra-setting"
+description = "A Labra token, password or key setting with a value"
+regex = '''LABRA_[A-Z_]*(?:TOKEN|PASSWORD|SECRET|KEY)\s*[=:]\s*["']?([^\s"'$]{12,})'''
+secretGroup = 1
+keywords = ["labra_"]
+
+[[rules]]
+id = "labra-restic-password"
+description = "The backup repository's restic password"
+regex = '''RESTIC_PASSWORD\s*[=:]\s*["']?([^\s"'$]{8,})'''
+secretGroup = 1
+keywords = ["restic_password"]
+
+[[rules]]
+id = "labra-rclone-config"
+description = "A credential in an rclone config (the off-site backup remote)"
+path = '''rclone\.conf$'''
+regex = '''(?m)^\s*(?:pass|password|secret_access_key|client_secret|token)\s*=\s*(\S{8,})'''
+secretGroup = 1
+
+[[rules]]
+id = "labra-heartbeat-url"
+description = "A heartbeat ping URL: anyone holding it can mark a backup as done"
+regex = '''https://hc-ping\.com/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'''
+secretGroup = 1
+keywords = ["hc-ping"]
+
+# Tests and fixtures hold made-up secrets on purpose: a fixture file, or a value that says
+# it is fake.
+[[allowlists]]
+description = "Synthetic secrets in tests"
+paths = ['''^tests/fixtures/''']
+
+[[allowlists]]
+description = "Values that say they are made up"
+regexTarget = "secret"
+regexes = ['''(?i)not-a-real''', '''(?i)^s3cret''', '''(?i)^(?:demo|example|changeme)''']

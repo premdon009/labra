@@ -117,7 +117,7 @@ def job(tmp_path: Path):
     }
 
     def run(*args: str, **extra: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(  # noqa: S603
+        return subprocess.run(
             ["/bin/bash", str(JOB), *args],
             env={**env, **extra},
             stdin=subprocess.DEVNULL,
@@ -352,7 +352,7 @@ def _restore_sh(job, status: int) -> tuple[subprocess.CompletedProcess[str], lis
     (job.stubs / "compose").write_text(COMPOSE)
     (job.stubs / "compose").chmod(0o755)
     (job.stubs / "restore_status").write_text(str(status))
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "restore.sh"), "--replace", "4f3e2d1c"],
         env={
             "PATH": os.environ["PATH"],
@@ -525,7 +525,7 @@ def _labra_sh(job, *args: str, out: str, status: int):
     (job.stubs / "compose").chmod(0o755)
     (job.stubs / "app.out").write_text(out)
     (job.stubs / "app.status").write_text(str(status))
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "labra.sh"), *args],
         env={
             "PATH": os.environ["PATH"],
@@ -598,7 +598,7 @@ def test_other_commands_run_in_web_as_before(job) -> None:
 
 
 def _timers(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(TIMERS), "--dry-run", *args],
         env={**os.environ, "LABRA_BACKUP_INTERVAL": "", "LABRA_BACKUP_LAB_HOURS": ""},
         capture_output=True,
@@ -646,7 +646,7 @@ def test_every_15_minutes_in_lab_hours_plus_a_nightly_run_with_retention() -> No
     if analyze := shutil.which("systemd-analyze"):
         specs = [*_calendars(result.stdout, "labra-backup.timer"), *drill]
         for spec in specs + [s for found in checks.values() for s in found]:
-            check = subprocess.run([analyze, "calendar", spec], capture_output=True, check=False)  # noqa: S603
+            check = subprocess.run([analyze, "calendar", spec], capture_output=True, check=False)
             assert check.returncode == 0, spec
 
 

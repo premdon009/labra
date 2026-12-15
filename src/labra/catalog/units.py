@@ -24,7 +24,7 @@ UNITS: dict[str, str] = {
     "/uL": "cells/µL",
     "10*3/uL": "×10³/µL",  # noqa: RUF001  the printed multiplication sign
     "10*5/uL": "lakh/µL",
-    "10*6/uL": "×10⁶/µL",  # noqa: RUF001
+    "10*6/uL": "×10⁶/µL",  # noqa: RUF001  the printed multiplication sign
     "mm/h": "mm/h",
     "mL/min/{1.73_m2}": "mL/min/1.73 m²",
     "s": "seconds",

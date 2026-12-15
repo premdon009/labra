@@ -173,7 +173,7 @@ def linked_samples() -> dict[str, Path]:
     found: dict[str, Path] = {}
     for page in sorted(MANUAL.rglob("*.md")):
         if not page.name.startswith("_"):
-            for name in SAMPLE_LINK.findall(page.read_text()):
+            for name in SAMPLE_LINK.findall(page.read_text(encoding="utf-8")):
                 found[name] = page
     return found
 
@@ -184,7 +184,7 @@ def wanted_on_pages() -> dict[str, Path]:
     for page in sorted(MANUAL.rglob("*.md")):
         if page.name.startswith("_"):
             continue
-        text = page.read_text()
+        text = page.read_text(encoding="utf-8")
         for name in PLACEHOLDER.findall(text) + PICTURE.findall(text):
             found[name] = page
     return found
@@ -663,7 +663,7 @@ def demo_lab(url: str, with_day: bool = False) -> Iterator[str]:
         )
         base = f"http://127.0.0.1:{port}"
         try:
-            wait_for(lambda: urllib.request.urlopen(f"{base}/readyz").status == 200)  # noqa: S310
+            wait_for(lambda: urllib.request.urlopen(f"{base}/readyz").status == 200)  # noqa: S310  local http
             yield base
         finally:
             server.terminate()

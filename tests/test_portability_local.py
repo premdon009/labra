@@ -68,7 +68,7 @@ GIT = shutil.which("git") or "git"
 
 def git(repo: Path, *args: str) -> None:
     config = ["user.name=Test", "user.email=test@example.invalid", "commit.gpgsign=false"]
-    subprocess.run(  # noqa: S603
+    subprocess.run(
         [GIT, "-C", str(repo), *(arg for c in config for arg in ("-c", c)), *args],
         check=True,
         capture_output=True,
@@ -96,7 +96,7 @@ def repo(tmp_path: Path) -> Path:
 
 def run(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
     stubs = repo.parent / "stubs"
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(repo / "scripts" / "ci_portability.sh"), *args],
         env={"PATH": f"{stubs}:{os.environ['PATH']}", "STUBS": str(stubs), "HOME": str(repo)},
         stdin=subprocess.DEVNULL,
@@ -159,7 +159,7 @@ def test_every_row_passing_exits_0(repo: Path) -> None:
 def test_without_a_row_every_row_runs(repo: Path) -> None:
     result = run(repo, "--jobs", "4")
     assert result.returncode == 0, result.stdout + result.stderr
-    rows = subprocess.run(  # noqa: S603
+    rows = subprocess.run(
         [str(JOB), "--rows"], capture_output=True, text=True, check=True
     ).stdout.split()
     assert list(table(result)) == rows
@@ -285,7 +285,7 @@ def test_the_workflow_watches_every_script_a_row_runs(script: str) -> None:
 def test_every_workflow_row_is_a_job_script_row() -> None:
     jobs = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
     workflow = [*jobs["runtime"]["strategy"]["matrix"]["row"], "outside-postgres"]
-    rows = subprocess.run(  # noqa: S603
+    rows = subprocess.run(
         [str(JOB), "--rows"], capture_output=True, text=True, check=True
     ).stdout.split()
     assert sorted(workflow) == sorted(rows)
@@ -371,7 +371,7 @@ def job(tmp_path: Path) -> Path:
 
 def job_sh(repo: Path, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
     stubs = repo.parent / "stubs"
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(repo / "scripts" / "portability_job.sh"), *args],
         cwd=repo,
         env={"PATH": f"{stubs}:{os.environ['PATH']}", "STUBS": str(stubs), "USER": "runner", **env},
@@ -470,7 +470,7 @@ def test_kaniko_retries_its_base_image_pulls(tmp_path: Path) -> None:
     registry then failed the whole build."""
     (tmp_path / "docker").write_text(KANIKO_ENGINE)
     (tmp_path / "docker").chmod(0o755)
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "build_image.sh"), "--builder", "kaniko"],
         env={"PATH": f"{tmp_path}:{os.environ['PATH']}", "STUBS": str(tmp_path)},
         stdin=subprocess.DEVNULL,

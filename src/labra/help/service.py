@@ -69,7 +69,7 @@ def _nav() -> list[tuple[str, list[str]]]:
     """(section, [paths under docs/]) for the manual's sections and the runbooks, in the
     site's order."""
     sections: list[tuple[str, list[str]]] = []
-    for entry in tomllib.loads(site_config().read_text())["project"]["nav"]:
+    for entry in tomllib.loads(site_config().read_text(encoding="utf-8"))["project"]["nav"]:
         for section, paths in entry.items():
             if section == "User manual":
                 sections += [
@@ -147,7 +147,9 @@ def render(source: str, text: str) -> tuple[str, str]:
 
 def _read(path: str) -> str:
     folder, rest = path.split("/", 1)
-    return ((manual_dir() if folder == "manual" else runbooks_dir()) / rest).read_text()
+    return ((manual_dir() if folder == "manual" else runbooks_dir()) / rest).read_text(
+        encoding="utf-8"
+    )
 
 
 @lru_cache

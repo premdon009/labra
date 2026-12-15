@@ -34,7 +34,7 @@ def drill(tmp_path: Path) -> subprocess.CompletedProcess[str]:
         "LABRA_COMPOSE": str(stub),
         "LABRA_JOB_WAIT": "30",
     }
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "drill.sh")],
         env=env,
         stdin=subprocess.DEVNULL,

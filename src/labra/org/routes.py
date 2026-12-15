@@ -230,7 +230,7 @@ def user_save(
     can_login: Annotated[bool, Form()] = False,
     is_active: Annotated[bool, Form()] = False,
     password: Annotated[str, Form()] = "",
-    role: Annotated[list[str], Form()] = [],  # noqa: B006
+    role: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
     qualification: Annotated[str, Form()] = "",
     council_reg_no: Annotated[str, Form()] = "",
     user_id: Annotated[str, Form()] = "",
@@ -381,8 +381,8 @@ def settings_save(
     request: Request,
     db: DB,
     principal: Annotated[Principal, Depends(require("setting.view"))],
-    key: Annotated[list[str], Form()] = [],  # noqa: B006
-    value: Annotated[list[str], Form()] = [],  # noqa: B006
+    key: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
+    value: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
 ) -> Response:
     errors = _save_settings(db, principal, key, value)
     if errors:
@@ -425,8 +425,8 @@ def currency_save(
     request: Request,
     db: DB,
     principal: Annotated[Principal, Depends(require("setting.view"))],
-    key: Annotated[list[str], Form()] = [],  # noqa: B006
-    value: Annotated[list[str], Form()] = [],  # noqa: B006
+    key: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
+    value: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
 ) -> Response:
     errors = _save_settings(db, principal, key, value)
     if errors:
@@ -441,8 +441,8 @@ def currency_preview(
     request: Request,
     db: DB,
     principal: Annotated[Principal, Depends(require("setting.view"))],
-    key: Annotated[list[str], Form()] = [],  # noqa: B006
-    value: Annotated[list[str], Form()] = [],  # noqa: B006
+    key: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
+    value: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
 ) -> Response:
     """The sample for the values on the form, before they are saved. Values that aren't
     allowed keep the saved value."""
@@ -494,9 +494,9 @@ def numbering_save(
     request: Request,
     db: DB,
     principal: Annotated[Principal, Depends(require("setting.edit"))],
-    series: Annotated[list[str], Form()] = [],  # noqa: B006
-    was: Annotated[list[str], Form()] = [],  # noqa: B006
-    fmt: Annotated[list[str], Form()] = [],  # noqa: B006
+    series: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
+    was: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
+    fmt: Annotated[list[str], Form()] = [],  # noqa: B006  FastAPI copies it
 ) -> Response:
     errors: dict[str, str] = {}
     for sid, old, new in zip(series, was, fmt, strict=False):

@@ -523,7 +523,7 @@ def test_a_sqlalchemy_or_pypdf_deprecation_fails_the_test_that_hits_it(
 
 def _check_shell(script: Path, path: str | None = None) -> subprocess.CompletedProcess[str]:
     env = os.environ | ({"PATH": path} if path is not None else {})
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "check_shell.sh"), str(script)],
         capture_output=True,
         text=True,
@@ -1104,7 +1104,7 @@ def test_compose_flow_style_services_refused(text: str, line: int) -> None:
 
 def _gate(logs: Path, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
     env = {**os.environ, "LABRA_CI_LOGS": str(logs), **env}
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         [str(ROOT / "scripts" / "ci_local.sh"), *args],
         env=env,
         capture_output=True,
@@ -1534,7 +1534,7 @@ def test_a_binary_variable_with_an_underscore_names_a_hyphenated_row(
 
 
 def _banned_terms(*files: Path, **env: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "check_banned_terms.sh"), *map(str, files)],
         env={k: v for k, v in os.environ.items() if not k.startswith("LABRA_BANNED")} | env,
         capture_output=True,
@@ -1600,7 +1600,7 @@ def test_pip_audit_checks_the_locked_packages_by_their_hashes(tmp_path: Path) ->
         encoding="utf-8",
     )
     stub.chmod(0o755)
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "audit_python.sh")],
         env=os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"},
         capture_output=True,

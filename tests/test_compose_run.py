@@ -38,7 +38,7 @@ def backup_sh(
     (tmp_path / "status").write_text(f"{status}\n")
     if wait_fails:
         (tmp_path / "WAIT_FAILS").touch()
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "backup.sh"), "snapshots"],
         env={
             "PATH": os.environ["PATH"],

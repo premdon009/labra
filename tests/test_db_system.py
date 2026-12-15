@@ -32,7 +32,7 @@ CADDY = "Caddy Local Authority - ECC Intermediate"
 
 def _cert(tmp_path: Path, days: int, issuer: str = "labra.lan") -> tuple[Path, Path]:
     cert, key = tmp_path / f"{days}-{len(issuer)}.crt", tmp_path / f"{days}-{len(issuer)}.key"
-    subprocess.run(  # noqa: S603
+    subprocess.run(
         [
             OPENSSL or "openssl", "req", "-x509",
             "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",

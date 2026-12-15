@@ -33,7 +33,7 @@ def test_no_compose_command_inherits_the_job_lock(tmp_path: Path, command: list[
         "LABRA_COMPOSE": str(stub),
         "LABRA_JOB_WAIT": "30",
     }
-    subprocess.run(  # noqa: S603
+    subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / command[0]), *command[1:]],
         env=env,
         stdin=subprocess.DEVNULL,
