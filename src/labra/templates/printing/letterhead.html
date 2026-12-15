@@ -38,6 +38,19 @@
     </div>
     <div class="form-actions"><button type="submit" class="btn" data-variant="outline">Upload</button></div>
   </form>
+  <form method="post" action="{{ url }}/starter">
+    {{ csrf(csrf_token) }}
+    <input type="hidden" name="row_version" value="{{ row_version }}">
+    <fieldset>
+      <legend>Or start from a ready background</legend>
+      <p class="muted">Drawn with this branch's name, address and phone. Use it until the lab has its own letterhead scanned.</p>
+      {% for style, label in starters.items() %}
+      <label class="label"><input type="radio" name="starter" value="{{ style }}" {{ 'checked' if loop.first }}> {{ label }}</label>
+      {% endfor %}
+      {% if errors.starter %}<p class="field-error">{{ errors.starter }}</p>{% endif %}
+    </fieldset>
+    <div class="form-actions"><button type="submit" class="btn" data-variant="outline">Use this background</button></div>
+  </form>
   {% if current and current.file_type %}
   <form method="post" action="{{ url }}/remove-file">
     {{ csrf(csrf_token) }}

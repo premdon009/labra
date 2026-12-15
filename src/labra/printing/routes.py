@@ -10,7 +10,7 @@ from labra.core.db import get_session
 from labra.core.errors import PermissionDeniedError, ValidationFailedError
 from labra.core.files import MAX_BYTES
 from labra.core.registry import get_platform
-from labra.printing import service
+from labra.printing import backgrounds, service
 from labra.printing.preview import data_uri, page_pngs
 from labra.web.documents import pdf_inline
 from labra.web.forms import RowVersion, as_uuid
@@ -87,6 +87,7 @@ def _editor(
             "removed": removed or {},
             "url": _url(editor.branch.id, editor.doc_kind),
             "file_labels": service.FILE_LABELS,
+            "starters": backgrounds.STARTERS,
         },
         status_code=status,
     )
@@ -170,6 +171,33 @@ def upload(
     if removed:
         # Shown once, on the page itself, so the admin sees what the sanitiser took out.
         return _editor(request, db, principal, branch_id, doc_kind, removed=removed)
+    return RedirectResponse(_url(branch_id, doc_kind), status_code=303)
+
+
+@router.post("/{branch_id}/{doc_kind}/starter")
+def use_starter(
+    request: Request,
+    branch_id: str,
+    doc_kind: str,
+    db: DB,
+    principal: Admin,
+    starter: Annotated[str, Form()] = "",
+    row_version: RowVersion = 0,
+) -> Response:
+    try:
+        service.use_starter(
+            db,
+            get_platform().filestore,
+            principal,
+            as_uuid(branch_id),
+            doc_kind,
+            starter,
+            row_version,
+        )
+    except ValidationFailedError as exc:
+        db.rollback()
+        return _editor(request, db, principal, branch_id, doc_kind, errors=exc.errors, status=422)
+    db.commit()
     return RedirectResponse(_url(branch_id, doc_kind), status_code=303)
 
 

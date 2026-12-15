@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, fields, replace
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -33,7 +33,7 @@ from labra.core.svg import SvgRefusedError, sanitise_svg
 from labra.core.uploads import IMAGES, JPEG, PDF, PNG, SVG, WEBP, check_upload
 from labra.org.models import Branch
 from labra.org.service import stale
-from labra.printing import samples
+from labra.printing import backgrounds, samples
 from labra.printing.attach import append_pages
 from labra.printing.images import optimise_raster
 from labra.printing.letterhead import (
@@ -435,6 +435,34 @@ def upload(
         branch_id=branch.id,
     )
     return layout, prepared.removed
+
+
+def use_starter(
+    db: Session,
+    store: FileStore,
+    principal: Principal,
+    branch_id: uuid.UUID,
+    doc_kind: str,
+    style: str,
+    row_version: int,
+    *,
+    logo: bool = False,
+) -> LetterheadLayout:
+    """Put one of the ready backgrounds on the draft, drawn with this branch's name, address
+    and phone. It goes through the same checks and storage as an uploaded SVG."""
+    if style not in backgrounds.STARTERS:
+        raise ValidationFailedError({"starter": "Choose one of the ready backgrounds."})
+    branch = get_branch(db, principal, branch_id)
+    head = builtin_header(db, branch)
+    svg = backgrounds.starter_svg(
+        style,
+        backgrounds.Header(str(head["name"]), cast(list[str], head["lines"])),
+        logo=logo,
+    )
+    layout, _ = upload(
+        db, store, principal, branch.id, doc_kind, svg, f"starter-{style}.svg", row_version
+    )
+    return layout
 
 
 def remove_file(
