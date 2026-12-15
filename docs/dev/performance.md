@@ -1,5 +1,5 @@
 ---
-items: [EC-F01, W32, W42, W49]
+items: [EC-F01, W32, W42, W49, W74]
 ---
 
 # Performance budgets
@@ -89,6 +89,33 @@ times. 4 workers took 311 s. GitHub's runner has 4 CPUs.
 | 2026-10-23 | one at a time | 995 | 415 s and 519 s (two gate runs) |
 | 2026-10-26 | one at a time (`LABRA_TEST_WORKERS=0`) | 998 | 550 s |
 | 2026-10-26 | 8 workers, then the 4 `serial` tests alone | 995 + 4 | 223–260 s + 26–31 s; the stage 252–295 s over three gate runs |
+
+## Web vitals
+
+`tests/e2e/test_web_vitals.py` (marked `e2e` and `serial`) opens the main screens and a local
+build of the documentation site in Chromium as staff at a branch see them: a 1366 × 657 window,
+the CPU slowed four times and a branch link of 40 ms and 10 Mbit/s down, 5 up. On each page it
+reads three of Google's web vitals and fails a page over the "good" line:
+
+| Vital | What it measures | Fails over |
+|---|---|---|
+| LCP, largest contentful paint | when the page's main content shows | 2.5 s |
+| CLS, cumulative layout shift | how far things jump while the page loads | 0.1 |
+| INP, from event timing | how long a click takes to show its result | 200 ms |
+
+The screens are the front desk's home, new visit, patients, collect and bills, the lab's
+receive and worklist, reports, the owner's daily summary and the catalog. The documentation
+pages are the home page, the manual's start, a task page and the screens page. The test builds
+the site with `uv run zensical build` when `site/` has no build yet. The numbers are kept in
+the junit file's `vitals-app` and `vitals-docs` properties (`.ci/runs/<run>/junit-serial.xml`).
+
+| Date | Where | App screens | Documentation site |
+|---|---|---|---|
+| 2026-12-15 | Development PC, slowed as above | LCP 88–152 ms, CLS 0, INP 0–16 ms | LCP 172–608 ms (the home page's hero is the slowest), CLS 0–0.003, INP 16 ms |
+
+The slowdown is real: the documentation home page's LCP was 384 ms without it. The app's
+screens are small server-rendered pages, so they stay far under the lines. The check is there
+to catch a large script, font or image added later.
 
 ## Backup size
 
