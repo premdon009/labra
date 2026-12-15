@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Secret scan with gitleaks. Default: staged changes (pre-commit). --all: whole history.
+# Secret scan with gitleaks, with the default rules plus Labra's own (.gitleaks.toml).
+# Default: staged changes (pre-commit). --all: whole history.
 # Exit 0 clean, 1 secrets found, 2 unchecked (gitleaks missing).
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -10,7 +11,7 @@ if ! command -v gitleaks >/dev/null 2>&1; then
 fi
 
 if [[ ${1:-} == --all ]]; then
-  gitleaks git --redact --no-banner . || exit 1
+  gitleaks git --config .gitleaks.toml --redact --no-banner . || exit 1
 else
-  gitleaks git --staged --redact --no-banner . || exit 1
+  gitleaks git --config .gitleaks.toml --staged --redact --no-banner . || exit 1
 fi

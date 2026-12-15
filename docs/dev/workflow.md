@@ -1,5 +1,5 @@
 ---
-items: [W01, W08.1, W37]
+items: [W01, W08.1, W37, W67, W68, W70, W71]
 ---
 
 # Development workflow
@@ -29,6 +29,13 @@ If the plan turns out to be ambiguous, stop and ask rather than guess. A small i
 - Subject: `<type>(<scope>): <ID>[ <ID>…] <summary>`. The commit-msg hook rejects a subject without a tracker ID.
 - No AI attribution trailers; the commit-msg hook strips them.
 - Keep commits to one item group.
+
+## Rules the tests check
+`tests/test_hygiene.py` reads the source itself:
+- A `# noqa` says why, after its codes (`# noqa: S310  https only`) or in a comment on the line above.
+- Every package under `src/labra/` is named in an import-linter contract in `pyproject.toml`. A new package starts by joining the contracts its neighbours are in.
+- Every text `open`, `read_text` and `write_text` in `src` and `scripts` passes `encoding="utf-8"`: an old laptop's locale may not be UTF-8.
+- The secret scan uses gitleaks' default rules plus Labra's own in `.gitleaks.toml` (database and SMTP URLs with a password, `LABRA_*` tokens, the restic password, rclone credentials, heartbeat URLs). Made-up values in tests say so (`not-a-real-…`) or live in `tests/fixtures/`.
 
 ## Commands
 ```

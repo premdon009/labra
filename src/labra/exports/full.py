@@ -144,7 +144,7 @@ def _write_parquet(db: Session, table: Table, path: Path, con: duckdb.DuckDBPyCo
         con.execute(f"DROP TABLE IF EXISTS {name}")
         if count:
             con.execute(
-                f"CREATE TABLE {name} AS SELECT * FROM read_json("  # noqa: S608
+                f"CREATE TABLE {name} AS SELECT * FROM read_json("  # noqa: S608  name from the models
                 "?, format = 'newline_delimited', columns = ?)",
                 [str(lines), columns],
             )

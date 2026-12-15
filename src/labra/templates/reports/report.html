@@ -50,6 +50,17 @@
 {% endif %}
 {% if report.partial %}<p class="banner">PARTIAL REPORT: some tests are still pending (listed at the end)</p>{% endif %}
 {% if report.selected %}<p class="selected">{{ report.selected }}</p>{% endif %}
+{% if report.abnormal %}
+<table class="abnormal">
+  <caption>Abnormal results at a glance</caption>
+  <thead><tr><th>Test</th><th>Result</th><th>Flag</th><th>Unit</th>{% if report.show_reference %}<th>Bio. ref. interval</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for row in report.abnormal %}
+    <tr><td class="name">{{ row.test }}{% if row.name != row.test %}: {{ row.name }}{% endif %}</td><td class="result flagged">{{ row.result }}</td><td class="flag">{{ row.flag }}</td><td class="unit">{{ row.unit }}</td>{% if report.show_reference %}<td class="range">{{ row.range }}</td>{% endif %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
 
 {% set columns = 5 if report.show_reference else 4 %}
 {#- A short panel moves whole to the next page; a long one starts where it is and runs on. -#}

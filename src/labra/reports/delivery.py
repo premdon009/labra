@@ -182,6 +182,7 @@ def make_copy(
     paper: str = "",
     reference: str = "",
     tests: Sequence[str] = (),
+    summary: str = "",
 ) -> tuple[Report, bytes]:
     """A copy of a released version to download or print, logged. What isn't chosen is as
     on the stored copy; no test chosen, or every test, means the whole report."""
@@ -195,6 +196,7 @@ def make_copy(
         paper if paper in PAPERS else stored.paper,
         reference == "1" if reference in ("0", "1") else stored.reference,
         frozenset() if picked == known else picked,
+        summary == "1" if summary in ("0", "1") else stored.summary,
     )
     due = due_on(db, visit.id)
     if due > 0 and not dues_ok:
@@ -221,7 +223,11 @@ def make_copy(
             report_id=report.id,
             output=output,
             order_test_ids=sorted(chosen.tests),
-            options={"paper": chosen.paper, "reference": chosen.reference},
+            options={
+                "paper": chosen.paper,
+                "reference": chosen.reference,
+                "summary": chosen.summary,
+            },
             dues_at_print=due,
             printed_by=principal.user_id,
         )

@@ -20,7 +20,7 @@ from labra.core.registry import Platform
 from labra.org.models import Branch
 from labra.patients.models import Patient
 from labra.reports import service as reports
-from labra.reports.content import Options
+from labra.reports.content import Options, abnormal
 from labra.results import entry, outsourcing, service, signoff
 from labra.seed import seed
 from labra.visits import service as visits
@@ -290,3 +290,42 @@ def test_only_a_signatory_where_the_tests_were_done_sees_the_report(
     sign_in(db_client, "priya")
     assert db_client.get(f"/reports/visits/{visit.id}").status_code == 403
     assert db_client.get(f"/reports/visits/{visit.id}/preview").status_code == 403
+
+
+@pytest.mark.item("M20.1")
+def test_the_abnormal_box_lists_the_flagged_results_on_page_one(
+    lab: Session, platform: Platform
+) -> None:
+    visit = _day(lab, platform)
+    assert "Abnormal results at a glance" not in _pages(_pdf(lab, platform, visit))[0]
+
+    first = " ".join(_pages(_pdf(lab, platform, visit, summary=True))[0].split())
+    assert "Abnormal results at a glance" in first
+    # A box row names its test and its line: "Lipid profile: Total cholesterol 420 HH".
+    assert "Lipid profile: Total cholesterol 420 HH" in first
+    assert "Haemoglobin 10.5 L" in first
+    assert "Lipid profile: Triglycerides" not in first  # inside the interval
+
+    # Only the tests on the copy, and nothing at all when none of them is flagged.
+    hb = _ordered(lab, visit, "hb")
+    only_hb = " ".join(
+        _pages(_pdf(lab, platform, visit, summary=True, tests=frozenset({str(hb.id)})))
+    )
+    assert "10.5" in only_hb and "420" not in only_hb
+
+
+@pytest.mark.item("M20.1")
+def test_abnormal_takes_the_flagged_rows_in_report_order() -> None:
+    def row(name: str, flag: str) -> dict[str, object]:
+        return {"name": name, "result": "1", "flag": flag, "unit": "u", "range": "0-2"}
+
+    panels = [
+        {"name": "Lipid profile", "rows": [row("Total cholesterol", "HH"), row("HDL", "")]},
+        {"name": "Haemoglobin", "rows": [row("Haemoglobin", "L")]},
+        {"name": "Widal", "rows": [row("S. typhi O", "")]},
+    ]
+    assert [(r["test"], r["name"], r["flag"]) for r in abnormal(panels)] == [
+        ("Lipid profile", "Total cholesterol", "HH"),
+        ("Haemoglobin", "Haemoglobin", "L"),
+    ]
+    assert abnormal(panels[2:]) == []

@@ -1,5 +1,5 @@
 ---
-items: [W12, W11, EC-G03, W38, W46, W47, W86]
+items: [W12, W11, EC-G03, W38, W46, W47, W86, EC-I04, W89]
 ---
 
 # Releasing
@@ -54,8 +54,23 @@ person's machine.
    | `v0.1.0rc1` | `0.1.0rc1` |
    | `v0.1.0` | `0.1.0`, `0.1`, `release` |
 
-6. Create the GitHub release from the tag, pasting the changelog section and attaching
-   `compose.yaml` and `Caddyfile`.
+   Each image carries two attestations on GHCR: an SBOM of everything in it, OS packages
+   included, and a provenance record of how and from which commit it was built
+   (`provenance: mode=max`). Both images are then signed with cosign, keylessly: the signature
+   names this repository's release workflow and the tag, so nobody holds a signing key.
+   Anyone can check an image before running it:
+
+   ```sh
+   cosign verify ghcr.io/premdon009/labra:0.1.0 \
+     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+     --certificate-identity-regexp '^https://github.com/premdon009/labra/\.github/workflows/release\.yml@refs/tags/v'
+   docker buildx imagetools inspect ghcr.io/premdon009/labra:0.1.0 --format '{{ json .SBOM }}'
+   ```
+
+6. The workflow drafts the GitHub release with `compose.yaml`, `Caddyfile` and
+   `labra-<version>.cdx.json`, a CycloneDX SBOM of the Python packages written by
+   `uv export --format cyclonedx1.5`; a tag with letters in it (`rc1`) is marked a
+   pre-release. Paste the changelog section into the draft and publish it.
 
 ## The documentation website
 `.github/workflows/pages.yml` publishes the docs site at

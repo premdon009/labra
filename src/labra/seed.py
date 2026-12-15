@@ -1,5 +1,6 @@
 """Synthetic demo data: the roles of the design's worked example (§1e), a few extra staff,
-and on request a priced catalog, referrers and patients for a demo day. People's names are
+and on request a priced catalog, referrers and patients for a demo day, a letterhead for the
+branches, and the day itself (`labra.seed_day`). People's names are
 drawn from Faker with a fixed seed, so none is written in the code; every number here is made
 up. Tests reuse the factory functions.
 """
@@ -20,13 +21,15 @@ from labra.catalog.starter import import_starter
 from labra.core import lab_settings
 from labra.core.errors import ConfigError
 from labra.core.numbering import ensure_series
-from labra.core.ports import IdentityProvider
+from labra.core.ports import FileStore, IdentityProvider
 from labra.extlabs import service as extlabs
 from labra.extlabs.models import ExternalLab
 from labra.org.models import AppUser, Branch, Role, UserBranchRole
 from labra.org.service import sync_system_roles
 from labra.patients import service as patients
 from labra.patients.models import Patient, Referrer
+from labra.printing import service as letterheads
+from labra.printing.models import DOC_KINDS
 
 if TYPE_CHECKING:
     from faker import Faker
@@ -59,6 +62,13 @@ DEMO_EXTERNAL_LABS = [
     ("Demo Referral Lab A", "MC-0000A", "700", 48, "VD25"),
     ("Demo Referral Lab B", "MC-0000B", "620", 72, "D-TOTAL"),
 ]
+
+# Each branch's invented address and phone, printed on its demo letterhead.
+DEMO_BRANCH_CONTACTS = {
+    "MAIN": ("12 Example Road, Demo Town 560000", "9000000000"),
+    "B2": ("4 Sample Street, Demo Town 560001", "9000000010"),
+    "B3": ("27 Placeholder Lane, Demo Town 560002", "9000000020"),
+}
 
 # (branch code, sex, age in years) of the demo patients; their phones are 9000000001 onwards.
 DEMO_PATIENTS = [
@@ -191,13 +201,37 @@ def _demo_people(db: Session, fake: "Faker", branches: dict[str, Branch], today:
             patients.register_patient(db, desks[code], data, today)
 
 
+def _demo_letterheads(db: Session, store: FileStore, branches: dict[str, Branch]) -> None:
+    """The banded ready background with a made-up logo, published for each demo branch's
+    reports and bills, so demo printouts look like the lab's stationery. Once only: a branch
+    that has published its own is left alone."""
+    for code, (address, phone) in DEMO_BRANCH_CONTACTS.items():
+        branch = branches[code]
+        branch.address = branch.address or address
+        branch.phone = branch.phone or phone
+        admin = _acting(db, "anil", branch)
+        for kind in DOC_KINDS:
+            if letterheads.published(db, branch.id, kind) is not None:
+                continue
+            draft = letterheads.draft(db, branch.id, kind)
+            version = draft.row_version if draft else 0
+            layout = letterheads.use_starter(
+                db, store, admin, branch.id, kind, "banded", version, logo=True
+            )
+            letterheads.publish(db, admin, branch.id, kind, layout.row_version)
+
+
 def seed(
     db: Session,
     identity: IdentityProvider,
     today: date,
     with_catalog: bool = False,
     with_people: bool = False,
-) -> None:
+    store: FileStore | None = None,
+    with_letterhead: bool = False,
+    with_day: bool = False,
+) -> int:
+    """Returns how many demo-day visits it made."""
     known = {c[0] for c in CAST} | {f"staff{i}" for i in range(1, 4)}
     others = db.scalars(select(AppUser.username).where(AppUser.username.not_in(known))).first()
     if others is not None:
@@ -250,13 +284,39 @@ def seed(
         _demo_catalog(db, _acting(db, "anil"), _acting(db, signatory_user), today)
     if with_people:
         _demo_people(db, fake, branches, today)
+    if (with_letterhead or with_day) and store is None:
+        raise ConfigError("The demo letterhead and day need the file store.")
+    if with_day and not (with_catalog and with_people):
+        raise ConfigError("The demo day needs the demo catalog and patients.")
+    if with_letterhead and store is not None:
+        _demo_letterheads(db, store, branches)
+    if with_day and store is not None:
+        from labra.seed_day import demo_day
+
+        acting = {
+            "priya": _acting(db, "priya", branches["B2"]),
+            **{name: _acting(db, name, branches["MAIN"]) for name in ("anil", "suresh", "meera")},
+        }
+        return len(demo_day(db, store, acting, today))
+    return 0
 
 
-def run() -> None:
+def run(with_day: bool = False) -> int:
     from labra.core.db import get_engine
     from labra.core.ids import lab_today
     from labra.core.registry import get_platform
 
     with Session(get_engine()) as db:
-        seed(db, get_platform().identity, lab_today(), with_catalog=True, with_people=True)
+        platform = get_platform()
+        made = seed(
+            db,
+            platform.identity,
+            lab_today(),
+            with_catalog=True,
+            with_people=True,
+            store=platform.filestore,
+            with_letterhead=True,
+            with_day=with_day,
+        )
         db.commit()
+    return made

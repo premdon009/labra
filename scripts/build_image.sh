@@ -48,9 +48,38 @@ engine() {
   done
 }
 
+# The images the Dockerfile builds FROM, leaving out its own stages.
+base_images() {
+  awk 'toupper($1) == "FROM" {
+         image = ""
+         for (i = 2; i <= NF; i++) if ($i !~ /^--/) { image = $i; break }
+         if (!(image in stage)) print image
+         if (toupper($(NF - 1)) == "AS") stage[$NF] = 1
+       }' "$ctx/Dockerfile" | sort -u
+}
+
+# A registry may answer "not found" or drop the connection once though the next pull works
+# (ghcr.io did for the pinned uv image on 2026-12-15). Docker pulls a base image once per build,
+# so the docker builder pulls them first, up to PULL_TRIES times each (default 3).
+pull_base_images() {
+  local image try tries=${PULL_TRIES:-3}
+  for image in $(base_images); do
+    for ((try = 1; ; try++)); do
+      docker pull -q ${platform:+--platform "$platform"} "$image" >/dev/null && break
+      if ((try >= tries)); then
+        echo "could not pull $image after $tries tries" >&2
+        return 1
+      fi
+      echo "pull of $image failed (try $try of $tries); trying again" >&2
+      sleep "${PULL_WAIT:-$((try * 5))}"
+    done
+  done
+}
+
 case $builder in
   docker)
     need docker
+    pull_base_images || exit 1
     if [[ -n $platform ]]; then
       docker buildx build --platform "$platform" -t "$tag" "$ctx"
     else

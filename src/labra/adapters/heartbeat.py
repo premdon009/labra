@@ -49,7 +49,7 @@ class HttpHeartbeat:
         try:
             # https only, enforced in from_settings.
             body = detail.encode()[:10_000]
-            with urllib.request.urlopen(target, data=body, timeout=self.timeout):  # noqa: S310
+            with urllib.request.urlopen(target, data=body, timeout=self.timeout):  # noqa: S310  https only
                 pass
         except (URLError, TimeoutError) as exc:
             # A monitor that can't be reached must never break the job itself.

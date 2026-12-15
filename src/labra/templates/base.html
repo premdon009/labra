@@ -107,9 +107,21 @@
       <div id="flash" class="alert" data-variant="destructive" role="alert" hidden></div>
       {% block content %}{% endblock %}
     </main>
-    <footer class="app-foot">Labra {{ app_version }}</footer>
+    <footer class="app-foot">Labra {{ app_version }} · <a href="/about">About</a> · <a href="{{ site_url }}" target="_blank" rel="noopener">Website</a> · Keys <kbd>?</kbd></footer>
   </div>
 </div>
+<dialog id="shortcuts-help" class="picker" aria-labelledby="h-shortcuts">
+  <h2 id="h-shortcuts">Keyboard shortcuts</h2>
+  <table class="table">
+    <thead><tr><th scope="col">Key</th><th scope="col">What it does</th><th scope="col">Where</th></tr></thead>
+    <tbody>
+      {% for s in shortcuts.values() %}<tr><td><kbd>{{ s.label }}</kbd></td><td>{{ s.action }}</td><td>{{ s.where }}</td></tr>
+      {% endfor %}<tr><td><kbd>?</kbd></td><td>Show this list</td><td>Every screen</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">The keys for entering results are on the help page for keyboard shortcuts.</p>
+  <div class="form-actions"><button type="button" class="btn" data-variant="outline" data-close-dialog>Close <kbd>Esc</kbd></button></div>
+</dialog>
 {% else %}
 <main class="app-alone{% block alone_class %}{% endblock %}">
   {% if manual_url %}<p class="app-alone-help"><a class="btn" data-size="sm" data-variant="ghost" href="{{ manual_url }}" target="_blank" rel="noopener" {{ keys('alt+h') }}>Help</a></p>{% endif %}

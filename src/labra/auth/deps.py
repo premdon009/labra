@@ -35,6 +35,7 @@ PUBLIC_PATHS = frozenset(
         "/manual/",
         "/manual/labra-manual.pdf",
         "/manual/img/{name}",
+        "/manual/files/{name}",
         "/manual/{name:path}/",
     }
 )

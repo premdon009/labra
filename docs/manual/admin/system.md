@@ -1,6 +1,6 @@
 ---
 title: System
-features: [EC-E04, EC-G01, EC-G03]
+features: [EC-E04, EC-G01, EC-G03, W90]
 ---
 
 # System
@@ -57,6 +57,7 @@ snapshot the message names.
 | Row | Red when | What to do |
 |---|---|---|
 | **Version** | never | Quote it when reporting a problem. It is also at the foot of every page. |
+| **Website** | never | The Labra website: the user manual, the install guide and the developer pages. It needs the internet. |
 | **Database** | a migration isn't applied | The app was started without its migrations. Run `docker compose up -d` again; it applies them first. |
 | **Disk space** | the disk is 80% full or more, or can't be read | See [Alerts and nightly checks](alerts-and-checks.md). |
 | **HTTPS certificate** | it has run out, or one not issued by Caddy has fewer than 30 days left | A certificate from Caddy's own authority (*Caddy Local Authority*) is renewed by Caddy itself, so it is red only if renewal has stopped: restart the proxy (`docker compose restart proxy`). Any other certificate, such as one you made yourself for nginx, must be made again and installed on the main-lab PCs, however long it lasts. |

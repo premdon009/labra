@@ -137,6 +137,11 @@
     <label><input type="radio" name="reference" value="0"{% if not chosen.reference %} checked{% endif %}> Hide</label>
   </fieldset>
   <fieldset>
+    <legend>Abnormal results box on page 1</legend>
+    <label><input type="radio" name="summary" value="1"{% if chosen.summary %} checked{% endif %}> Show</label>
+    <label><input type="radio" name="summary" value="0"{% if not chosen.summary %} checked{% endif %}> Hide</label>
+  </fieldset>
+  <fieldset>
     <legend>Tests (none ticked means all)</legend>
     {% for t in planned.tests %}
     <label><input type="checkbox" name="tests" value="{{ t.id }}"> {{ planned.names[t.id] }}</label>

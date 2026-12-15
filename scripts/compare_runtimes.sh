@@ -128,6 +128,8 @@ measure_runtime() {
   local -a dc
   read -ra dc <<<"$compose_cmd"
   dc+=(-p "$project" -f "$ROOT/compose.yaml")
+  # On nerdctl the smoke test made the stack's internal networks (deploy/nerdctl).
+  [[ -z ${LABRA_NERDCTL_NETWORKS:-} ]] || dc+=(-f "$ROOT/deploy/nerdctl/compose.internal.yaml")
   local ready
   ready=$(sed -n 's/^INFO  ready in \([0-9.]*\) s/\1/p' "$log")
 
@@ -184,6 +186,9 @@ measure_runtime() {
   size=$((${size:-0} / 1048576))
 
   "${dc[@]}" down -v >/dev/null 2>&1
+  [[ -z ${LABRA_NERDCTL_NETWORKS:-} ]] ||
+    nerdctl network rm "${LABRA_NERDCTL_NETWORKS}_db" "${LABRA_NERDCTL_NETWORKS}_edge" >/dev/null 2>&1
+  unset LABRA_NERDCTL_NETWORKS
   rm -rf "$(dirname "$state")"
 
   record kind=runtime runtime="$rt" version="$version" \

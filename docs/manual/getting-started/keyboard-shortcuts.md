@@ -1,6 +1,6 @@
 ---
 title: Keyboard shortcuts
-features: [M18, EC-J01, M25.3]
+features: [M18, M18.1, EC-J01, M25.3]
 ---
 
 # Keyboard shortcuts
@@ -13,6 +13,9 @@ The front desk and the lab bench can be worked without the mouse. This page list
 
 The keys work on the screens named in the table. A button that has a key shows it next to
 its name, such as **Save and print** `Alt+S`.
+
+Press **?** on any screen to see the list of keys without leaving the screen. Press **Esc**
+or **Close** to put it away.
 
 ## Steps
 
@@ -32,6 +35,7 @@ its name, such as **Save and print** `Alt+S`.
 | **Esc** | Close a list that is open | New visit |
 | **Enter**, **Shift+Enter** | Save the value and move to the next or the previous box | Entering results |
 | **Esc** | Drop what you typed and keep the saved value | Entering results |
+| **?** | Show the list of keys | Every screen |
 | **Tab**, **Shift+Tab** | Move to the next or the previous field | Every screen |
 
 1. Hold **Alt** and press the letter.
@@ -39,13 +43,16 @@ its name, such as **Save and print** `Alt+S`.
 
 ## Screenshot
 
-![Keyboard shortcuts with the demo data](../img/getting-started-keyboard-shortcuts.png)
+![The list of keys opened with ? on the New visit screen](../img/getting-started-keyboard-shortcuts.png)
 
 ## Good to know
 
 - Labra never takes a key the browser already uses. **Ctrl+N**, **Ctrl+P** and **Ctrl+W**
   still open a window, print and close the tab.
 - **Alt+P** is kept free for a later version. It does nothing today.
+- **?** typed into a box is just a question mark: the list opens only when no box is being
+  typed in. The list on screen leaves out the keys for entering results; they are in the
+  table above.
 - On the **New visit** screen, **Enter** adds a test and never saves. Only **Alt+S** or
   the **Save and print** button saves.
 - A key that belongs to a button you can't see, because your role doesn't allow it, does

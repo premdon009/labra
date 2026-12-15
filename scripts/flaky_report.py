@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--last", type=int, help="count only the newest N runs")
     args = parser.parse_args(argv)
 
-    lines = args.history.read_text().splitlines() if args.history.exists() else []
+    lines = args.history.read_text(encoding="utf-8").splitlines() if args.history.exists() else []
     for line in report(*tally(lines, args.last)):
         print(line)
     return 0

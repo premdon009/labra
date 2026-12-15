@@ -1,6 +1,6 @@
 ---
 title: Report options
-features: [M20]
+features: [M20, M20.1]
 ---
 
 # Report options
@@ -8,8 +8,8 @@ features: [M20]
 ## What it's for
 
 The same choices apply to the preview a signatory opens before releasing, and to every copy
-of a released report: the paper size, whether the reference interval column is shown, and
-which tests are on the copy.
+of a released report: the paper size, whether the reference interval column is shown, whether
+page 1 starts with a box of the abnormal results, and which tests are on the copy.
 
 ## Where to find it
 
@@ -22,9 +22,11 @@ which tests are on the copy.
 
 1. **Paper**: A4 or A5.
 2. **Reference interval column**: **Show** or **Hide**.
-3. **Tests**: tick the ones you want on this copy. None ticked, or all of them, means the
+3. **Abnormal results box on page 1**: **Show** or **Hide**. The box lists every result
+   with a flag (L, H, LL, HH or A) before the full results, so a busy doctor sees them first.
+4. **Tests**: tick the ones you want on this copy. None ticked, or all of them, means the
    whole report.
-4. Press **Open the preview**, **PDF to print** or **PDF to send**.
+5. Press **Open the preview**, **PDF to print** or **PDF to send**.
 
 ## Screenshot
 
@@ -35,6 +37,10 @@ which tests are on the copy.
 - The choices start from how the stored copy was made: A4, and the reference column as
   **Reference interval column on reports** in [Settings](../admin/settings.md) said at the
   time of release.
+- The abnormal results box starts as **Abnormal results box at the top of reports** in
+  [Settings](../admin/settings.md) says; the lab's start value leaves it out. It lists only
+  the tests on this copy. When none of them has a flagged result there is no box at all,
+  because a result written in words, with no flag, can't be called normal by Labra.
 - A copy of only some tests says "Selected tests only: 1 of 3 on this report" on its first
   page, so nobody takes it for the whole report. It keeps the report's number and version.
 - A5 always uses the plain header with the lab name and address, inside smaller margins.

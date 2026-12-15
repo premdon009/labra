@@ -1,6 +1,6 @@
 ---
 title: Letterhead and margins
-features: [M17, EC-K03, EC-A07]
+features: [M17, EC-K03, EC-A07, W64, W66]
 ---
 
 # Letterhead and margins
@@ -43,6 +43,17 @@ To set up a letterhead:
 7. Select **Open the calibration page** and print it on your letterhead paper (see below).
 8. When it looks right, select **Publish as version N**.
 
+To start from a ready background instead of your own file:
+
+1. Under **Or start from a ready background**, choose **Plain**, **Banded** or **Bordered**.
+   Each one is drawn with this branch's lab name, branch, address and phone from
+   [Settings](settings.md).
+2. Select **Use this background**. It becomes the draft, just like an uploaded file, so set
+   the content box, check the preview and publish as in steps 2 to 8.
+
+If the lab name or address changes later, choose the background again so it shows the new
+details.
+
 To go back to the built-in header, select **Use the built-in header instead**, then save and
 publish.
 
@@ -61,6 +72,9 @@ publish.
 ## Screenshot
 
 ![Letterhead and margins with the demo data](../img/admin-letterhead.png)
+
+The demo data uses the **Banded** ready background: see it on a [sample report](../files/sample-report.pdf)
+and a [sample bill](../files/sample-bill.pdf).
 
 ## Good to know
 

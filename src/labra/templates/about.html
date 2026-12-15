@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}About Labra{% endblock %}
+{% block content %}
+<div class="page-head"><h1>About Labra</h1></div>
+<p>Open-source software for small diagnostic lab chains in India: patients, visits, billing, samples, in-house and outsourced tests, results and reports.</p>
+<dl>
+  <dt>Version</dt><dd>{{ app_version }}</dd>
+  <dt>Licence</dt><dd>MIT. Labra is free to use, change and share. The parts it is built from keep their own licences, listed in <a href="{{ source_url }}/blob/master/ATTRIBUTIONS.md" target="_blank" rel="noopener">the attributions</a>.</dd>
+  <dt>Website</dt><dd><a href="{{ site_url }}" target="_blank" rel="noopener">{{ site_url }}</a>: the user manual, the install guide and the developer pages.</dd>
+  <dt>Source code</dt><dd><a href="{{ source_url }}" target="_blank" rel="noopener">{{ source_url }}</a></dd>
+  <dt>User manual</dt><dd><a href="/manual/" target="_blank" rel="noopener">In Labra</a>, for this version, and <a href="/manual/labra-manual.pdf" target="_blank" rel="noopener">as one PDF</a> to print.</dd>
+</dl>
+{% endblock %}

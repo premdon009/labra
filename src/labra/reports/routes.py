@@ -167,10 +167,11 @@ def visit_preview(
     paper: str = "",
     reference: str = "",
     tests: Annotated[list[str] | None, Query()] = None,
+    summary: str = "",
 ) -> Response:
     """The report as it would be released now, as a PDF marked "Preview"."""
     visit = as_uuid(visit_id)
-    chosen = service.options(db, paper, reference, tests)
+    chosen = service.options(db, paper, reference, tests, summary)
     rendered = service.preview(db, get_platform().filestore, principal, visit, chosen)
     return pdf_inline(rendered.pdf, "report-preview")
 
@@ -219,6 +220,7 @@ def report_pdf(
     paper: str = "",
     reference: str = "",
     tests: Annotated[list[str] | None, Query()] = None,
+    summary: str = "",
     dues: str = "",
 ) -> Response:
     """A copy of a released version: the stored PDF when it is the full digital one, else
@@ -236,6 +238,7 @@ def report_pdf(
             paper=paper,
             reference=reference,
             tests=[t for t in tests or [] if t],
+            summary=summary,
         )
     except ValidationFailedError as exc:
         db.rollback()

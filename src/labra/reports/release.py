@@ -175,7 +175,11 @@ def _issue(
     )
     # The stored copy follows the lab's settings, recorded so a copy made later matches it.
     chosen = options(db)
-    content["stored"] = {"paper": chosen.paper, "reference": chosen.reference}
+    content["stored"] = {
+        "paper": chosen.paper,
+        "reference": chosen.reference,
+        "summary": chosen.summary,
+    }
     token = secrets.token_urlsafe(16)
     content["qr"] = _qr_text(db, report_no, version, token, content)
     layout = published(db, branch.id, "report_a4")

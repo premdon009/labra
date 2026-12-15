@@ -281,3 +281,43 @@ def test_people_who_are_not_admins_cannot_open_the_letterhead_screens(
 def test_an_unknown_document_kind_is_not_found(seeded: Session, db_client: TestClient) -> None:
     sign_in(db_client, "anil")
     assert db_client.get(_base(seeded, kind="label")).status_code == 404
+
+
+@pytest.mark.item("W64")
+def test_a_ready_background_is_drawn_with_the_branch_details(
+    seeded: Session, platform: Platform
+) -> None:
+    db = seeded
+    anil = as_user(db, platform, "anil")
+    main = branch(db, "MAIN")
+    layout = service.use_starter(db, platform.filestore, anil, main.id, "bill_a4", "bordered", 0)
+    assert layout.status == "draft" and layout.file_type == "svg"
+    assert layout.letterhead_file_id is not None
+    _, drawn = read_file(db, platform.filestore, layout.letterhead_file_id)
+    name = str(lab_settings.get_value(db, "lab.display_name"))
+    assert name.encode() in drawn or name.replace("&", "&amp;").encode() in drawn
+    assert _actions(db, layout.id) == ["letterhead.upload"]
+    with pytest.raises(ValidationFailedError):
+        service.use_starter(
+            db, platform.filestore, anil, main.id, "bill_a4", "fancy", layout.row_version
+        )
+
+
+@pytest.mark.item("W64")
+def test_a_ready_background_can_be_picked_on_the_screen(
+    seeded: Session, db_client: TestClient
+) -> None:
+    db = seeded
+    sign_in(db_client, "anil")
+    url = _base(db)
+    page = db_client.get(url).text
+    assert "Or start from a ready background" in page
+    assert page.count('name="starter"') == 3
+    picked = post(db_client, f"{url}/starter", {"starter": "banded", "row_version": 0})
+    assert picked.status_code == 303
+    layout = service.draft(db, branch(db, "MAIN").id, "report_a4")
+    assert layout is not None and layout.file_type == "svg"
+    wrong = post(
+        db_client, f"{url}/starter", {"starter": "fancy", "row_version": layout.row_version}
+    )
+    assert wrong.status_code == 422 and "ready backgrounds" in wrong.text

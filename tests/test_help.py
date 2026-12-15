@@ -218,3 +218,72 @@ def test_the_manual_pdf_holds_every_page_and_fetches_nothing(client: TestClient)
     assert pictures
     reader = PdfReader(BytesIO(response.content))
     assert sum(len(p.images) for p in reader.pages) >= len(pictures)
+
+
+SAMPLE_REF = re.compile(r"\]\(([^)\s]*files/[^)\s]+)\)")
+
+
+@pytest.mark.item("W66")
+def test_a_sample_pdf_is_served_to_anyone(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "files").mkdir()
+    data = b"%PDF-1.7\n%synthetic\n%%EOF\n"
+    (tmp_path / "files" / "sample-bill.pdf").write_bytes(data)
+    (tmp_path / "files" / "notes.txt").write_text("not a sample")
+    (tmp_path / "secret.pdf").write_bytes(data)
+    monkeypatch.setattr(service, "manual_dir", lambda: tmp_path)
+    response = client.get("/manual/files/sample-bill.pdf")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.content == data
+    for name in ["notes.txt", "missing.pdf", "Sample-Bill.pdf", "..%2Fsecret.pdf", "x.pdf.txt"]:
+        assert client.get(f"/manual/files/{name}").status_code == 404, name
+    assert service.file_path("../secret.pdf") is None
+
+
+@pytest.mark.item("W66")
+def test_sample_links_point_at_the_app_and_the_printed_manual_at_the_site() -> None:
+    _, html = service.render(
+        "manual/reports/releasing.md", "[a report](../files/sample-report.pdf)"
+    )
+    assert 'href="/manual/files/sample-report.pdf"' in html
+    _, html = service.render("manual/reports/releasing.md", "[x](../../files/other.pdf)")
+    assert 'href="../../files/other.pdf"' in html
+    linked = '<a href="/manual/files/sample-bill.pdf">a bill</a>'
+    printed = service.SERVED_FILE.sub(lambda m: f'href="{service.SITE}manual/files/{m[1]}"', linked)
+    assert printed == f'<a href="{service.SITE}manual/files/sample-bill.pdf">a bill</a>'
+
+
+@pytest.mark.item("W66")
+def test_every_sample_pdf_named_in_the_manual_exists_and_every_sample_is_used(
+    client: TestClient,
+) -> None:
+    manual = ROOT / "docs" / "manual"
+    named = set()
+    for page in manual.rglob("*.md"):
+        if page.name.startswith("_"):
+            continue
+        for target in SAMPLE_REF.findall(page.read_text()):
+            path = (page.parent / target).resolve()
+            assert path.is_file(), f"{page.relative_to(ROOT)}: {target}"
+            assert path.parent == manual / "files", f"{page.relative_to(ROOT)}: {target}"
+            assert path.read_bytes().startswith(b"%PDF-"), path.name
+            assert path.stat().st_size < 200_000, f"{path.name} is too big for the manual"
+            named.add(path.name)
+    assert named and {p.name for p in (manual / "files").glob("*")} == named
+    page = client.get("/manual/reports/releasing/").text
+    assert 'href="/manual/files/sample-report-abnormal.pdf"' in page
+
+
+@pytest.mark.item("W66")
+def test_the_printed_manual_links_the_samples_on_the_site(client: TestClient) -> None:
+    service.manual_pdf.cache_clear()
+    reader = PdfReader(BytesIO(client.get("/manual/labra-manual.pdf").content))
+    links = {
+        str(annot.get_object().get("/A", {}).get("/URI", ""))
+        for p in reader.pages
+        for annot in p.get("/Annots", []) or []
+    }
+    assert f"{service.SITE}manual/files/sample-report.pdf" in links
+    assert not any(link.startswith("/manual/files/") for link in links)

@@ -161,3 +161,11 @@ def change_password(
 @page("getting-started/screen-layout", "home.html")
 def home(request: Request, principal: Annotated[Principal, Depends(signed_in)]) -> Response:
     return render(request, "home.html")
+
+
+@router.get("/about", response_class=HTMLResponse)
+@page("getting-started/about", "about.html")
+def about(request: Request, _: Annotated[Principal, Depends(signed_in)]) -> Response:
+    """The version, the licence, and where the website and the source are. Signed in only:
+    which version a lab runs is not for anyone who can reach the sign-in screen."""
+    return render(request, "about.html")

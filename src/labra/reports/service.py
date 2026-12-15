@@ -13,7 +13,7 @@ released on its own, behind a cover page, under a number of its own.
 """
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
@@ -336,15 +336,21 @@ def set_mode(db: Session, principal: Principal, visit_id: uuid.UUID, mode: str) 
 
 
 def options(
-    db: Session, paper: str = "", reference: str = "", tests: list[str] | None = None
+    db: Session,
+    paper: str = "",
+    reference: str = "",
+    tests: list[str] | None = None,
+    summary: str = "",
 ) -> Options:
     """The output choices from a form; the lab's settings where nothing was chosen."""
     setting = get_value(db, "report.reference_column")
     shown = reference == "1" if reference else setting == "show"
+    boxed = summary == "1" if summary else get_value(db, "report.abnormal_summary") == "show"
     return Options(
         paper=paper if paper in PAPERS else PAPERS[0],
         reference=shown,
         tests=frozenset(t for t in tests or [] if t),
+        summary=boxed,
     )
 
 
@@ -370,7 +376,7 @@ def preview(
     planned = plan(db, principal, visit_id)
     content = preview_content(db, principal, planned)
     known = {str(t.id) for t in planned.tests}
-    chosen = Options(chosen.paper, chosen.reference, chosen.tests & known)
+    chosen = replace(chosen, tests=chosen.tests & known)
     return render_report(
         db,
         store,

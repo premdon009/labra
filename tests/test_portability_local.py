@@ -68,7 +68,7 @@ GIT = shutil.which("git") or "git"
 
 def git(repo: Path, *args: str) -> None:
     config = ["user.name=Test", "user.email=test@example.invalid", "commit.gpgsign=false"]
-    subprocess.run(  # noqa: S603
+    subprocess.run(
         [GIT, "-C", str(repo), *(arg for c in config for arg in ("-c", c)), *args],
         check=True,
         capture_output=True,
@@ -96,7 +96,7 @@ def repo(tmp_path: Path) -> Path:
 
 def run(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
     stubs = repo.parent / "stubs"
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(repo / "scripts" / "ci_portability.sh"), *args],
         env={"PATH": f"{stubs}:{os.environ['PATH']}", "STUBS": str(stubs), "HOME": str(repo)},
         stdin=subprocess.DEVNULL,
@@ -159,7 +159,7 @@ def test_every_row_passing_exits_0(repo: Path) -> None:
 def test_without_a_row_every_row_runs(repo: Path) -> None:
     result = run(repo, "--jobs", "4")
     assert result.returncode == 0, result.stdout + result.stderr
-    rows = subprocess.run(  # noqa: S603
+    rows = subprocess.run(
         [str(JOB), "--rows"], capture_output=True, text=True, check=True
     ).stdout.split()
     assert list(table(result)) == rows
@@ -265,6 +265,39 @@ def test_if_needed_runs_only_when_a_watched_path_changed(
         assert calls(repo) == ""
 
 
+STACK = ["docker-caddy", "docker-nginx", "nerdctl", "podman", "podman-compose", "podman-nginx"]
+
+
+@pytest.mark.item("W84")
+@pytest.mark.parametrize(
+    ("change", "ran", "kaniko"),
+    [
+        ("scripts/upgrade.sh", STACK, None),
+        ("deploy/nginx/compose.nginx.yaml", ["docker-nginx", "podman-nginx"], None),
+        ("deploy/nerdctl/compose.internal.yaml", ["nerdctl"], None),
+        ("src/labra/migrations/versions/0099_x.py", ["outside-postgres"], None),
+        ("scripts/check_image.sh", sorted([*STACK, "builders"]), False),
+        ("Dockerfile", sorted([*STACK, "builders"]), True),
+        ("deploy/ci-lab/Containerfile", sorted([*STACK, "builders", "outside-postgres"]), False),
+    ],
+)
+def test_if_needed_runs_the_rows_a_change_affects(
+    repo: Path, change: str, ran: list[str], kaniko: bool | None
+) -> None:
+    path = repo / change
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write("# changed\n")
+    result = run(repo, "--if-needed", "--jobs", "9")
+    assert result.returncode == 0, result.stdout + result.stderr
+    log = calls(repo)
+    assert sorted(re.findall(r"^ran (\S+)$", log, re.MULTILINE)) == ran
+    jobs = re.findall(r"^exec .*LABRA_SKIP_KANIKO=(\d) .*/portability_job\.sh (\S+)$", log, re.M)
+    if kaniko is not None:
+        assert ("0" if kaniko else "1", "builders") in jobs
+        assert ("skips Kaniko" in result.stdout) is not kaniko
+
+
 def _watched() -> list[str]:
     on = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))[True]
     return on["pull_request"]["paths"]
@@ -285,7 +318,7 @@ def test_the_workflow_watches_every_script_a_row_runs(script: str) -> None:
 def test_every_workflow_row_is_a_job_script_row() -> None:
     jobs = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
     workflow = [*jobs["runtime"]["strategy"]["matrix"]["row"], "outside-postgres"]
-    rows = subprocess.run(  # noqa: S603
+    rows = subprocess.run(
         [str(JOB), "--rows"], capture_output=True, text=True, check=True
     ).stdout.split()
     assert sorted(workflow) == sorted(rows)
@@ -371,7 +404,7 @@ def job(tmp_path: Path) -> Path:
 
 def job_sh(repo: Path, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
     stubs = repo.parent / "stubs"
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(repo / "scripts" / "portability_job.sh"), *args],
         cwd=repo,
         env={"PATH": f"{stubs}:{os.environ['PATH']}", "STUBS": str(stubs), "USER": "runner", **env},
@@ -470,7 +503,7 @@ def test_kaniko_retries_its_base_image_pulls(tmp_path: Path) -> None:
     registry then failed the whole build."""
     (tmp_path / "docker").write_text(KANIKO_ENGINE)
     (tmp_path / "docker").chmod(0o755)
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "build_image.sh"), "--builder", "kaniko"],
         env={"PATH": f"{tmp_path}:{os.environ['PATH']}", "STUBS": str(tmp_path)},
         stdin=subprocess.DEVNULL,
@@ -488,3 +521,72 @@ def test_kaniko_retries_its_base_image_pulls(tmp_path: Path) -> None:
     retries = re.search(r" --image-download-retry (\d+) ", started)
     assert retries is not None, started
     assert int(retries.group(1)) >= 3
+
+
+# docker as the docker builder sees it: each image's first PULL_FAILS pulls fail.
+DOCKER_PULLS = r"""#!/usr/bin/env bash
+echo "$*" >>"$STUBS/calls.log"
+if [[ $1 == pull ]]; then
+  key=$STUBS/pulled-$(printf '%s' "${*: -1}" | md5sum | cut -c1-8)
+  n=$(( $(cat "$key" 2>/dev/null || echo 0) + 1 )); echo "$n" >"$key"
+  if (( n <= PULL_FAILS )); then echo "Error response from daemon: not found" >&2; exit 1; fi
+fi
+exit 0
+"""
+
+
+def docker_build(tmp_path: Path, pull_fails: int, *args: str) -> subprocess.CompletedProcess[str]:
+    (tmp_path / "docker").write_text(DOCKER_PULLS)
+    (tmp_path / "docker").chmod(0o755)
+    return subprocess.run(
+        ["/bin/bash", str(ROOT / "scripts" / "build_image.sh"), "--builder", "docker", *args],
+        env={
+            "PATH": f"{tmp_path}:{os.environ['PATH']}",
+            "STUBS": str(tmp_path),
+            "PULL_FAILS": str(pull_fails),
+            "PULL_WAIT": "0",
+        },
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+
+def from_images(dockerfile: Path) -> set[str]:
+    stages = set()
+    images = set()
+    for line in dockerfile.read_text(encoding="utf-8").splitlines():
+        words = line.split()
+        if words[:1] == ["FROM"]:
+            if words[1] not in stages:
+                images.add(words[1])
+            if len(words) == 4 and words[2] == "AS":
+                stages.add(words[3])
+    return images
+
+
+@pytest.mark.item("W75")
+@pytest.mark.parametrize("backup", [False, True])
+def test_the_docker_builder_retries_its_base_image_pulls(tmp_path: Path, backup: bool) -> None:
+    done = docker_build(tmp_path, 2, *(["--backup"] if backup else []))
+    assert done.returncode == 0, done.stdout + done.stderr
+    calls = (tmp_path / "calls.log").read_text(encoding="utf-8").splitlines()
+    pulls = [line.split()[-1] for line in calls if line.startswith("pull ")]
+    dockerfile = ROOT / ("deploy/backup/Dockerfile" if backup else "Dockerfile")
+    images = from_images(dockerfile)
+    assert images, dockerfile
+    # Every base image, each third try working, and the build only after the pulls.
+    assert sorted(pulls) == sorted([*images] * 3)
+    assert calls[-1].startswith("build -t localhost/labra")
+    assert done.stderr.count("trying again") == 2 * len(images)
+
+
+@pytest.mark.item("W75")
+def test_the_docker_builder_stops_when_a_base_image_never_comes(tmp_path: Path) -> None:
+    done = docker_build(tmp_path, 3)
+    assert done.returncode == 1
+    calls = (tmp_path / "calls.log").read_text(encoding="utf-8").splitlines()
+    assert not [line for line in calls if line.startswith("build ")]
+    assert "after 3 tries" in done.stderr

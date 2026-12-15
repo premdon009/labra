@@ -1,5 +1,5 @@
 ---
-items: [W17, W18, W19, W42]
+items: [W17, W18, W19, W42, W75, W76, W77, W84]
 ---
 
 # Container runtimes
@@ -121,10 +121,11 @@ will be sent over the network to a collector (X35), so they won't depend on the 
   `scripts/compose_run.sh`: on Docker and Podman that is `run --rm -T`; on nerdctl it starts
   the job detached, waits for it, then prints its output and returns its exit status. A job's
   output therefore appears when it ends; following the logs lost the last lines.
-- **nerdctl compose ignores `internal: true`,** so on nerdctl web and Postgres can reach the
-  internet, which Docker and Podman prevent. A network made with
-  `nerdctl network create --internal` does hold; using one from `compose.yaml` is W44.
-  `scripts/stack_smoke.sh` shows the routes there instead of checking them. It also ignores
+- **nerdctl compose ignores `internal: true`,** which would let web and Postgres reach the
+  internet. A network made with `nerdctl network create --internal` does hold, so on nerdctl
+  the stack joins two made beforehand: `deploy/nerdctl/compose.internal.yaml` names them as
+  external ([Running the stack](running-the-stack.md#nerdctl)). `scripts/stack_smoke.sh`
+  makes them, and checks that web and Postgres have no route out on every runtime. It also ignores
   `no-new-privileges:true`, so `compose.yaml` writes `no-new-privileges`, which all three
   runtimes honour.
 - **`nerdctl build`** uses BuildKit, which looks a `FROM` image up in a registry, never among
@@ -158,8 +159,18 @@ each row are in `scripts/portability_job.sh`, so the same rows can run here befo
 ```sh
 scripts/ci_portability.sh                            # every row, two at a time
 scripts/ci_portability.sh nerdctl podman-compose --jobs 1
-scripts/ci_portability.sh --if-needed                # only if the branch changes a watched path
+scripts/ci_portability.sh --if-needed                # only the rows the branch's changes affect
 ```
+
+`--if-needed` reads the paths the workflow watches, and runs only the rows that the files the
+branch (against `master`) and the working tree change affect: an nginx file the two nginx rows,
+a migration or `tests/conftest.py` the outside-postgres row, the `Dockerfile` or the image
+scripts every stack row and the builders row, the workflow, the job script or the lab every row.
+When none of the changed files is one it watches, no row runs. Its builders row skips Kaniko,
+which takes most of that row's time in a lab, unless the `Dockerfile`, `.dockerignore`,
+`scripts/build_image.sh` or `scripts/compare_runtimes.sh` changed. On GitHub every row runs,
+Kaniko included, and only for pull requests into `master`: a pull request stacked on another
+branch would test again what its base's pull request has just tested.
 
 Each row gets its own lab: a privileged Ubuntu 26.04 container from
 `deploy/ci-lab/Containerfile` with systemd as PID 1, Docker, Podman, Buildah and a sudo user
@@ -191,6 +202,13 @@ The local run doesn't cover everything the GitHub run does:
   ([tooling issues](tooling-issues.md#docker-desktop-pulls-fail-now-and-then)). It tries each
   pull up to three more times; a Kaniko failure that still has a registry error in
   `build-kaniko.log` is the network, not the change, and GitHub's run checks Kaniko.
+- **The docker builder** pulls the Dockerfile's base images before it builds, each up to three
+  times (`scripts/build_image.sh`; `PULL_TRIES` changes the count): a registry can answer "not
+  found" once for an image that the next pull gets.
+- **The stack start on nerdctl** can fail with `CHAIN_USER_ADD failed (File exists)` when the
+  CNI port-map plugin races to create its iptables chain as the proxy starts. The smoke test
+  takes the half-started stack down and starts it again, up to three starts in all
+  (`scripts/compose_up.sh`); any other start failure fails at once.
 
 The lab is built this way for these reasons:
 - systemd boots as PID 1 under `--privileged --cgroupns=private` with `/run` on tmpfs, also on

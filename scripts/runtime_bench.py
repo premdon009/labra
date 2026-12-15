@@ -108,7 +108,7 @@ def rss_total(names: set[str]) -> float | None:
         if not proc.name.isdigit():
             continue
         try:
-            status = (proc / "status").read_text()
+            status = (proc / "status").read_text(encoding="utf-8")
         except OSError:
             continue
         name = re.search(r"^Name:\s*(\S+)", status, re.M)
@@ -147,7 +147,9 @@ BUILD_COLUMNS = [
 
 
 def report(path: Path) -> str:
-    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    rows = [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
 
     def table(cols: list[tuple[str, str]], kind: str) -> list[str]:
         mine = [r for r in rows if r.get("kind") == kind]
@@ -189,7 +191,7 @@ def main() -> int:
         print("n/a" if total is None else total)
     elif args.cmd == "record":
         row = dict(pair.split("=", 1) for pair in args.pairs)
-        with args.file.open("a") as f:
+        with args.file.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
     else:
         print(report(args.file))

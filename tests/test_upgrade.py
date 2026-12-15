@@ -74,7 +74,7 @@ class Upgrade:
             "LABRA_UPGRADE_WAIT": str(wait),
             "LABRA_JOB_WAIT": "5",
         }
-        return subprocess.run(  # noqa: S603
+        return subprocess.run(
             ["/bin/bash", str(UPGRADE), *args],
             env=env,
             stdin=subprocess.DEVNULL,

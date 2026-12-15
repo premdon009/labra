@@ -97,6 +97,7 @@ def _report(name: str, referrer: str, departments: list[dict[str, Any]]) -> dict
         "nabl": "",
         "departments": departments,
         "show_reference": True,
+        "abnormal": [],
         "partial": False,
         "pending": [],
         "outside": [],

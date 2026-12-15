@@ -129,6 +129,15 @@ define(
 )
 define(
     SettingDef(
+        "report.abnormal_summary",
+        str,
+        "hide",
+        "Abnormal results box at the top of reports",
+        choices=(("hide", "Leave it out"), ("show", "Show it")),
+    )
+)
+define(
+    SettingDef(
         "report.verify_base_url",
         str,
         "",

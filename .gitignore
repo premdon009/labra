@@ -169,3 +169,6 @@ __pycache__/
 dist/
 build/
 .hypothesis/
+
+# pytest-testmon's record of which lines each test runs (docs/dev/testing.md)
+.testmondata*

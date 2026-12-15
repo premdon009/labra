@@ -337,11 +337,13 @@ def _percent(value: str) -> int:
     raise argparse.ArgumentTypeError("a whole number from 1 to 99")
 
 
-def cmd_seed(_: argparse.Namespace) -> int:
+def cmd_seed(args: argparse.Namespace) -> int:
     from labra.seed import run
 
-    run()
+    made = run(with_day=args.with_day)
     _out("Synthetic demo data loaded. Every password is 'demo-password-1'.")
+    if args.with_day:
+        _out(f"Demo day: {made} visits released." if made else "Demo day: already there.")
     return 0
 
 
@@ -421,9 +423,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     everything.set_defaults(func=cmd_export_all)
 
-    sub.add_parser("seed", help="load synthetic demo data (never on a live lab)").set_defaults(
-        func=cmd_seed
+    demo = sub.add_parser("seed", help="load synthetic demo data (never on a live lab)")
+    demo.add_argument(
+        "--with-day",
+        action="store_true",
+        help="also a day of visits taken to released reports, with a bill left due",
     )
+    demo.set_defaults(func=cmd_seed)
     return parser
 
 

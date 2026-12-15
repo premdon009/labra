@@ -1,6 +1,6 @@
 ---
 title: Settings
-features: [W04, M02, M07, M07.1, M07.5, EC-C01, M12, M17, M20]
+features: [W04, M02, M07, M07.1, M07.5, EC-C01, M12, M17, M20, M20.1]
 ---
 
 # Settings
@@ -39,6 +39,7 @@ turnaround time. Some apply to the whole lab; some can be different at each bran
 | Scan samples in when they reach the lab | Whole lab | Only samples from another branch (the start value), every sample, or never. See [Receiving samples](../lab/receiving-samples.md) |
 | Reports for a visit with outsourced tests | Whole lab | One report with every test (the start value), or the lab's own report plus one for each outside lab document |
 | Reference interval column on reports | Whole lab | Show it (the start value) or hide it |
+| Abnormal results box at the top of reports | Whole lab | Leave it out (the start value) or show it. See [Report options](../reports/options.md) |
 | Web address the report QR code points to | Whole lab | An `https://` address without a trailing slash, up to 120 characters. Leave it empty and the QR code carries the report number and a check code instead |
 | Footer printed on reports | Whole lab | Up to 200 characters |
 | Resolution for picture letterheads | Whole lab | 150 to 200 dots per inch; starts at 150 |

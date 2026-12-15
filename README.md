@@ -18,6 +18,8 @@ uv run labra serve           # http://127.0.0.1:8000
 Tests need Docker for a throwaway Postgres. The full stack is `docker compose up -d`. Details are in [`docs/dev/setup.md`](docs/dev/setup.md).
 
 ## Documentation
+- Website: <https://premdon009.github.io/labra/>, with the user manual, the install guide and the developer pages
+- The whole user manual as one PDF: <https://premdon009.github.io/labra/manual/labra-manual.pdf>
 - User manual: `docs/manual/` (built with Zensical)
 - Design: [`docs/design/v1-plan.md`](docs/design/v1-plan.md) and the decision records in [`docs/adr/`](docs/adr/)
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md)

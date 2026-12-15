@@ -8,15 +8,20 @@ and `scripts/ci_local.sh` reports the test stage as WARN (unchecked), never PASS
 
 Under pytest-xdist each worker has its own: its own container, or its own database on the
 server named in LABRA_TEST_DATABASE_URL (`labra_test` becomes `labra_gw0_test`, and so on).
+
+LABRA_TEST_SHARD=K/N runs only the K-th of N shares of the test files, split by the times in
+tests/durations.json (scripts/test_durations.py), so N GitHub jobs take about as long each.
 """
 
 import gc
+import json
 import os
 import uuid
 import warnings
 from collections.abc import Iterator
 from datetime import date
 from functools import cache
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -33,6 +38,9 @@ DB_FIXTURES = {"pg_engine", "db", "db_client", "seeded", "committed_engine"}
 SKIP_REASON = "no Postgres for tests"
 POSTGRES_IMAGE = os.environ.get("LABRA_TEST_POSTGRES_IMAGE", "docker.io/library/postgres:18")
 TEST_DATABASE_URL = os.environ.get("LABRA_TEST_DATABASE_URL", "")
+TESTS = Path(__file__).resolve().parent
+DURATIONS = TESTS / "durations.json"
+UNTIMED = 1.0  # seconds, for a file not in durations.json yet
 
 
 def checked_test_url(url: str) -> str:
@@ -93,7 +101,56 @@ def postgres_available() -> bool:
     return ok
 
 
-def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+# The gate sets LABRA_RERUN_DETAIL to a file in its run folder. A test that fails and is run
+# again leaves the end of its first failure there, so a flaky one can be traced afterwards.
+RERUN_DETAIL_LINES = 40
+
+
+def pytest_runtest_logreport(report: pytest.TestReport) -> None:
+    keep_rerun_detail(report, os.environ.get("LABRA_RERUN_DETAIL"))
+
+
+def keep_rerun_detail(report: pytest.TestReport, path: str | None) -> None:
+    # Under xdist the controller sees every worker's reports; a worker writing too would
+    # write each one twice.
+    if not path or report.outcome != "rerun" or os.environ.get("PYTEST_XDIST_WORKER"):
+        return
+    tail = report.longreprtext.splitlines()[-RERUN_DETAIL_LINES:]
+    with Path(path).open("a", encoding="utf-8") as out:
+        out.write(f"== {report.nodeid} ({report.when})\n" + "\n".join(tail) + "\n\n")
+
+
+def parse_shard(value: str) -> tuple[int, int] | None:
+    """`K/N` as (K, N), 1 <= K <= N; None when unset."""
+    if not value:
+        return None
+    k, _, n = value.partition("/")
+    if not (k.isdigit() and n.isdigit() and 1 <= int(k) <= int(n)):
+        raise pytest.UsageError(f"LABRA_TEST_SHARD must be K/N with 1 <= K <= N, not {value!r}")
+    return int(k), int(n)
+
+
+def shard_files(files: set[str], durations: dict[str, float], shards: int) -> list[set[str]]:
+    """The files split into shards of about equal time: the longest first, each to the shard
+    with the least so far. Every job computes the same split."""
+    loads = [0.0] * shards
+    parts: list[set[str]] = [set() for _ in range(shards)]
+    for name in sorted(files, key=lambda f: (-durations.get(f, UNTIMED), f)):
+        i = loads.index(min(loads))
+        loads[i] += durations.get(name, UNTIMED)
+        parts[i].add(name)
+    return parts
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    shard = parse_shard(os.environ.get("LABRA_TEST_SHARD", ""))
+    if shard:
+        k, n = shard
+        name = {item: item.path.relative_to(TESTS.parent).as_posix() for item in items}
+        durations = json.loads(DURATIONS.read_text(encoding="utf-8"))
+        mine = shard_files(set(name.values()), durations, n)[k - 1]
+        config.hook.pytest_deselected(items=[i for i in items if name[i] not in mine])
+        items[:] = [i for i in items if name[i] in mine]
     for item in items:
         if DB_FIXTURES & set(getattr(item, "fixturenames", ())):
             item.add_marker(pytest.mark.db)

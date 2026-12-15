@@ -58,19 +58,41 @@ def when(at: datetime | None) -> str:
 
 @dataclass(frozen=True)
 class Options:
-    """The choices for one copy: paper size, the reference column, and which tests (all
-    when empty)."""
+    """The choices for one copy: paper size, the reference column, which tests (all when
+    empty), and whether page 1 lists the abnormal results in a box."""
 
     paper: str = "A4"
     reference: bool = True
     tests: frozenset[str] = field(default_factory=frozenset)
+    summary: bool = False
 
 
 def stored_options(content: dict[str, Any]) -> Options:
     """The choices the stored copy was made with; reports from before they were recorded
-    were made on A4 with the reference column."""
+    were made on A4 with the reference column and no abnormal results box."""
     stored = content.get("stored", {})
-    return Options(stored.get("paper", "A4"), stored.get("reference", True))
+    return Options(
+        stored.get("paper", "A4"),
+        stored.get("reference", True),
+        summary=stored.get("summary", False),
+    )
+
+
+def abnormal(panels: Sequence[dict[str, Any]]) -> list[dict[str, str]]:
+    """The flagged results of these panels, in report order, for the box on page 1."""
+    return [
+        {
+            "test": panel["name"],
+            "name": row["name"],
+            "result": row["result"],
+            "flag": row["flag"],
+            "unit": row["unit"],
+            "range": row["range"],
+        }
+        for panel in panels
+        for row in panel["rows"]
+        if row["flag"]
+    ]
 
 
 # Building the snapshot
@@ -369,6 +391,9 @@ def view(content: dict[str, Any], options: Options, *, preview: bool = False) ->
         "nabl": nabl,
         "departments": departments,
         "show_reference": options.reference,
+        # Only when chosen, and only with something in it: an empty box would read as "all
+        # normal", which a text result without a flag doesn't say.
+        "abnormal": abnormal(panels) if options.summary else [],
         "partial": bool(content["pending"]),
         "pending": content["pending"],
         "outside": outside,

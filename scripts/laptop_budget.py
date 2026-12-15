@@ -66,7 +66,7 @@ select
 from generate_series(1, {patients}) as i, (select {syllables} as s) as names
 on conflict (patient_no) do nothing;
 analyze patient;
-"""  # noqa: S608
+"""  # noqa: S608  numbers from the arguments
 
 
 class User:
@@ -244,7 +244,7 @@ def main() -> int:
     )
     print("\n".join(lines))
     if args.record:
-        with args.record.open("a") as f:
+        with args.record.open("a", encoding="utf-8") as f:
             f.write(json.dumps(result) + "\n")
     return 1 if any(line.startswith("FAIL") for line in lines) else 0
 

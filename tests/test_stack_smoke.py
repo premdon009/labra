@@ -38,7 +38,7 @@ def test_a_stack_that_does_not_start_shows_each_containers_health_checks(tmp_pat
         (stubs / tool).write_text(STUB)
         (stubs / tool).chmod(0o755)
     env = {"PATH": os.environ["PATH"], "STUBS": str(stubs), "TMPDIR": str(tmp_path)}
-    r = subprocess.run(  # noqa: S603
+    r = subprocess.run(
         ["/bin/bash", str(SMOKE), "--compose", str(stubs / "fake-compose")],
         env=env,
         stdin=subprocess.DEVNULL,

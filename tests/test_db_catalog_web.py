@@ -164,7 +164,8 @@ def test_every_catalog_screen_renders(seeded: Session, db_client: TestClient) ->
         text = db_client.get(url).text
         assert '<nav class="form-actions" aria-label="Test catalog">' in text
         assert f'<a class="btn" href="{url}" aria-current="page">{current}</a>' in text
-        assert "</a> ·" not in text
+        menu = text.split('aria-label="Test catalog">', 1)[1].split("</nav>", 1)[0]
+        assert "</a> ·" not in menu
     assert "waiting for a signatory" in db_client.get("/admin/catalog").text
     assert db_client.get("/admin/catalog/tests/not-an-id").status_code == 404
     assert db_client.get(f"/admin/prices/visit/{lipid.id}").status_code == 404

@@ -117,6 +117,8 @@ Every feature Labra has, and the manual page that explains it.
 | M17 | Letterhead and margin calibration (§7.2) | [Bills and receipts](frontdesk/bills-and-receipts.md) |
 | M18 | Fast front desk: one-screen visit | [New visit](frontdesk/new-visit.md) |
 | M18 | Fast front desk: one-screen visit | [Keyboard shortcuts](getting-started/keyboard-shortcuts.md) |
+| M18.1 | Keyboard shortcuts and `?` overlay (§1c); the shortcuts themselves ship in M18, the overlay waits | [Keyboard shortcuts](getting-started/keyboard-shortcuts.md) |
+| M18.1 | Keyboard shortcuts and `?` overlay (§1c); the shortcuts themselves ship in M18, the overlay waits | [Screen layout](getting-started/screen-layout.md) |
 | M18.2 | Visit screen keeps codes typed while the last test is still being added, and drops test searches that are out of date | [New visit](frontdesk/new-visit.md) |
 | M19 | Patient history and cumulative results | [Find or register a patient](frontdesk/find-patient.md) |
 | M19 | Patient history and cumulative results | [Patient history](frontdesk/patient-history.md) |
@@ -127,6 +129,9 @@ Every feature Labra has, and the manual page that explains it.
 | M20 | Report options: selected tests, reference column, A4/A5, methods, barcode | [Report options](reports/options.md) |
 | M20 | Report options: selected tests, reference column, A4/A5, methods, barcode | [Print or send](reports/print-vs-digital.md) |
 | M20 | Report options: selected tests, reference column, A4/A5, methods, barcode | [Releasing reports](reports/releasing.md) |
+| M20.1 | Optional "abnormal results at a glance" box at the top of page 1 (§7.0) | [Settings](admin/settings.md) |
+| M20.1 | Optional "abnormal results at a glance" box at the top of page 1 (§7.0) | [Handing over reports](reports/delivery.md) |
+| M20.1 | Optional "abnormal results at a glance" box at the top of page 1 (§7.0) | [Report options](reports/options.md) |
 | M21 | Delivery tracking and outsourcing timeline | [Entering results](lab/entering-results.md) |
 | M21 | Delivery tracking and outsourcing timeline | [Outsourcing](lab/outsourcing.md) |
 | M21 | Delivery tracking and outsourcing timeline | [Handing over reports](reports/delivery.md) |
@@ -150,4 +155,14 @@ Every feature Labra has, and the manual page that explains it.
 | W07 | Restore-drill script and runbooks | [Backups and restore](admin/backups-and-restore.md) |
 | W16 | Observability endpoints: `/readyz`, `/metrics` (Prometheus, internal or token only), request and job metrics without personal labels, job heartbeat pings (§17.6) | [Backups and restore](admin/backups-and-restore.md) |
 | W43 | Web has no internet access: it sits on internal networks only, and the timers' wrapper hands the audit-check and disk-check results to the backup job, which sends the heartbeats | [Alerts and nightly checks](admin/alerts-and-checks.md) |
+| W63 | Demo letterhead backgrounds: synthetic A4 backgrounds (a made-up lab name, a logo shape, a footer band) that the demo seed publishes as the `report_a4` and `bill_a4` letterhead layouts, so demo printouts look like stationery | [A day at the lab](getting-started/a-day-at-the-lab.md) |
+| W64 | Starter letterhead backgrounds: a few ready A4 backgrounds (plain, banded, bordered) that a lab can pick on the Letterheads screen before it has its own scanned | [Letterhead and margins](admin/letterhead-and-margins.md) |
+| W65 | More sample results in the demo: the seed releases normal, abnormal, critical and outsourced reports, so a demo has reports to open and print straight away (builds on W57) | [A day at the lab](getting-started/a-day-at-the-lab.md) |
+| W66 | Sample report and bill PDFs in the manual, generated from the demo data alongside the screenshot generator and shown on the reports, bills and letterhead pages | [Letterhead and margins](admin/letterhead-and-margins.md) |
+| W66 | Sample report and bill PDFs in the manual, generated from the demo data alongside the screenshot generator and shown on the reports, bills and letterhead pages | [Bills and receipts](frontdesk/bills-and-receipts.md) |
+| W66 | Sample report and bill PDFs in the manual, generated from the demo data alongside the screenshot generator and shown on the reports, bills and letterhead pages | [Print or send](reports/print-vs-digital.md) |
+| W66 | Sample report and bill PDFs in the manual, generated from the demo data alongside the screenshot generator and shown on the reports, bills and letterhead pages | [Releasing reports](reports/releasing.md) |
 | W86 | The documentation site is published on GitHub Pages at the address the app's manual already links to, built from `master` until the first release with a note saying so, and the whole user manual can be downloaded from it as the same PDF the app prints | [Help and the manual](getting-started/help.md) |
+| W90 | An About page (version, licence, website, source code, manual), the website's address in the footer of every screen, on the System screen and in the README, and the GitHub repository's About box pointing at the website | [System](admin/system.md) |
+| W90 | An About page (version, licence, website, source code, manual), the website's address in the footer of every screen, on the System screen and in the README, and the GitHub repository's About box pointing at the website | [About Labra](getting-started/about.md) |
+| W90 | An About page (version, licence, website, source code, manual), the website's address in the footer of every screen, on the System screen and in the README, and the GitHub repository's About box pointing at the website | [Screen layout](getting-started/screen-layout.md) |

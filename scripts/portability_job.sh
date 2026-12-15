@@ -190,7 +190,13 @@ case $row in
     # Buildah builds from Podman's image store.
     preload docker
     preload podman
-    compare --runtimes "" --builders "docker podman buildah kaniko"
+    builders="docker podman buildah kaniko"
+    # ci_portability.sh --if-needed, when nothing Kaniko builds from has changed.
+    if [[ ${LABRA_SKIP_KANIKO:-} == 1 ]]; then
+      builders=${builders% kaniko}
+      echo "Kaniko skipped: its inputs haven't changed."
+    fi
+    compare --runtimes "" --builders "$builders"
     ;;
   outside-postgres)
     outside_postgres

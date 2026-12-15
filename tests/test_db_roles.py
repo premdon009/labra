@@ -82,13 +82,13 @@ def test_the_app_cannot_delete_the_labs_records(conn: Connection) -> None:
     ensure_roles(conn, app)
     _as(conn, app)
     for table in KEPT_RECORDS:  # names from the code, not from input
-        _allowed(conn, f"select count(*) from {table}")  # noqa: S608
-        _denied(conn, f"delete from {table} where false")  # noqa: S608
+        _allowed(conn, f"select count(*) from {table}")  # noqa: S608  table names from the models
+        _denied(conn, f"delete from {table} where false")  # noqa: S608  table names from the models
         _denied(conn, f"truncate {table}")
     _allowed(conn, "update patient set full_name = full_name where false")
     # Set-up it may still remove: a draft letterhead, a role's switches, a range's bands.
     for table in ("letterhead_layout", "role_permission", "reference_band", "package_item"):
-        _allowed(conn, f"delete from {table} where false")  # noqa: S608
+        _allowed(conn, f"delete from {table} where false")  # noqa: S608  table names from the models
 
 
 @pytest.mark.item("EC-C05")

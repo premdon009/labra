@@ -38,7 +38,7 @@ def backup_sh(
     (tmp_path / "status").write_text(f"{status}\n")
     if wait_fails:
         (tmp_path / "WAIT_FAILS").touch()
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/bin/bash", str(ROOT / "scripts" / "backup.sh"), "snapshots"],
         env={
             "PATH": os.environ["PATH"],
@@ -77,3 +77,66 @@ def test_on_nerdctl_the_job_runs_detached_and_is_removed_after(tmp_path: Path) -
     # The output is read once the job has ended, so none of it is cut off.
     assert (wait, logs, rm) == (f"wait {name}", f"logs {name}", f"rm -f {name}")
     assert not (tmp_path / "leaks.log").exists()
+
+
+# `dc` as stack_smoke.sh defines it, failing its first FAILS starts with MESSAGE.
+COMPOSE_UP = r"""
+source "$ROOT/scripts/compose_up.sh"
+dc() {
+  echo "$*" >>"$STUBS/calls.log"
+  if [[ $1 == up ]]; then
+    n=$(( $(cat "$STUBS/n" 2>/dev/null || echo 0) + 1 )); echo "$n" >"$STUBS/n"
+    if (( n <= FAILS )); then echo "$MESSAGE" >&2; return 1; fi
+    echo started
+  fi
+}
+compose_up "$STUBS/up.log" --no-build
+"""
+CNI_RACE = (
+    'failed to call cni.Setup: plugin type="portmap" failed (add): '
+    "running [/usr/sbin/iptables -t nat -N CNI-HOSTPORT-DNAT --wait]: exit status 1: "
+    "iptables: Chain already exists. CHAIN_USER_ADD failed (File exists)"
+)
+
+
+def compose_up(tmp_path: Path, fails: int, message: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["/bin/bash", "-c", COMPOSE_UP],
+        env={
+            "PATH": os.environ["PATH"],
+            "ROOT": str(ROOT),
+            "STUBS": str(tmp_path),
+            "FAILS": str(fails),
+            "MESSAGE": message,
+        },
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+
+@pytest.mark.item("W76")
+@pytest.mark.parametrize(("fails", "rc", "starts"), [(0, 0, 1), (2, 0, 3), (3, 1, 3)])
+def test_the_stack_start_retries_the_cni_portmap_race(
+    tmp_path: Path, fails: int, rc: int, starts: int
+) -> None:
+    done = compose_up(tmp_path, fails, CNI_RACE)
+    assert done.returncode == rc, done.stdout + done.stderr
+    calls = (tmp_path / "calls.log").read_text(encoding="utf-8").splitlines()
+    assert calls.count("up -d --no-build") == starts
+    # The half-started stack is taken down before each new start, never after the last.
+    assert calls.count("down -v") == starts - 1
+    assert done.stdout.count("CNI port-map race") == starts - 1
+    log = (tmp_path / "up.log").read_text(encoding="utf-8")
+    assert ("started" in log) == (rc == 0)
+
+
+@pytest.mark.item("W76")
+def test_the_stack_start_does_not_retry_other_failures(tmp_path: Path) -> None:
+    done = compose_up(tmp_path, 1, "Error: image localhost/labra:dev not found")
+    assert done.returncode == 1
+    calls = (tmp_path / "calls.log").read_text(encoding="utf-8").splitlines()
+    assert calls == ["up -d --no-build"]
+    assert "not found" in (tmp_path / "up.log").read_text(encoding="utf-8")

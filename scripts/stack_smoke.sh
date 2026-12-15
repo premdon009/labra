@@ -59,7 +59,14 @@ dc() { "${compose[@]}" -p "$project" "${files[@]}" "$@"; }
 # shellcheck source=scripts/compose_run.sh
 source "$ROOT/scripts/compose_run.sh"
 job() { local compose=("${compose[@]}" -p "$project" "${files[@]}"); compose_run "$@"; }
+# shellcheck source=scripts/compose_up.sh
+source "$ROOT/scripts/compose_up.sh"
 engine=${compose[0]%-compose}
+# nerdctl compose ignores `internal: true`: the stack joins networks made with --internal instead.
+if [[ $engine == nerdctl ]]; then
+  files+=(-f "$ROOT/deploy/nerdctl/compose.internal.yaml")
+  export LABRA_NERDCTL_NETWORKS=$project
+fi
 # One container of a service, by its labels: podman-compose's `ps` takes no service name, and
 # nerdctl compose can list two.
 cid() {
@@ -96,6 +103,9 @@ cleanup() {
     # The backup job wrote the repositories as its own uid; it removes them too.
     job --no-deps --entrypoint rm backup -rf /backup/usb/labra /backup/usb/drive >/dev/null 2>&1
     dc --profile jobs down -v >/dev/null 2>&1
+    [[ -z ${LABRA_NERDCTL_NETWORKS:-} ]] ||
+      nerdctl network rm "${LABRA_NERDCTL_NETWORKS}_db" "${LABRA_NERDCTL_NETWORKS}_edge" \
+        >/dev/null 2>&1
     [[ -z ${engine:-} ]] || "$engine" rmi -f localhost/labra-smoke:next \
       localhost/labra-smoke:broken >/dev/null 2>&1
     rm -rf "$work"
@@ -103,6 +113,7 @@ cleanup() {
     declare -p project compose_cmd proxy LABRA_IMAGE LABRA_BACKUP_IMAGE LABRA_BACKUP_USB_DIR \
       LABRA_SECRETS_DIR LABRA_SITE \
       LABRA_HTTP_PORT LABRA_HTTPS_PORT LABRA_EDGE_SUBNET >"$work/stack.env"
+    [[ -z ${LABRA_NERDCTL_NETWORKS:-} ]] || declare -p LABRA_NERDCTL_NETWORKS >>"$work/stack.env"
     echo "Kept: project $project, settings in $work/stack.env"
   fi
 }
@@ -136,10 +147,18 @@ export LABRA_IMAGE=$image LABRA_SECRETS_DIR=$secrets LABRA_SITE=$site
 export LABRA_BACKUP_IMAGE=$backup_image LABRA_BACKUP_USB_DIR=$work/usb
 export LABRA_HTTP_PORT=$http_port LABRA_HTTPS_PORT=$https_port
 export LABRA_EDGE_SUBNET=172.29.$((RANDOM % 200 + 20)).0/24
+if [[ $engine == nerdctl ]] && ! {
+  nerdctl network create --internal "${LABRA_NERDCTL_NETWORKS}_db" >/dev/null &&
+    nerdctl network create --internal --subnet "$LABRA_EDGE_SUBNET" \
+      "${LABRA_NERDCTL_NETWORKS}_edge" >/dev/null
+}; then
+  echo "FAIL  stack: could not make the internal networks"
+  exit 1
+fi
 
 echo "Stack: ${compose[*]}, proxy $proxy, image $image"
 started=${EPOCHREALTIME/./}
-if ! dc up -d --no-build >"$work/up.log" 2>&1; then
+if ! compose_up "$work/up.log" --no-build; then
   tail -20 "$work/up.log"
   dc logs --tail 30 2>&1 | tail -40
   report
@@ -266,13 +285,8 @@ route_out() {
 awk 'NR > 1 && $2 == "00000000" { r = "yes" } END { print r ? r : "no" }' /proc/net/route
 SH
 }
-if [[ $engine == nerdctl ]]; then
-  # nerdctl compose ignores `internal: true` (docs/dev/runtimes.md), so this is shown, not checked.
-  echo "INFO  route out on nerdctl: web $(route_out web), db $(route_out db)"
-else
-  check "web has no way to the internet" no "$(route_out web)"
-  check "db has no way to the internet" no "$(route_out db)"
-fi
+check "web has no way to the internet" no "$(route_out web)"
+check "db has no way to the internet" no "$(route_out db)"
 check "proxy has a way out" yes "$(route_out proxy)"
 
 # The laptop budgets: three users against about two years of patients, within the limits above.
