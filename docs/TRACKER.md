@@ -33,7 +33,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 3. **Release gate:** the pilot tag can't be created while any `W`, `M` or gate-P `EC` item is still open. The script checks this. A pilot candidate (`v0.1.0rcN`) skips W09, W11, W12 and EC-G02, which can only close on or after it (W47).
 4. **Later, mirror to GitHub Issues + Projects (X34).** While it's a one-person project, the markdown table is faster, works offline and gets reviewed in PRs. When outside contributors arrive, open one issue per open ID (e.g. `[X15] Culture & sensitivity`) on a Projects board, and decide in an ADR whether the issues or this file is the source of truth. Not now.
 
-**Progress** (maintained by the script): Work 44/55 · Minimal 43/44 · After pilot (P2) 3/17 · Checklist gate P 52/61 · gate 1 0/31
+**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 7/17 · Checklist gate P 53/61 · gate 1 0/31
 
 **Gate `P2`** (owner, 2026-10-08, pilot-first cut, §18.2): the item is part of the minimal version but is built in the first release *after* the pilot. The pilot tag is checked against gate `P` only. `P2` items must be done before the first tagged release after the pilot.
 
@@ -94,13 +94,13 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~W50~~ | ~~The log scrubber no longer cuts a 10-digit run out of a request ID's hex as if it were a phone, which left some request IDs in the logs unmatchable to the error page~~ | P | done | 2026-11-19 · 6ba4c5f |
 | ~~W51~~ | ~~On the new-visit screen the consent tick box stays a tick box: it was stretched to the full width of its column, which squeezed the consent text to a word a line and grew the foot until it covered the patient's sex and date of birth at 1366 x 768~~ | P | done | 2026-11-19 · 88fbc0b |
 | ~~W52~~ | ~~filelock 4.3.3 in the lock: 4.2.4 had thirty published advisories (fixed in 4.3.0), which failed the audit stage once W21's pypdf and opentelemetry-api fixes were in~~ | P | done | 2026-12-14 · dd45e49 |
-| W53 | The 50 × 25 mm sample label stacks barcode, sample number, patient, container and tests: it no longer takes Basecoat's `.label` (a flex row for form labels), which cut the sample number to a few characters on paper | P | doing | |
-| W54 | Buttons, badges and alerts use Basecoat 1.0's `data-variant` and `data-size` attributes instead of the 0.x class names (`btn-outline`, `alert-destructive`, …) that 1.0.2 no longer has, so secondary and destructive buttons and error alerts are styled again; a test fails on any component class or variant the stylesheets don't define | P | doing | |
-| W55 | The app's pages have base type (headings, `<dl>` labels, underlined links, smaller field hints), and the test catalog's menu is a row of buttons like the owner tabs instead of a column of links with stray dots | P | doing | |
-| W56 | New visit: the sticky footer stays short over the patient and visit fields: the consent line spans the footer (its tick box stays a tick box since W51, radios too) and the payment hint is shorter | P | doing | |
+| ~~W53~~ | ~~The 50 × 25 mm sample label stacks barcode, sample number, patient, container and tests: it no longer takes Basecoat's `.label` (a flex row for form labels), which cut the sample number to a few characters on paper~~ | P | done | 2026-12-15 · 4182cc8 |
+| ~~W54~~ | ~~Buttons, badges and alerts use Basecoat 1.0's `data-variant` and `data-size` attributes instead of the 0.x class names (`btn-outline`, `alert-destructive`, …) that 1.0.2 no longer has, so secondary and destructive buttons and error alerts are styled again; a test fails on any component class or variant the stylesheets don't define~~ | P | done | 2026-12-15 · 4182cc8 |
+| ~~W55~~ | ~~The app's pages have base type (headings, `<dl>` labels, underlined links, smaller field hints), and the test catalog's menu is a row of buttons like the owner tabs instead of a column of links with stray dots~~ | P | done | 2026-12-15 · 4182cc8 |
+| ~~W56~~ | ~~New visit: the sticky footer stays short over the patient and visit fields: the consent line spans the footer (its tick box stays a tick box since W51, radios too) and the payment hint is shorter~~ | P | done | 2026-12-15 · 4182cc8 |
 | W57 | The demo seed approves its reference ranges and prices every seeded test, so a demo can release a report; the release page is today the first place that says a range is unapproved | P2 | todo | |
 | W58 | Small layout fixes from the 2026-12-14 walkthrough: Collect samples' two fields at one height, the Settings table fits 1366 px, and the report visit page doesn't show "Holds: Every test" beside a Partial badge | P2 | todo | |
-| W59 | The manual's New visit picture shows the Referred by and Collection fields: at the counter laptop's 1366 × 657 the sticky footer covers them, so the picture has their labels with no fields under them | P2 | doing | |
+| ~~W59~~ | ~~The manual's New visit picture shows the Referred by and Collection fields: at the counter laptop's 1366 × 657 the sticky footer covers them, so the picture has their labels with no fields under them~~ | P2 | done | 2026-12-15 · 86cb66d |
 | ~~M01~~ | ~~Login and roles~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.1~~ | ~~Permission switches per role (`role_permission`)~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.2~~ | ~~Staff without login (collected/delivered by)~~ | P | done | 2026-10-09 · 635a0db |
@@ -147,13 +147,13 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~M23.1~~ | ~~Admin price headings use the currency symbol from settings~~ | P | done | 2026-10-13 · 9123107 |
 | ~~M24~~ | ~~Starter catalog import: the tests the lab already reports (Appendix A), ranges cited (§1c)~~ | P | done | 2026-10-12 · 00f924d |
 | M24.1 | Rest of the ~300-test starter set | P2 | todo | |
-| M25 | User manual, in-app help, screenshot generator (§13a); done when M25.1–M25.3 are done | P / P2 | todo | |
-| M25.1 | Manual site (Zensical, reads `mkdocs.yml`; §19.3), page template, `manual_page=` registry gate, staleness gate (§16.1) | P | doing | screenshots taken by the M25.2 generator |
-| M25.2 | Playwright screenshot generator; until then manual pages carry hand-taken screenshots of seed data | P2 | doing | |
+| ~~M25~~ | ~~User manual, in-app help, screenshot generator (§13a); done when M25.1–M25.3 are done~~ | P / P2 | done | 2026-12-15 · f0ebf59 |
+| ~~M25.1~~ | ~~Manual site (Zensical, reads `mkdocs.yml`; §19.3), page template, `manual_page=` registry gate, staleness gate (§16.1)~~ | P | done | 2026-12-15 · f0ebf59 (screenshots taken by the M25.2 generator) |
+| ~~M25.2~~ | ~~Playwright screenshot generator; until then manual pages carry hand-taken screenshots of seed data~~ | P2 | done | 2026-12-15 · f0ebf59 |
 | ~~M25.3~~ | ~~In-app `?` help and printable manual PDF~~ | P2 | done | 2026-10-21 · ea7847a (help key is Alt+H) |
 | ~~M25.4~~ | ~~The runbooks inside the app's manual and its PDF: a Runbooks section in the contents at `/manual/runbooks/<page>/`, links between the manual and the runbooks stay in the app, the image carries `docs/runbooks`~~ | P2 | done | 2026-10-21 · c6c0255 |
-| M25.5 | Pictures in the manual inside the app and its PDF: the pages' screenshots in `docs/manual/img/` shown at `/manual/img/<name>.png` (open to anyone, like the manual), and inlined in the printable PDF so it fetches nothing | P2 | doing | |
-| M25.6 | Every screen in the manual: `docs/manual/screens.md`, generated by `check_manual.py --write` from the routes, lists each screen's address, guide page, the starting roles that can open it (from its guards and `SYSTEM_ROLES`) and its pictures; the manual gate fails when it is stale | P2 | doing | |
+| ~~M25.5~~ | ~~Pictures in the manual inside the app and its PDF: the pages' screenshots in `docs/manual/img/` shown at `/manual/img/<name>.png` (open to anyone, like the manual), and inlined in the printable PDF so it fetches nothing~~ | P2 | done | 2026-12-15 · 7e3f432 |
+| ~~M25.6~~ | ~~Every screen in the manual: `docs/manual/screens.md`, generated by `check_manual.py --write` from the routes, lists each screen's address, guide page, the starting roles that can open it (from its guards and `SYSTEM_ROLES`) and its pictures; the manual gate fails when it is stale~~ | P2 | done | 2026-12-15 · 5b8b3c4 |
 | ~~M26~~ | ~~Integration seam: event outbox + daily accounting export + full data export (CSV + Parquet) (§17)~~ | P | done | 2026-10-14 · 0585060 (outsourcing events 2026-10-13) |
 | M26.1 | Monthly Parquet archive of closed months into the restic repository (§17.3) | P2 | todo | |
 | ~~M27~~ | ~~Change my own password: the current one, then a new one twice; a wrong current password counts towards the sign-in lockout; other sessions end; audited~~ | P | done | 2026-10-21 · 4667930 |
@@ -254,7 +254,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | I Supply chain | EC-I01–I07 | 4/5 | 0/2 | — |
 | J Usability | EC-J01–J05 | 3/3 | 0/2 | — |
 | K Configuration safety | EC-K01–K05 | 3/3 | 0/2 | — |
-| L Documentation | EC-L01–L05 | 1/3 | 0/2 | — |
+| L Documentation | EC-L01–L05 | 2/3 | 0/2 | — |
 | O Open-source health | EC-O01–O08 | — | 0/8 | — |
 
 The release checklist (§14a M) repeats every release, so it has no IDs; each release PR carries its own ticked copy.
