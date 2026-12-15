@@ -61,6 +61,7 @@ STACK_ROWS="docker-caddy docker-nginx podman podman-nginx podman-compose nerdctl
 rows_for() {
   case $1 in
     deploy/nginx/*) echo docker-nginx podman-nginx ;;
+    deploy/nerdctl/*) echo nerdctl ;;
     Caddyfile) echo "$CADDY_ROWS" ;;
     scripts/compare_runtimes.sh | scripts/runtime_bench.py)
       echo docker-caddy podman nerdctl incus builders ;;

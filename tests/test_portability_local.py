@@ -274,6 +274,7 @@ STACK = ["docker-caddy", "docker-nginx", "nerdctl", "podman", "podman-compose", 
     [
         ("scripts/upgrade.sh", STACK, None),
         ("deploy/nginx/compose.nginx.yaml", ["docker-nginx", "podman-nginx"], None),
+        ("deploy/nerdctl/compose.internal.yaml", ["nerdctl"], None),
         ("src/labra/migrations/versions/0099_x.py", ["outside-postgres"], None),
         ("scripts/check_image.sh", sorted([*STACK, "builders"]), False),
         ("Dockerfile", sorted([*STACK, "builders"]), True),

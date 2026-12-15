@@ -121,10 +121,11 @@ will be sent over the network to a collector (X35), so they won't depend on the 
   `scripts/compose_run.sh`: on Docker and Podman that is `run --rm -T`; on nerdctl it starts
   the job detached, waits for it, then prints its output and returns its exit status. A job's
   output therefore appears when it ends; following the logs lost the last lines.
-- **nerdctl compose ignores `internal: true`,** so on nerdctl web and Postgres can reach the
-  internet, which Docker and Podman prevent. A network made with
-  `nerdctl network create --internal` does hold; using one from `compose.yaml` is W44.
-  `scripts/stack_smoke.sh` shows the routes there instead of checking them. It also ignores
+- **nerdctl compose ignores `internal: true`,** which would let web and Postgres reach the
+  internet. A network made with `nerdctl network create --internal` does hold, so on nerdctl
+  the stack joins two made beforehand: `deploy/nerdctl/compose.internal.yaml` names them as
+  external ([Running the stack](running-the-stack.md#nerdctl)). `scripts/stack_smoke.sh`
+  makes them, and checks that web and Postgres have no route out on every runtime. It also ignores
   `no-new-privileges:true`, so `compose.yaml` writes `no-new-privileges`, which all three
   runtimes honour.
 - **`nerdctl build`** uses BuildKit, which looks a `FROM` image up in a registry, never among

@@ -75,6 +75,19 @@ Install `labra.crt` on the main-lab PCs instead of Caddy's root. The headers, th
 block and the tunnel port are the same; the app sets its own security headers, so either proxy
 gives the same result.
 
+## nerdctl
+nerdctl compose ignores `internal: true`, so make the two internal networks first and add the
+override that uses them:
+```sh
+nerdctl network create --internal labra_db
+nerdctl network create --internal --subnet 172.30.0.0/24 labra_edge
+nerdctl compose -f compose.yaml -f deploy/nerdctl/compose.internal.yaml up -d
+```
+Give the same `-f` files to every `nerdctl compose` command, and to the host scripts through
+`LABRA_COMPOSE="nerdctl compose -f compose.yaml -f deploy/nerdctl/compose.internal.yaml"`. Set
+the edge subnet to the `LABRA_EDGE_SUBNET` you use, if any. `LABRA_NERDCTL_NETWORKS` changes the `labra` prefix of the
+names. With nginx, add `-f deploy/nginx/compose.nginx.yaml` as well.
+
 ## Branches
 Pick one. Each reaches the proxy, so branches get the same HTTPS site as the LAN.
 

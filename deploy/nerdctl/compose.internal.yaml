@@ -1,0 +1,18 @@
+# nerdctl compose ignores `internal: true` (docs/dev/runtimes.md), so on nerdctl the stack uses
+# two networks made beforehand with `nerdctl network create --internal`:
+#
+#   nerdctl network create --internal labra_db
+#   nerdctl network create --internal --subnet "${LABRA_EDGE_SUBNET:-172.30.0.0/24}" labra_edge
+#   nerdctl compose -f compose.yaml -f deploy/nerdctl/compose.internal.yaml up -d
+#
+# LABRA_NERDCTL_NETWORKS changes the names' prefix, so two stacks on one host can each have theirs.
+networks:
+  db:
+    internal: !reset null
+    external: true
+    name: ${LABRA_NERDCTL_NETWORKS:-labra}_db
+  edge:
+    internal: !reset null
+    ipam: !reset {}
+    external: true
+    name: ${LABRA_NERDCTL_NETWORKS:-labra}_edge

@@ -83,3 +83,28 @@ def test_web_has_no_route_to_the_internet_and_its_checks_ping_from_the_backup_im
     assert not [key for key in services["web"]["environment"] if "HEARTBEAT" in key]
     for job in ("AUDIT_VERIFY", "DISK"):
         assert f"LABRA_HEARTBEAT_URL_{job}" in services["backup"]["environment"]
+
+
+@pytest.mark.item("W44")
+def test_nerdctl_joins_internal_networks_made_beforehand_in_place_of_the_internal_ones() -> None:
+    compose = yaml.safe_load((ROOT / "compose.yaml").read_text(encoding="utf-8"))
+    internal = {name for name, net in compose["networks"].items() if (net or {}).get("internal")}
+    # Compose's `!reset` tag takes a key out of the file being overridden; read it as a marker.
+    text = (ROOT / "deploy/nerdctl/compose.internal.yaml").read_text(encoding="utf-8")
+    override = yaml.safe_load(re.sub(r"!reset \S+", '"!reset"', text))
+    networks = override["networks"]
+    assert set(networks) == internal
+    assert set(override) == {"networks"}
+    for name, network in networks.items():
+        assert network["external"] is True, name
+        assert network["name"] == f"${{LABRA_NERDCTL_NETWORKS:-labra}}_{name}", name
+        # Everything else the base file sets on the network is taken out.
+        extra = set(compose["networks"][name]) - {"external", "name"}
+        assert {key: network.get(key) for key in extra} == dict.fromkeys(extra, "!reset"), name
+    # The smoke test makes them the way the file's comment says, and checks the routes everywhere.
+    smoke = (ROOT / "scripts/stack_smoke.sh").read_text(encoding="utf-8")
+    assert 'nerdctl network create --internal "${LABRA_NERDCTL_NETWORKS}_db"' in smoke
+    assert 'nerdctl network create --internal --subnet "$LABRA_EDGE_SUBNET"' in smoke
+    assert "shown, not checked" not in smoke
+    assert 'check "db has no way to the internet" no' in smoke
+    assert "deploy/nerdctl/compose.internal.yaml" in smoke
