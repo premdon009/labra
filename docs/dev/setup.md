@@ -1,5 +1,5 @@
 ---
-items: [W01, W08, W23, W25, W32, W37, W46, W72, W87]
+items: [W01, W08, W23, W25, W32, W37, W46, W72, W82, W87]
 ---
 
 # Developer setup
@@ -25,7 +25,7 @@ scripts/ci_local.sh                       # all gates
 uv run labra serve                        # http://127.0.0.1:8000
 ```
 
-Run one stage with `scripts/ci_local.sh --only lint` (stages: preflight, hygiene, lint, types, imports, services, tests, tracker, manual, docs, audit, stack). `--dry-run` lists the stages without running them. `--strict` counts a `WARN` as a `FAIL`: GitHub CI and the release workflow run the gate that way, so a check that couldn't run there fails the run instead of passing unseen. Locally, without `--strict`, a missing tool or Docker still shows as `WARN`.
+Run one stage with `scripts/ci_local.sh --only lint` (stages: preflight, hygiene, lint, types, imports, services, tests, tracker, manual, docs, audit, stack). `--dry-run` lists the stages without running them. `--strict` counts a `WARN` as a `FAIL`: GitHub CI and the release workflow run the gate that way, so a check that couldn't run there fails the run instead of passing unseen. Locally, without `--strict`, a missing tool or Docker still shows as `WARN`. The types, manual, docs and audit stages need nothing from the tests, so a run with the tests starts them in the background alongside the tests, each writing its own log, and prints their results afterwards in the usual order; the tests wait for them before the serial run. `LABRA_CI_SIDE=off` runs them one after another.
 
 The hygiene stage's banned-terms check (AGENTS.md rule 2) reads its list from outside the
 repository, `~/.config/labra/banned-terms.txt` or the file `LABRA_BANNED_TERMS` names, one

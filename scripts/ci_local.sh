@@ -11,6 +11,7 @@
 #
 # Each stage ends PASS, FAIL, WARN or SKIP. WARN means "could not be checked"
 # (a tool or Docker is missing) and is never counted as a pass. Exit 1 on any FAIL.
+# types, manual, docs and audit run alongside the tests (LABRA_CI_SIDE=off: one after another).
 #
 # Every run keeps its logs in ${LABRA_CI_LOGS:-.ci/runs}/<UTC time>/: one <stage>.log per
 # stage, the test output (pytest.txt), JUnit XML reports (junit.xml; junit-serial.xml for the
@@ -37,7 +38,7 @@ while (($#)); do
     --dry-run) dry=1; shift ;;
     --quiet) quiet=1; shift ;;
     --strict) strict=1; shift ;;
-    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -130,6 +131,7 @@ stage_tests() {
     -n "${LABRA_TEST_WORKERS:-auto}" --maxprocesses 8 --dist loadfile \
     --cov-report= | tee "$out"
   local rc=${PIPESTATUS[0]} named commit
+  side_wait
   "${pytest[@]}" -m serial --junitxml="$RUN_DIR/junit-serial.xml" --cov-append \
     --cov-report=term --cov-report=json:"$RUN_DIR/coverage.json" | tee -a "$out"
   ((PIPESTATUS[0] != 0)) && rc=1
@@ -195,17 +197,36 @@ if ((!dry)); then
   RUN_DIR=$(new_run_dir) || { echo "cannot create a run directory under $LOGS_ROOT" >&2; exit 2; }
 fi
 
-for s in "${STAGES[@]}"; do
-  if ! wanted "$s"; then RESULT[$s]=SKIP; continue; fi
-  if ((dry)); then echo "would run: $s"; RESULT[$s]=SKIP; continue; fi
-  ((quiet)) || printf '\n\033[1m== %s\033[0m\n' "$s"
-  start=$(date +%s)
-  if ((quiet)); then
-    "stage_$s" >"$RUN_DIR/$s.log" 2>&1; rc=$?
-  else
-    "stage_$s" 2>&1 | tee "$RUN_DIR/$s.log"; rc=${PIPESTATUS[0]}
-  fi
-  SECONDS_TAKEN[$s]=$(($(date +%s) - start))
+# Stages that need nothing from the others run in the background alongside the tests, each to
+# its own log; their results still print in the usual order. The tests stage waits for them
+# before its serial run, which holds time budgets and reads the docs build.
+# LABRA_CI_SIDE=off runs them one after another.
+SIDE=(types manual docs audit)
+declare -A SIDE_JOB
+side_start() {
+  local s
+  for s in "${SIDE[@]}"; do
+    wanted "$s" || continue
+    SIDE_JOB[$s]=1
+    (
+      t0=$(date +%s)
+      "stage_$s" >"$RUN_DIR/$s.log" 2>&1
+      echo "$? $(($(date +%s) - t0))" >"$RUN_DIR/.$s.tmp" && mv "$RUN_DIR/.$s.tmp" "$RUN_DIR/.$s.done"
+    ) &
+  done
+}
+# Works from a subshell too (the tests stage runs in one when its output goes through tee).
+side_wait() {
+  local s
+  for s in "${!SIDE_JOB[@]}"; do
+    until [[ -e $RUN_DIR/.$s.done ]]; do sleep 1; done
+  done
+}
+if ((!dry)) && wanted tests && [[ ${LABRA_CI_SIDE:-on} != off ]]; then side_start; fi
+
+# A stage's result from its exit code: 0 PASS, 2 WARN (FAIL under --strict), else FAIL.
+record() {
+  local s=$1 rc=$2
   if ((rc == 2 && strict)); then
     echo "WARN counted as FAIL (--strict)" >>"$RUN_DIR/$s.log"
     ((quiet)) || echo "WARN counted as FAIL (--strict)"
@@ -216,6 +237,35 @@ for s in "${STAGES[@]}"; do
     2) RESULT[$s]=WARN ;;
     *) RESULT[$s]=FAIL; ((quiet)) && cat "$RUN_DIR/$s.log" ;;
   esac
+}
+
+for s in "${STAGES[@]}"; do
+  if ! wanted "$s"; then RESULT[$s]=SKIP; continue; fi
+  if ((dry)); then echo "would run: $s"; RESULT[$s]=SKIP; continue; fi
+  [[ -n ${SIDE_JOB[$s]:-} ]] && continue
+  ((quiet)) || printf '\n\033[1m== %s\033[0m\n' "$s"
+  start=$(date +%s)
+  if ((quiet)); then
+    "stage_$s" >"$RUN_DIR/$s.log" 2>&1; rc=$?
+  else
+    "stage_$s" 2>&1 | tee "$RUN_DIR/$s.log"; rc=${PIPESTATUS[0]}
+  fi
+  SECONDS_TAKEN[$s]=$(($(date +%s) - start))
+  record "$s" "$rc"
+done
+
+# The side stages' results, in stage order, once they have finished.
+side_wait
+for s in "${STAGES[@]}"; do
+  [[ -n ${SIDE_JOB[$s]:-} ]] || continue
+  read -r rc took <"$RUN_DIR/.$s.done"
+  rm -f "$RUN_DIR/.$s.done"
+  if ((!quiet)); then
+    printf '\n\033[1m== %s\033[0m (ran alongside the tests)\n' "$s"
+    cat "$RUN_DIR/$s.log"
+  fi
+  SECONDS_TAKEN[$s]=$took
+  record "$s" "$rc"
 done
 
 pass=0 fail=0 warn=0 skip=0

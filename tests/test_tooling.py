@@ -16,6 +16,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+import yaml
 from sqlalchemy.exc import SADeprecationWarning
 
 from labra.cli import build_parser, main
@@ -497,6 +498,7 @@ CONCURRENCY = (
 
 
 @pytest.mark.item("W08")
+@pytest.mark.item("W78")
 @pytest.mark.parametrize("workflow", ["ci.yml", "portability.yml"])
 def test_a_new_push_cancels_only_the_pull_requests_older_run(workflow: str) -> None:
     # A group keeps one running and one pending run, so master and scheduled runs each get a
@@ -504,6 +506,16 @@ def test_a_new_push_cancels_only_the_pull_requests_older_run(workflow: str) -> N
     text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
     assert CONCURRENCY in text
     assert text.index(CONCURRENCY) < text.index("\njobs:\n")
+
+
+@pytest.mark.item("W77")
+def test_portability_runs_only_on_pull_requests_into_master() -> None:
+    # A pull request stacked on another branch would run the nine rows again for commits its
+    # base's pull request has just tested.
+    text = (ROOT / ".github" / "workflows" / "portability.yml").read_text(encoding="utf-8")
+    on = yaml.safe_load(text)[True]
+    assert on["pull_request"]["branches"] == ["master"]
+    assert set(on) == {"schedule", "workflow_dispatch", "pull_request"}
 
 
 @pytest.mark.item("W01")
@@ -1782,3 +1794,92 @@ def test_ci_ledger_shows_weekly_medians_of_passing_stages(
     assert out[3].split() == ["lint", "1"]
     assert _script("ci_ledger").main([str(tmp_path / "missing.tsv")]) == 0
     assert "No ledger" in capsys.readouterr().out
+
+
+FAKE_UV = """\
+#!/usr/bin/env bash
+echo "start $*" >>"$UV_LOG"
+case "$*" in
+  *pyright*) sleep 1; if [[ -n ${FAIL_TYPES:-} ]]; then echo "a type error"; rc=1; fi ;;
+  *"-m not serial"*) sleep 2 ;;
+esac
+echo "end $*" >>"$UV_LOG"
+exit "${rc:-0}"
+"""
+
+
+def _side_gate(
+    tmp_path: Path, *args: str, **env: str
+) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+    """The gate's tests, types and docs stages with `uv` standing in for every tool: each call
+    logs when it starts and ends, the parallel tests take 2 s and pyright 1 s."""
+    bin_dir, log = tmp_path / "bin", tmp_path / "uv.log"
+    bin_dir.mkdir(exist_ok=True)
+    (bin_dir / "uv").write_text(FAKE_UV, encoding="utf-8")
+    (bin_dir / "uv").chmod(0o755)
+    log.write_text("", encoding="utf-8")
+    done = _gate(
+        tmp_path / "runs",
+        *("--only", "types", "--only", "tests", "--only", "docs", *args),
+        PATH=f"{bin_dir}:{os.environ['PATH']}",
+        UV_LOG=str(log),
+        **env,
+    )
+    return done, log.read_text(encoding="utf-8").splitlines()
+
+
+def _at(lines: list[str], prefix: str) -> int:
+    (i,) = [n for n, line in enumerate(lines) if line.startswith(prefix)]
+    return i
+
+
+@pytest.mark.item("W82")
+def test_ci_local_runs_the_side_stages_alongside_the_tests(tmp_path: Path) -> None:
+    done, calls = _side_gate(tmp_path, "--quiet")
+    assert done.returncode == 0, done.stdout + done.stderr
+    parallel_end = next(
+        n for n, c in enumerate(calls) if c.startswith("end run pytest") and "not serial" in c
+    )
+    serial_start = next(
+        n for n, c in enumerate(calls) if c.startswith("start run pytest") and "-m serial" in c
+    )
+    assert _at(calls, "start run pyright") < parallel_end
+    assert _at(calls, "end run pyright") < serial_start
+    assert _at(calls, "end run zensical") < serial_start
+    summary = done.stdout[done.stdout.index("STAGE") :].splitlines()
+    assert [line.split()[:2] for line in summary[1:13]] == [
+        [s, "PASS" if s in {"types", "tests", "docs"} else "SKIP"]
+        for s in [
+            "preflight",
+            "hygiene",
+            "lint",
+            "types",
+            "imports",
+            "services",
+            "tests",
+            "tracker",
+            "manual",
+            "docs",
+            "audit",
+            "stack",
+        ]
+    ]
+    (run,) = (tmp_path / "runs").iterdir()
+    assert not list(run.glob(".*.done"))
+
+
+@pytest.mark.item("W82")
+def test_a_failing_side_stage_fails_the_gate_and_shows_its_log(tmp_path: Path) -> None:
+    done, _ = _side_gate(tmp_path, "--quiet", FAIL_TYPES="1")
+    assert done.returncode == 1
+    assert "a type error" in done.stdout
+    assert "types      FAIL" in done.stdout
+
+
+@pytest.mark.item("W82")
+def test_ci_local_runs_the_side_stages_one_after_another_when_asked(tmp_path: Path) -> None:
+    done, calls = _side_gate(tmp_path, "--quiet", LABRA_CI_SIDE="off")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert _at(calls, "end run pyright") < next(
+        n for n, c in enumerate(calls) if c.startswith("start run pytest")
+    )

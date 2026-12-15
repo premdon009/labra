@@ -8,9 +8,11 @@
 # Without ROW every row runs, N at a time (default 2). The app images are built here once and
 # loaded into each lab with the pinned images the stack and the image builds use, so a lab pulls
 # nothing but Kaniko's base images; with --build each row builds its own. The working tree is
-# tested as it is, uncommitted changes included. --if-needed runs nothing when neither the branch
-# (against master) nor the working tree changes a path the workflow watches. --keep leaves the
-# labs running to look inside. incus needs a VM and runs on GitHub only. Logs and results:
+# tested as it is, uncommitted changes included. --if-needed runs only the rows that the paths
+# the workflow watches, as changed by the branch (against master) and the working tree, affect,
+# and none when no such path changed; its builders row skips Kaniko unless Kaniko's inputs
+# changed. --keep leaves the labs running to look inside. incus needs a VM and runs on GitHub
+# only. Logs and results:
 # .ci/portability/<UTC time>/<row>/ (<UTC time>-<pid> when another run took that second).
 # Exit 0 every row passed or was skipped, 1 a row failed, 2 nothing ran (Docker unreachable).
 set -uo pipefail
@@ -28,7 +30,7 @@ while (($#)); do
     --build) build=true; shift ;;
     --keep) keep=true; shift ;;
     --if-needed) if_needed=true; shift ;;
-    -h | --help) sed -n '2,16p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,18p' "$0"; exit 0 ;;
     -*) echo "unknown argument: $1" >&2; exit 1 ;;
     *)
       if [[ " ${ALL[*]} " != *" $1 "* ]]; then
@@ -52,20 +54,54 @@ changed() {
   git -C "$ROOT" diff --name-only HEAD
   git -C "$ROOT" ls-files -o --exclude-standard
 }
+# The rows a watched path needs; a path not named here (the workflow, the job script, the lab)
+# needs every row.
+CADDY_ROWS="docker-caddy podman podman-compose nerdctl incus"
+STACK_ROWS="docker-caddy docker-nginx podman podman-nginx podman-compose nerdctl incus"
+rows_for() {
+  case $1 in
+    deploy/nginx/*) echo docker-nginx podman-nginx ;;
+    Caddyfile) echo "$CADDY_ROWS" ;;
+    scripts/compare_runtimes.sh | scripts/runtime_bench.py)
+      echo docker-caddy podman nerdctl incus builders ;;
+    Dockerfile | scripts/build_image.sh | scripts/check_image.sh) echo "$STACK_ROWS builders" ;;
+    src/labra/core/dialect.py | src/labra/migrations/* | tests/conftest.py | tests/test_db_dialect.py)
+      echo outside-postgres ;;
+    compose*.yaml | scripts/*.sh | scripts/laptop_budget.py) echo "$STACK_ROWS" ;;
+    *) echo "${ALL[*]}" ;;
+  esac
+}
+# Kaniko's builds take most of the builders row's time in a lab; they run when what Kaniko
+# builds from, or how it is called, changes.
+KANIKO_INPUTS=" Dockerfile .dockerignore scripts/build_image.sh scripts/compare_runtimes.sh "
+skip_kaniko=0
 if $if_needed; then
   mapfile -t patterns < <(watched)
-  hit=
+  declare -A needed=()
+  hits=() kaniko=0
   while read -r file; do
     for pattern in "${patterns[@]}"; do
       # shellcheck disable=SC2053 # the right side is a glob; ** and * both cross a /
-      [[ $file == ${pattern//\*\*/*} ]] && { hit=$file; break 2; }
+      if [[ $file == ${pattern//\*\*/*} ]]; then
+        hits+=("$file")
+        for r in $(rows_for "$file"); do needed[$r]=1; done
+        [[ $KANIKO_INPUTS == *" $file "* ]] && kaniko=1
+        break
+      fi
     done
   done < <(changed | sort -u)
-  if [[ -z $hit ]]; then
-    echo "Nothing the portability workflow watches has changed; no row to run."
+  affected=()
+  for r in "${rows[@]}"; do [[ -n ${needed[$r]:-} ]] && affected+=("$r"); done
+  if ((${#affected[@]} == 0)); then
+    echo "Nothing the portability workflow watches has changed for these rows; no row to run."
     exit 0
   fi
-  echo "$hit changed; running the portability rows."
+  rows=("${affected[@]}")
+  ((kaniko)) || skip_kaniko=1
+  echo "${hits[*]} changed; running ${rows[*]}."
+  if ((skip_kaniko)) && [[ " ${rows[*]} " == *" builders "* ]]; then
+    echo "Kaniko's inputs haven't changed; the builders row skips Kaniko."
+  fi
 fi
 
 if ! docker info >/dev/null 2>&1; then
@@ -188,7 +224,7 @@ run_row() {
   as_runner() {
     docker exec -i -u runner -w "$home/labra" -e USER=runner -e "XDG_RUNTIME_DIR=/run/user/$uid" \
       -e "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus" \
-      -e "LABRA_PREBUILT=$prebuilt" "$name" "$@"
+      -e "LABRA_PREBUILT=$prebuilt" -e "LABRA_SKIP_KANIKO=$skip_kaniko" "$name" "$@"
   }
   local images=(deps)
   ((prebuilt)) && images+=(labra-image.tar)

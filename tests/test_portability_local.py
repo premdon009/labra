@@ -265,6 +265,38 @@ def test_if_needed_runs_only_when_a_watched_path_changed(
         assert calls(repo) == ""
 
 
+STACK = ["docker-caddy", "docker-nginx", "nerdctl", "podman", "podman-compose", "podman-nginx"]
+
+
+@pytest.mark.item("W84")
+@pytest.mark.parametrize(
+    ("change", "ran", "kaniko"),
+    [
+        ("scripts/upgrade.sh", STACK, None),
+        ("deploy/nginx/compose.nginx.yaml", ["docker-nginx", "podman-nginx"], None),
+        ("src/labra/migrations/versions/0099_x.py", ["outside-postgres"], None),
+        ("scripts/check_image.sh", sorted([*STACK, "builders"]), False),
+        ("Dockerfile", sorted([*STACK, "builders"]), True),
+        ("deploy/ci-lab/Containerfile", sorted([*STACK, "builders", "outside-postgres"]), False),
+    ],
+)
+def test_if_needed_runs_the_rows_a_change_affects(
+    repo: Path, change: str, ran: list[str], kaniko: bool | None
+) -> None:
+    path = repo / change
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write("# changed\n")
+    result = run(repo, "--if-needed", "--jobs", "9")
+    assert result.returncode == 0, result.stdout + result.stderr
+    log = calls(repo)
+    assert sorted(re.findall(r"^ran (\S+)$", log, re.MULTILINE)) == ran
+    jobs = re.findall(r"^exec .*LABRA_SKIP_KANIKO=(\d) .*/portability_job\.sh (\S+)$", log, re.M)
+    if kaniko is not None:
+        assert ("0" if kaniko else "1", "builders") in jobs
+        assert ("skips Kaniko" in result.stdout) is not kaniko
+
+
 def _watched() -> list[str]:
     on = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))[True]
     return on["pull_request"]["paths"]

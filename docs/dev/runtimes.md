@@ -1,5 +1,5 @@
 ---
-items: [W17, W18, W19, W42, W75, W76]
+items: [W17, W18, W19, W42, W75, W76, W77, W84]
 ---
 
 # Container runtimes
@@ -158,8 +158,18 @@ each row are in `scripts/portability_job.sh`, so the same rows can run here befo
 ```sh
 scripts/ci_portability.sh                            # every row, two at a time
 scripts/ci_portability.sh nerdctl podman-compose --jobs 1
-scripts/ci_portability.sh --if-needed                # only if the branch changes a watched path
+scripts/ci_portability.sh --if-needed                # only the rows the branch's changes affect
 ```
+
+`--if-needed` reads the paths the workflow watches, and runs only the rows that the files the
+branch (against `master`) and the working tree change affect: an nginx file the two nginx rows,
+a migration or `tests/conftest.py` the outside-postgres row, the `Dockerfile` or the image
+scripts every stack row and the builders row, the workflow, the job script or the lab every row.
+When none of the changed files is one it watches, no row runs. Its builders row skips Kaniko,
+which takes most of that row's time in a lab, unless the `Dockerfile`, `.dockerignore`,
+`scripts/build_image.sh` or `scripts/compare_runtimes.sh` changed. On GitHub every row runs,
+Kaniko included, and only for pull requests into `master`: a pull request stacked on another
+branch would test again what its base's pull request has just tested.
 
 Each row gets its own lab: a privileged Ubuntu 26.04 container from
 `deploy/ci-lab/Containerfile` with systemd as PID 1, Docker, Podman, Buildah and a sudo user
