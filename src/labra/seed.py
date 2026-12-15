@@ -1,6 +1,6 @@
 """Synthetic demo data: the roles of the design's worked example (§1e), a few extra staff,
-and on request a priced catalog, referrers and patients for a demo day, and a letterhead for
-the main lab. People's names are
+and on request a priced catalog, referrers and patients for a demo day, a letterhead for the
+main lab, and the day itself (`labra.seed_day`). People's names are
 drawn from Faker with a fixed seed, so none is written in the code; every number here is made
 up. Tests reuse the factory functions.
 """
@@ -221,8 +221,11 @@ def seed(
     today: date,
     with_catalog: bool = False,
     with_people: bool = False,
-    letterhead_store: FileStore | None = None,
-) -> None:
+    store: FileStore | None = None,
+    with_letterhead: bool = False,
+    with_day: bool = False,
+) -> int:
+    """Returns how many demo-day visits it made."""
     known = {c[0] for c in CAST} | {f"staff{i}" for i in range(1, 4)}
     others = db.scalars(select(AppUser.username).where(AppUser.username.not_in(known))).first()
     if others is not None:
@@ -275,23 +278,39 @@ def seed(
         _demo_catalog(db, _acting(db, "anil"), _acting(db, signatory_user), today)
     if with_people:
         _demo_people(db, fake, branches, today)
-    if letterhead_store is not None:
-        _demo_letterheads(db, letterhead_store, branches["MAIN"])
+    if (with_letterhead or with_day) and store is None:
+        raise ConfigError("The demo letterhead and day need the file store.")
+    if with_day and not (with_catalog and with_people):
+        raise ConfigError("The demo day needs the demo catalog and patients.")
+    if with_letterhead and store is not None:
+        _demo_letterheads(db, store, branches["MAIN"])
+    if with_day and store is not None:
+        from labra.seed_day import demo_day
+
+        acting = {
+            "priya": _acting(db, "priya", branches["B2"]),
+            **{name: _acting(db, name, branches["MAIN"]) for name in ("anil", "suresh", "meera")},
+        }
+        return len(demo_day(db, store, acting, today))
+    return 0
 
 
-def run() -> None:
+def run(with_day: bool = False) -> int:
     from labra.core.db import get_engine
     from labra.core.ids import lab_today
     from labra.core.registry import get_platform
 
     with Session(get_engine()) as db:
         platform = get_platform()
-        seed(
+        made = seed(
             db,
             platform.identity,
             lab_today(),
             with_catalog=True,
             with_people=True,
-            letterhead_store=platform.filestore,
+            store=platform.filestore,
+            with_letterhead=True,
+            with_day=with_day,
         )
         db.commit()
+    return made

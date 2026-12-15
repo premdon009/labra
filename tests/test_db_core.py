@@ -285,7 +285,13 @@ def test_seed_publishes_the_demo_letterhead_once(seeded: Session, platform: Plat
     main = seeded.scalars(select(Branch).where(Branch.code == "MAIN")).one()
     assert letterheads.published(seeded, main.id, "report_a4") is None
     for _ in range(2):
-        seed(seeded, platform.identity, date(2026, 10, 9), letterhead_store=platform.filestore)
+        seed(
+            seeded,
+            platform.identity,
+            date(2026, 10, 9),
+            store=platform.filestore,
+            with_letterhead=True,
+        )
     for kind in DOC_KINDS:
         layout = letterheads.published(seeded, main.id, kind)
         assert layout is not None and (layout.version, layout.file_type) == (1, "svg")

@@ -1,6 +1,6 @@
 ---
 title: A day at the lab
-features: [EC-L02, W63]
+features: [EC-L02, W63, W65]
 ---
 
 # A day at the lab
@@ -28,6 +28,13 @@ approved every reference range, so a demo visit can go all the way to a released
 The main lab has a made-up letterhead published for its reports and bills (the **Banded**
 ready background from [Letterhead and margins](../admin/letterhead-and-margins.md), with an
 invented logo), so its printouts look like a lab's stationery.
+
+To start with reports already there, run `labra seed --with-day`. It adds four Branch 2
+visits, each taken through the lab to a released report: one with every value normal, one
+with high and low values, one with a critical glucose that was phoned to the doctor, and a
+vitamin D done by an outside lab. One of their bills still has money due, so
+[Dues and payments](../frontdesk/dues-and-payments.md) has something to collect. It does this once: on a copy that
+already has visits it changes nothing.
 
 ## Steps
 

@@ -21,7 +21,8 @@ uv run python scripts/gen_manual_screenshots.py
 The script needs Docker, for a throwaway Postgres, and Playwright's Chromium
 (`uv run playwright install chromium`). It takes a few minutes. It:
 
-1. starts an empty Postgres in a container, then runs `labra migrate` and `labra seed`;
+1. starts an empty Postgres in a container, then runs `labra migrate` and `labra seed` (without
+   `--with-day`: the script makes its own day in the browser);
 2. serves the app on a free local port, with its files in a temporary folder;
 3. works through a day at the lab in a browser, as the seed's demo staff: three visits
    with bills, samples collected and received, results with a critical value and a call
