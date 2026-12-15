@@ -38,9 +38,8 @@
           {% if problems.get('phone') %}<p class="field-error" id="e-phone">{{ problems.phone }}</p>{% endif %}
         </div>
         <div class="field-row">
-          <span class="label">&nbsp;</span>
+          <span class="label"><span class="busy muted" id="phone-busy" role="status">Searching…</span>&nbsp;</span>
           <button type="button" class="btn" data-variant="outline" id="phone-find" hx-post="/frontdesk/visits/new/patient" hx-target="#patient-match" hx-indicator="#phone-busy">Look up</button>
-          <span class="busy muted" id="phone-busy" role="status">Searching…</span>
         </div>
         <div class="full" id="patient-match" aria-live="polite"></div>
         {{ field('title', 'Title', form.title, problems) }}
@@ -162,10 +161,9 @@
 <dialog id="referrer-picker" class="picker" data-value-target="f-referrer_id" data-label-target="referrer-label" aria-labelledby="h-referrer">
   <h2 id="h-referrer">Referred by</h2>
   <div class="search-row">
-    <label class="label" for="f-referrer-q">Name</label>
+    <div class="label"><label for="f-referrer-q">Name</label><span class="busy muted" id="referrer-busy" role="status">Searching…</span></div>
     <input class="input" type="search" id="f-referrer-q" name="q" autocomplete="off" data-picker-search
       hx-get="/frontdesk/referrers/pick" hx-trigger="input changed delay:200ms" hx-target="#referrer-list" hx-indicator="#referrer-busy">
-    <span class="busy muted" id="referrer-busy" role="status">Searching…</span>
   </div>
   <div id="referrer-list">{% include "frontdesk/_referrer_pick.html" %}</div>
   {% if can_add_referrer %}
