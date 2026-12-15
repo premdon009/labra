@@ -1,7 +1,7 @@
 name: release
 
-# A version tag builds amd64 and arm64 images on GHCR, the app and the backup job
-# (docs/dev/releasing.md).
+# A version tag builds amd64 and arm64 images on GHCR, the app and the backup job, signs them,
+# and drafts the GitHub release with its files and SBOM (docs/dev/releasing.md).
 #   v0.1.0rc1   ->  0.1.0rc1
 #   v0.1.0      ->  0.1.0, 0.1 and release
 on:
@@ -15,15 +15,19 @@ jobs:
   gate:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Tag matches pyproject.toml
         run: |
           version=$(grep -m1 -E '^version = ' pyproject.toml | cut -d'"' -f2)
           [[ "v$version" == "$GITHUB_REF_NAME" ]] || { echo "tag $GITHUB_REF_NAME, pyproject $version"; exit 1; }
       - run: uv run python scripts/check_tracker.py --tag "$GITHUB_REF_NAME"
+      # WeasyPrint's libraries, the same list as the Dockerfile's (tests/test_tooling.py checks).
+      - run: >-
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libharfbuzz-subset0 fontconfig
       - run: uv run playwright install --with-deps chromium # for the browser test
       - run: scripts/install_ci_tools.sh # gitleaks, osv-scanner, git-cliff, shellcheck
       # The banned-terms list comes from a secret, so the names stay out of the repository.
@@ -43,8 +47,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write # keyless signing: cosign gets a short-lived certificate for this workflow
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Image tags
         id: tags
         run: |
@@ -59,16 +64,21 @@ jobs:
           done
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # Each image carries an SBOM of what it holds (OS packages included) and a full provenance
+      # record of how it was built, as attestations beside it on GHCR.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: app
         with:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
+          sbom: true
+          provenance: mode=max
           tags: ${{ steps.tags.outputs.tags }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
@@ -76,12 +86,46 @@ jobs:
             org.opencontainers.image.licenses=MIT
       # The one-shot backup job (ADR-0013), built from its own folder.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: backup
         with:
           context: deploy/backup
           platforms: linux/amd64,linux/arm64
           push: true
+          sbom: true
+          provenance: mode=max
           tags: ${{ steps.tags.outputs.tags_backup }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ github.ref_name }}
             org.opencontainers.image.licenses=MIT
+      # Keyless signatures (Sigstore): `cosign verify` checks an image came from this workflow
+      # in this repository (docs/dev/releasing.md shows the command).
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.5
+      - run: |
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          cosign sign --yes "$image@$APP" "$image-backup@$BACKUP"
+        env:
+          APP: ${{ steps.app.outputs.digest }}
+          BACKUP: ${{ steps.backup.outputs.digest }}
+
+  # A draft release with the files a lab installs from and a CycloneDX SBOM of the Python
+  # packages, for a maintainer to add the changelog section to and publish.
+  draft:
+    needs: images
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: |
+          sbom="labra-${GITHUB_REF_NAME#v}.cdx.json"
+          uv export --frozen --no-dev --format cyclonedx1.5 -o "$sbom"
+          prerelease=()
+          [[ ${GITHUB_REF_NAME#v} =~ [a-z] ]] && prerelease=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" \
+            "${prerelease[@]}" --notes "See CHANGELOG.md." compose.yaml Caddyfile "$sbom"
+        env:
+          GH_TOKEN: ${{ github.token }}

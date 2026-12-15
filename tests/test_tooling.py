@@ -413,7 +413,8 @@ def _row_packages(row: str) -> set[str]:
 
 @pytest.mark.item("W23")
 @pytest.mark.parametrize(
-    ("workflow", "job"), [("ci.yml", "gate"), ("portability.yml", "outside-postgres")]
+    ("workflow", "job"),
+    [("ci.yml", "tests"), ("release.yml", "gate"), ("portability.yml", "outside-postgres")],
 )
 def test_ci_test_jobs_get_the_images_pdf_libraries_on_the_snapshot_os(
     workflow: str, job: str
@@ -1506,9 +1507,11 @@ def test_strict_counts_a_stage_that_could_not_be_checked_as_failed(tmp_path: Pat
 
 
 @pytest.mark.item("W37")
-@pytest.mark.parametrize("workflow", ["ci.yml", "release.yml"])
-def test_the_gate_jobs_install_the_tools_and_count_a_warn_as_failed(workflow: str) -> None:
-    steps = _job(workflow, "gate")
+@pytest.mark.parametrize(("workflow", "job"), [("ci.yml", "checks"), ("release.yml", "gate")])
+def test_the_gate_jobs_install_the_tools_and_count_a_warn_as_failed(
+    workflow: str, job: str
+) -> None:
+    steps = _job(workflow, job)
     gates = re.findall(r"^ +- run: (scripts/ci_local\.sh.*)$", steps, re.MULTILINE)
     assert gates, f"{workflow} runs no gate"
     assert all(gate.startswith("scripts/ci_local.sh --strict") for gate in gates), gates
@@ -1581,14 +1584,16 @@ def test_a_missing_banned_terms_list_is_skipped_only_where_the_run_allows_it(
 
 
 @pytest.mark.item("W46")
-@pytest.mark.parametrize(("workflow", "optional"), [("ci.yml", True), ("release.yml", False)])
+@pytest.mark.parametrize(
+    ("workflow", "job", "optional"), [("ci.yml", "checks", True), ("release.yml", "gate", False)]
+)
 def test_the_gate_jobs_get_the_banned_terms_list_from_a_secret(
-    workflow: str, *, optional: bool
+    workflow: str, job: str, *, optional: bool
 ) -> None:
-    steps = _job(workflow, "gate")
+    steps = _job(workflow, job)
     write = steps.index('- run: printf \'%s\' "$TERMS" >"$RUNNER_TEMP/banned-terms.txt"')
     assert "TERMS: ${{ secrets.BANNED_TERMS }}" in steps[write:]
-    gate = steps.index("- run: scripts/ci_local.sh --strict\n")
+    gate = steps.index("- run: scripts/ci_local.sh --strict")
     assert write < gate
     gate_step = steps[gate:].split("\n      - ", 1)[0]
     assert "LABRA_BANNED_TERMS: ${{ runner.temp }}/banned-terms.txt" in gate_step
@@ -1802,6 +1807,7 @@ echo "start $*" >>"$UV_LOG"
 case "$*" in
   *pyright*) sleep 1; if [[ -n ${FAIL_TYPES:-} ]]; then echo "a type error"; rc=1; fi ;;
   *"-m not serial"*) sleep 2 ;;
+  *"-m serial"*) rc=${SERIAL_RC:-0} ;;
 esac
 echo "end $*" >>"$UV_LOG"
 exit "${rc:-0}"
@@ -1883,3 +1889,186 @@ def test_ci_local_runs_the_side_stages_one_after_another_when_asked(tmp_path: Pa
     assert _at(calls, "end run pyright") < next(
         n for n, c in enumerate(calls) if c.startswith("start run pytest")
     )
+
+
+@pytest.mark.item("W80")
+def test_a_shard_with_no_serial_test_passes_and_leaves_coverage_to_the_combined_run(
+    tmp_path: Path,
+) -> None:
+    done, calls = _side_gate(tmp_path, "--quiet", SERIAL_RC="5", LABRA_TEST_SHARD="2/3")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not [c for c in calls if "check_coverage.py" in c]
+    whole, _ = _side_gate(tmp_path, "--quiet", SERIAL_RC="5")
+    assert whole.returncode == 1, "outside a shard, no serial test at all is a failure"
+    _, calls = _side_gate(tmp_path, "--quiet")
+    assert [c for c in calls if c.startswith("start run python scripts/check_coverage.py")]
+
+
+@pytest.mark.item("W79")
+def test_ci_local_skips_a_stage_and_refuses_an_unknown_one(tmp_path: Path) -> None:
+    done = _gate(tmp_path / "runs", "--dry-run", "--skip", "tests", "--skip", "stack")
+    assert done.returncode == 0, done.stdout + done.stderr
+    planned = re.findall(r"^would run: (\S+)$", done.stdout, re.MULTILINE)
+    assert "tests" not in planned
+    assert {"preflight", "lint", "types", "tracker", "manual", "docs", "audit"} <= set(planned)
+    for option in ("--skip", "--only"):
+        typo = _gate(tmp_path / "runs", "--dry-run", option, "test")
+        assert typo.returncode == 2
+        assert "unknown stage: test" in typo.stderr
+
+
+@pytest.mark.item("W79", "W80")
+def test_ci_runs_the_fast_checks_beside_the_test_shards_and_gates_on_both() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    jobs = yaml.safe_load(workflow)["jobs"]
+
+    def runs(job: str) -> list[str]:
+        return [step["run"] for step in jobs[job]["steps"] if "run" in step]
+
+    assert "scripts/ci_local.sh --strict --skip tests" in runs("checks")
+    # No test runs in the fast lane, so it needs neither the PDF libraries nor a browser.
+    assert not [r for r in runs("checks") if "apt-get" in r or "playwright" in r]
+
+    shards = jobs["tests"]["strategy"]["matrix"]["shard"]
+    assert shards == list(range(1, len(shards) + 1))
+    assert jobs["tests"]["strategy"]["fail-fast"] is False
+    (step,) = [s for s in jobs["tests"]["steps"] if s.get("run", "").startswith("scripts/ci_")]
+    assert step["run"] == "scripts/ci_local.sh --strict --only tests"
+    assert step["env"]["LABRA_TEST_SHARD"] == f"${{{{ matrix.shard }}}}/{len(shards)}"
+    assert "${{ matrix.shard }}" in step["env"]["COVERAGE_FILE"]
+
+    # The ruleset requires `gate`: it waits for both lanes and is never skipped, because a
+    # skipped required check counts as passed.
+    gate = jobs["gate"]
+    assert gate["needs"] == ["checks", "tests"]
+    assert gate["if"] == "${{ !cancelled() }}"
+    first = gate["steps"][0]
+    assert "success" in first["run"]
+    assert first["env"] == {
+        "CHECKS": "${{ needs.checks.result }}",
+        "TESTS": "${{ needs.tests.result }}",
+    }
+    combine = runs("gate")[-1]
+    assert "coverage combine" in combine
+    assert "scripts/check_coverage.py" in combine
+
+
+@pytest.mark.item("W80")
+def test_shard_files_splits_every_file_once_by_time() -> None:
+    from tests.conftest import UNTIMED, shard_files
+
+    durations = {"a": 50.0, "b": 40.0, "c": 30.0, "d": 20.0, "e": 10.0}
+    files = {*durations, "new"}
+    parts = shard_files(files, durations, 3)
+    assert sorted(f for part in parts for f in part) == sorted(files)
+    loads = [sum(durations.get(f, UNTIMED) for f in part) for part in parts]
+    assert max(loads) - min(loads) <= 11
+    assert shard_files(files, durations, 1) == [files]
+
+
+@pytest.mark.item("W80")
+@pytest.mark.parametrize("value", ["0/3", "4/3", "1", "a/b", "1/0"])
+def test_a_bad_shard_is_refused(value: str) -> None:
+    from tests.conftest import parse_shard
+
+    with pytest.raises(pytest.UsageError, match="LABRA_TEST_SHARD"):
+        parse_shard(value)
+    assert parse_shard("") is None
+    assert parse_shard("2/3") == (2, 3)
+
+
+@pytest.mark.item("W80")
+def test_the_shards_together_collect_every_test_once() -> None:
+    files = ["tests/test_money.py", "tests/test_age.py", "tests/test_currency.py"]
+
+    def collect(shard: str) -> set[str]:
+        done = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "--collect-only",
+                "-q",
+                "-p",
+                "no:cacheprovider",
+                *files,
+            ],
+            cwd=ROOT,
+            env=os.environ | {"LABRA_TEST_SHARD": shard},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert done.returncode == 0, done.stdout + done.stderr
+        return {line for line in done.stdout.splitlines() if "::" in line}
+
+    whole = collect("")
+    one, two = collect("1/2"), collect("2/2")
+    assert one
+    assert two
+    assert not one & two
+    assert one | two == whole
+
+
+@pytest.mark.item("W80")
+def test_test_durations_sums_each_files_time_from_the_junit_reports(tmp_path: Path) -> None:
+    junit, serial = tmp_path / "junit.xml", tmp_path / "junit-serial.xml"
+    junit.write_text(
+        '<testsuites><testsuite name="pytest">'
+        '<testcase classname="tests.test_a" name="one" time="1.2"/>'
+        '<testcase classname="tests.test_a" name="two" time="0.5"/>'
+        '<testcase classname="tests.e2e.test_b" name="three" time="2"/>'
+        "</testsuite></testsuites>",
+        encoding="utf-8",
+    )
+    serial.write_text(
+        '<testsuites><testsuite name="pytest">'
+        '<testcase classname="tests.test_a.TestGroup" name="slow" time="3"/>'
+        "</testsuite></testsuites>",
+        encoding="utf-8",
+    )
+    out = tmp_path / "durations.json"
+    script = ROOT / "scripts" / "test_durations.py"
+    done = subprocess.run(
+        [sys.executable, str(script), str(junit), str(serial), "--out", str(out)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert json.loads(out.read_text(encoding="utf-8")) == {
+        "tests/e2e/test_b.py": 2.0,
+        "tests/test_a.py": 4.7,
+    }
+
+
+@pytest.mark.item("EC-I04")
+def test_release_images_carry_an_sbom_and_provenance_and_are_signed() -> None:
+    images = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"))
+    job = images["jobs"]["images"]
+    assert job["permissions"]["id-token"] == "write"
+    builds = {s["id"]: s for s in job["steps"] if "docker/build-push-action" in s.get("uses", "")}
+    assert set(builds) == {"app", "backup"}
+    for build in builds.values():
+        assert build["with"]["sbom"] is True
+        assert build["with"]["provenance"] == "mode=max"
+    sign = next(s for s in job["steps"] if "cosign sign" in s.get("run", ""))
+    assert sign["env"] == {
+        "APP": "${{ steps.app.outputs.digest }}",
+        "BACKUP": "${{ steps.backup.outputs.digest }}",
+    }
+    # Signed by digest, never by a tag that could later point elsewhere.
+    assert '"$image@$APP" "$image-backup@$BACKUP"' in sign["run"]
+
+
+@pytest.mark.item("EC-I04")
+def test_release_drafts_a_github_release_with_the_files_and_an_sbom() -> None:
+    draft = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"))[
+        "jobs"
+    ]["draft"]
+    assert draft["needs"] == "images"
+    assert draft["permissions"] == {"contents": "write"}
+    run = next(s["run"] for s in draft["steps"] if "gh release create" in s.get("run", ""))
+    assert "--format cyclonedx1.5" in run
+    assert "--draft --verify-tag" in run
+    assert 'compose.yaml Caddyfile "$sbom"' in run

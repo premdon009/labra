@@ -4,6 +4,7 @@
 #   scripts/ci_local.sh                 all stages
 #   scripts/ci_local.sh --only lint     one stage (repeatable)
 #   scripts/ci_local.sh --only stack    build the image and smoke-test the stack (only on request)
+#   scripts/ci_local.sh --skip tests    every stage but one (repeatable; CI's fast lane)
 #   scripts/ci_local.sh --fast          skip docs and audit
 #   scripts/ci_local.sh --dry-run       list stages, run nothing
 #   scripts/ci_local.sh --quiet         print only the summary and failures
@@ -12,6 +13,8 @@
 # Each stage ends PASS, FAIL, WARN or SKIP. WARN means "could not be checked"
 # (a tool or Docker is missing) and is never counted as a pass. Exit 1 on any FAIL.
 # types, manual, docs and audit run alongside the tests (LABRA_CI_SIDE=off: one after another).
+# LABRA_TEST_SHARD=K/N runs the K-th of N shares of the tests (GitHub runs three); coverage
+# floors are then checked once the shards are combined, not per shard.
 #
 # Every run keeps its logs in ${LABRA_CI_LOGS:-.ci/runs}/<UTC time>/: one <stage>.log per
 # stage, the test output (pytest.txt), JUnit XML reports (junit.xml; junit-serial.xml for the
@@ -30,17 +33,22 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 STAGES=(preflight hygiene lint types imports services tests tracker manual docs audit stack)
-only=() fast=0 dry=0 quiet=0 strict=0
+only=() skips=() fast=0 dry=0 quiet=0 strict=0
 while (($#)); do
   case "$1" in
     --only) only+=("$2"); shift 2 ;;
+    --skip) skips+=("$2"); shift 2 ;;
     --fast) fast=1; shift ;;
     --dry-run) dry=1; shift ;;
     --quiet) quiet=1; shift ;;
     --strict) strict=1; shift ;;
-    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
+done
+
+for s in ${only[@]+"${only[@]}"} ${skips[@]+"${skips[@]}"}; do
+  [[ " ${STAGES[*]} " == *" $s "* ]] || { echo "unknown stage: $s (${STAGES[*]})" >&2; exit 2; }
 done
 
 LOGS_ROOT=${LABRA_CI_LOGS:-.ci/runs}
@@ -79,6 +87,7 @@ prune_runs() {
 
 wanted() {
   local s=$1
+  for o in ${skips[@]+"${skips[@]}"}; do [[ $o == "$s" ]] && return 1; done
   if ((${#only[@]})); then
     for o in "${only[@]}"; do [[ $o == "$s" ]] && return 0; done
     return 1
@@ -134,7 +143,9 @@ stage_tests() {
   side_wait
   "${pytest[@]}" -m serial --junitxml="$RUN_DIR/junit-serial.xml" --cov-append \
     --cov-report=term --cov-report=json:"$RUN_DIR/coverage.json" | tee -a "$out"
-  ((PIPESTATUS[0] != 0)) && rc=1
+  # A shard may hold no serial test at all: pytest then exits 5, "no tests ran".
+  local serial=${PIPESTATUS[0]}
+  ((serial != 0)) && ! [[ $serial == 5 && -n ${LABRA_TEST_SHARD:-} ]] && rc=1
   commit=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
   [[ -n $(git status --porcelain 2>/dev/null) ]] && commit+=-dirty
   uv run python scripts/pytest_summary.py "$out" "$RUN_DIR" --history "$LOGS_ROOT/history.tsv" \
@@ -147,7 +158,11 @@ stage_tests() {
       "they and coverage are unchecked."
     return 2
   fi
-  uv run python scripts/check_coverage.py "$RUN_DIR/coverage.json" || return 1
+  if [[ -n ${LABRA_TEST_SHARD:-} ]]; then
+    echo "Shard $LABRA_TEST_SHARD: coverage is checked once the shards are combined."
+  else
+    uv run python scripts/check_coverage.py "$RUN_DIR/coverage.json" || return 1
+  fi
   if grep -q "SKIPPED.*no browser for e2e tests" "$out"; then
     echo "WARN: the browser test was skipped (no Chromium; run: uv run playwright install chromium);" \
       "keyboard shortcuts and the loading state are unchecked."

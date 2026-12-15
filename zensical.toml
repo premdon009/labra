@@ -83,6 +83,8 @@ nav = [
   { "Developers" = [
     "dev/setup.md",
     "dev/workflow.md",
+    "dev/ci.md",
+    "dev/testing.md",
     "dev/running-the-stack.md",
     "dev/runtimes.md",
     "dev/performance.md",

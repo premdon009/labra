@@ -18,19 +18,15 @@ concurrency:
 # Actions are pinned by commit SHA, with the tag in a comment; scripts/audit_deps.py --check
 # fails on a tag or branch reference.
 jobs:
-  gate:
-    # The PDF snapshot goldens were written on Ubuntu 26.04 (docs/dev/setup.md).
+  # The fast lane: every stage but the tests, so a lint or tracker failure shows in about a
+  # minute (W79).
+  checks:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the tracker and manual gates compare the branch with master
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
-      # WeasyPrint's libraries, the same list as the Dockerfile's (tests/test_tooling.py checks).
-      - run: >-
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends
-          libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libharfbuzz-subset0 fontconfig
-      - run: uv run playwright install --with-deps chromium # for the browser test
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: scripts/install_ci_tools.sh # gitleaks, osv-scanner, git-cliff, shellcheck
       # The banned-terms list comes from a secret, so the names stay out of the repository.
       - run: printf '%s' "$TERMS" >"$RUNNER_TEMP/banned-terms.txt"
@@ -38,24 +34,87 @@ jobs:
           TERMS: ${{ secrets.BANNED_TERMS }}
       # --strict: a stage that couldn't be checked (WARN) fails the run. A fork's pull request
       # gets no secrets, so there the banned-terms check skips.
-      - run: scripts/ci_local.sh --strict
+      - run: scripts/ci_local.sh --strict --skip tests
         env:
           LABRA_BANNED_TERMS: ${{ runner.temp }}/banned-terms.txt
           LABRA_BANNED_TERMS_OPTIONAL: "1"
           LABRA_CI_LOGS: ${{ runner.temp }}/ci-logs # outside the checkout, so the gate never scans it
-      # Each stage's log, pytest.txt and junit.xml, for finding what failed.
+      # Each stage's log, for finding what failed.
       - if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ci-logs
+          name: ci-logs-checks
           path: ${{ runner.temp }}/ci-logs
           retention-days: 14
+
+  # The tests, split into three shards of about equal time by tests/durations.json (W80).
+  tests:
+    # The PDF snapshot goldens were written on Ubuntu 26.04 (docs/dev/setup.md).
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false # a failing shard still lets the others name their failures
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # some tests compare the branch with master, as the gates do
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # WeasyPrint's libraries, the same list as the Dockerfile's (tests/test_tooling.py checks).
+      - run: >-
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libharfbuzz-subset0 fontconfig
+      - run: uv run playwright install --with-deps chromium # for the browser test
+      - run: scripts/ci_local.sh --strict --only tests
+        env:
+          LABRA_TEST_SHARD: ${{ matrix.shard }}/3
+          COVERAGE_FILE: ${{ runner.temp }}/coverage-shard-${{ matrix.shard }}
+          LABRA_CI_LOGS: ${{ runner.temp }}/ci-logs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.shard }}
+          path: ${{ runner.temp }}/coverage-shard-${{ matrix.shard }}
+          retention-days: 1
+      # pytest.txt, junit.xml and the flaky tests' first failures, for finding what failed.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-logs-tests-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ci-logs
+          retention-days: 14
+
+  # The check the master ruleset requires: the fast lane and every shard passed, and the
+  # shards' coverage together meets the floors. It runs even when a job it needs failed, and
+  # fails then, because a skipped required check would count as passed.
+  gate:
+    needs: [checks, tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    steps:
+      - run: |
+          echo "checks: $CHECKS, tests: $TESTS"
+          [[ $CHECKS == success && $TESTS == success ]]
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          TESTS: ${{ needs.tests.result }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/coverage
+      - run: |
+          uv run coverage combine "$RUNNER_TEMP"/coverage/coverage-shard-*
+          uv run coverage report --format=total
+          uv run coverage json -o "$RUNNER_TEMP/coverage.json"
+          uv run python scripts/check_coverage.py "$RUNNER_TEMP/coverage.json"
 
   # Both architectures build on every change, so an arm64 mini PC never meets a broken image.
   image:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

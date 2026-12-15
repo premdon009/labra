@@ -93,9 +93,9 @@ CI enforces the items marked *(CI)*. The release checklist (section M) links bac
 - [x] **P** `EC-I01` `uv.lock` committed; lock drift fails CI *(CI)*
 - [x] **P** `EC-I02` pip-audit + osv-scanner + gitleaks in CI; Dependabot/Renovate weekly *(CI)*
 - [x] **P** `EC-I03` Licence check: allowlist MIT, BSD-2/3, 0BSD, Apache-2.0, PSF, ISC, MIT-CMU (Pillow), PostgreSQL; MPL-2.0 test-only (hypothesis); **LGPL-3.0 only for psycopg**, imported unmodified (ADR-0002 note); GPL tools (poppler) only as separate commands *(CI: pip-licenses allowlist)*
-- [ ] **1** `EC-I04` SBOM (CycloneDX) attached to every release; images built in GitHub Actions and signed (cosign); provenance attestation
+- [ ] **1** `EC-I04` SBOM (CycloneDX) attached to every release; images built in GitHub Actions and signed (cosign); provenance attestation. *Status: `release.yml` does all three; open until the first tag proves it.*
 - [ ] **1** `EC-I05` Container image vulnerability scan with osv-scanner (or grype), pinned by SHA *(CI)*. Not Trivy: its Actions and v0.69.4 binary were compromised in March 2026 (§19.2)
-- [ ] **P** `EC-I06` Every GitHub Action pinned to a full commit SHA, every image to a digest, every vendored asset to a recorded SHA-256; Renovate updates the pins *(CI: check refuses a tag-only `uses:`)*
+- [ ] **P** `EC-I06` Every GitHub Action pinned to a full commit SHA, every image to a digest, every vendored asset to a recorded SHA-256; Renovate updates the pins *(CI: check refuses a tag-only `uses:`)*. *Status: Actions pins brought current by hand in W89; Renovate has not opened a pull request yet.*
 - [x] **P** `EC-I07` Every dependency (Python, image, vendored asset, CLI tool) has a row in `docs/DEPENDENCIES.md`; the register is reviewed each quarter and before each release *(CI: `audit_deps.py --check`)*
 
 ## J. Usability and accessibility
