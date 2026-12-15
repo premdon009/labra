@@ -17,9 +17,11 @@ from typing import cast
 
 import markdown
 
+from labra import SITE_URL
+
 PACKAGE = Path(__file__).resolve().parent.parent
 # Pages the app doesn't carry (install guide, developer notes, the plan) link to the site.
-SITE = "https://premdon009.github.io/labra/"
+SITE = SITE_URL
 EXTENSIONS = ["admonition", "attr_list", "def_list", "footnotes", "md_in_html", "tables", "toc"]
 FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 TITLE = re.compile(r"^title:\s*(.+?)\s*$", re.MULTILINE)

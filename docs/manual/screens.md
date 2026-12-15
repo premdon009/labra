@@ -25,6 +25,7 @@ give a person more than one role, in each branch, on
 | `/manual/` | [Help and the manual](getting-started/help.md) | Anyone | [Help and the manual](img/getting-started-help.png) |
 | `/manual/labra-manual.pdf` | [Help and the manual](getting-started/help.md) | Anyone |  |
 | `/manual/{name:path}/` | [Help and the manual](getting-started/help.md) | Anyone |  |
+| `/about` | [About Labra](getting-started/about.md) | Everyone signed in | [About Labra](img/getting-started-about.png) |
 
 ## Admin
 

@@ -68,6 +68,7 @@ SHOTS: dict[str, Shot] = {
         "/account/password", "priya", "/account/password", day=False
     ),
     "getting-started-help": Shot("/manual/", None, "/manual/", day=False),
+    "getting-started-about": Shot("/about", "priya", "/about", day=False),
     "getting-started-keyboard-shortcuts": Shot(
         "/frontdesk/visits/new", "priya", "/frontdesk/visits/new", day=False
     ),

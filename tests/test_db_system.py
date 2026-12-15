@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from labra import __version__
+from labra import SITE_URL, __version__
 from labra.core.certs import validity
 from labra.core.health import DiskUse
 from labra.core.ids import utcnow
@@ -254,6 +254,7 @@ def full_disk(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.item("EC-E04")
 @pytest.mark.item("EC-G01")
+@pytest.mark.item("W90")
 def test_the_system_page_shows_everything_an_admin_checks(
     seeded: Session, platform: Platform, db_client: TestClient, full_disk: None
 ) -> None:
@@ -267,6 +268,7 @@ def test_the_system_page_shows_everything_an_admin_checks(
     assert page.status_code == 200
     html = page.text
     assert __version__ in html
+    assert f'<dt>Website</dt><dd><a href="{SITE_URL}"' in html
     assert "85% used, 3.0 GB free." in html
     assert "The alert is at 80%." in html
     assert "Up to date (" in html

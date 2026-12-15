@@ -22,6 +22,7 @@ nav = [
       "manual/getting-started/screen-layout.md",
       "manual/getting-started/keyboard-shortcuts.md",
       "manual/getting-started/help.md",
+      "manual/getting-started/about.md",
       "manual/getting-started/a-day-at-the-lab.md",
       "manual/screens.md",
     ] },

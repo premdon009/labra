@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import FileSystemLoader, select_autoescape
 from jinja2.sandbox import SandboxedEnvironment
 
-from labra import __version__
+from labra import SITE_URL, SOURCE_URL, __version__
 from labra.auth.deps import csrf_cookie, csrf_token
 from labra.core.config import get_settings
 from labra.core.ids import IST
@@ -73,6 +73,8 @@ templates.env.filters["local_time"] = local_time
 templates.env.filters["money"] = money_filter
 templates.env.globals.update(
     app_version=__version__,
+    site_url=SITE_URL,
+    source_url=SOURCE_URL,
     vendor_url=vendor_url,
     page_url=page_url,
     same_query=same_query,
