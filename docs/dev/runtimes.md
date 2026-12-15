@@ -1,5 +1,5 @@
 ---
-items: [W17, W18, W19, W42]
+items: [W17, W18, W19, W42, W75, W76]
 ---
 
 # Container runtimes
@@ -191,6 +191,13 @@ The local run doesn't cover everything the GitHub run does:
   ([tooling issues](tooling-issues.md#docker-desktop-pulls-fail-now-and-then)). It tries each
   pull up to three more times; a Kaniko failure that still has a registry error in
   `build-kaniko.log` is the network, not the change, and GitHub's run checks Kaniko.
+- **The docker builder** pulls the Dockerfile's base images before it builds, each up to three
+  times (`scripts/build_image.sh`; `PULL_TRIES` changes the count): a registry can answer "not
+  found" once for an image that the next pull gets.
+- **The stack start on nerdctl** can fail with `CHAIN_USER_ADD failed (File exists)` when the
+  CNI port-map plugin races to create its iptables chain as the proxy starts. The smoke test
+  takes the half-started stack down and starts it again, up to three starts in all
+  (`scripts/compose_up.sh`); any other start failure fails at once.
 
 The lab is built this way for these reasons:
 - systemd boots as PID 1 under `--privileged --cgroupns=private` with `/run` on tmpfs, also on

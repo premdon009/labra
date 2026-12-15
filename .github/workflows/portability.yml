@@ -20,6 +20,7 @@ on:
       - scripts/compare_runtimes.sh
       - scripts/runtime_bench.py
       - scripts/compose_run.sh
+      - scripts/compose_up.sh
       - scripts/upgrade.sh
       - scripts/backup.sh
       - scripts/drill.sh

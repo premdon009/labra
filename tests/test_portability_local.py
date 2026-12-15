@@ -488,3 +488,72 @@ def test_kaniko_retries_its_base_image_pulls(tmp_path: Path) -> None:
     retries = re.search(r" --image-download-retry (\d+) ", started)
     assert retries is not None, started
     assert int(retries.group(1)) >= 3
+
+
+# docker as the docker builder sees it: each image's first PULL_FAILS pulls fail.
+DOCKER_PULLS = r"""#!/usr/bin/env bash
+echo "$*" >>"$STUBS/calls.log"
+if [[ $1 == pull ]]; then
+  key=$STUBS/pulled-$(printf '%s' "${*: -1}" | md5sum | cut -c1-8)
+  n=$(( $(cat "$key" 2>/dev/null || echo 0) + 1 )); echo "$n" >"$key"
+  if (( n <= PULL_FAILS )); then echo "Error response from daemon: not found" >&2; exit 1; fi
+fi
+exit 0
+"""
+
+
+def docker_build(tmp_path: Path, pull_fails: int, *args: str) -> subprocess.CompletedProcess[str]:
+    (tmp_path / "docker").write_text(DOCKER_PULLS)
+    (tmp_path / "docker").chmod(0o755)
+    return subprocess.run(
+        ["/bin/bash", str(ROOT / "scripts" / "build_image.sh"), "--builder", "docker", *args],
+        env={
+            "PATH": f"{tmp_path}:{os.environ['PATH']}",
+            "STUBS": str(tmp_path),
+            "PULL_FAILS": str(pull_fails),
+            "PULL_WAIT": "0",
+        },
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+
+def from_images(dockerfile: Path) -> set[str]:
+    stages = set()
+    images = set()
+    for line in dockerfile.read_text(encoding="utf-8").splitlines():
+        words = line.split()
+        if words[:1] == ["FROM"]:
+            if words[1] not in stages:
+                images.add(words[1])
+            if len(words) == 4 and words[2] == "AS":
+                stages.add(words[3])
+    return images
+
+
+@pytest.mark.item("W75")
+@pytest.mark.parametrize("backup", [False, True])
+def test_the_docker_builder_retries_its_base_image_pulls(tmp_path: Path, backup: bool) -> None:
+    done = docker_build(tmp_path, 2, *(["--backup"] if backup else []))
+    assert done.returncode == 0, done.stdout + done.stderr
+    calls = (tmp_path / "calls.log").read_text(encoding="utf-8").splitlines()
+    pulls = [line.split()[-1] for line in calls if line.startswith("pull ")]
+    dockerfile = ROOT / ("deploy/backup/Dockerfile" if backup else "Dockerfile")
+    images = from_images(dockerfile)
+    assert images, dockerfile
+    # Every base image, each third try working, and the build only after the pulls.
+    assert sorted(pulls) == sorted([*images] * 3)
+    assert calls[-1].startswith("build -t localhost/labra")
+    assert done.stderr.count("trying again") == 2 * len(images)
+
+
+@pytest.mark.item("W75")
+def test_the_docker_builder_stops_when_a_base_image_never_comes(tmp_path: Path) -> None:
+    done = docker_build(tmp_path, 3)
+    assert done.returncode == 1
+    calls = (tmp_path / "calls.log").read_text(encoding="utf-8").splitlines()
+    assert not [line for line in calls if line.startswith("build ")]
+    assert "after 3 tries" in done.stderr

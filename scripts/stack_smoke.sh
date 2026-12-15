@@ -59,6 +59,8 @@ dc() { "${compose[@]}" -p "$project" "${files[@]}" "$@"; }
 # shellcheck source=scripts/compose_run.sh
 source "$ROOT/scripts/compose_run.sh"
 job() { local compose=("${compose[@]}" -p "$project" "${files[@]}"); compose_run "$@"; }
+# shellcheck source=scripts/compose_up.sh
+source "$ROOT/scripts/compose_up.sh"
 engine=${compose[0]%-compose}
 # One container of a service, by its labels: podman-compose's `ps` takes no service name, and
 # nerdctl compose can list two.
@@ -139,7 +141,7 @@ export LABRA_EDGE_SUBNET=172.29.$((RANDOM % 200 + 20)).0/24
 
 echo "Stack: ${compose[*]}, proxy $proxy, image $image"
 started=${EPOCHREALTIME/./}
-if ! dc up -d --no-build >"$work/up.log" 2>&1; then
+if ! compose_up "$work/up.log" --no-build; then
   tail -20 "$work/up.log"
   dc logs --tail 30 2>&1 | tail -40
   report
