@@ -1,5 +1,5 @@
 ---
-items: [W12, W11, EC-G03, W38, W46, W47]
+items: [W12, W11, EC-G03, W38, W46, W47, W86]
 ---
 
 # Releasing
@@ -56,6 +56,19 @@ person's machine.
 
 6. Create the GitHub release from the tag, pasting the changelog section and attaching
    `compose.yaml` and `Caddyfile`.
+
+## The documentation website
+`.github/workflows/pages.yml` publishes the docs site at
+<https://premdon009.github.io/labra/> on every push to `master`: the strict Zensical build,
+plus the whole user manual as one PDF at `manual/labra-manual.pdf`, written by
+`scripts/build_manual_pdf.py` with the same code the app prints it with. Until the first
+release the site's home page and the PDF's cover say it is a development build of `master`.
+After the first release, switch the workflow to publish from the release tag and drop the
+note, so the site matches what labs run.
+
+GitHub Pages must be on once, by a maintainer: **Settings ▸ Pages ▸ Source: GitHub Actions**.
+Pages can't rate-limit downloads; the PDF is about 3 MB, well inside its soft limit of
+100 GB of traffic a month.
 
 ## Labs install from a release
 Labs use the `compose.yaml` attached to a release, never the one on `master`, and it names an

@@ -150,3 +150,4 @@ Every feature Labra has, and the manual page that explains it.
 | W07 | Restore-drill script and runbooks | [Backups and restore](admin/backups-and-restore.md) |
 | W16 | Observability endpoints: `/readyz`, `/metrics` (Prometheus, internal or token only), request and job metrics without personal labels, job heartbeat pings (§17.6) | [Backups and restore](admin/backups-and-restore.md) |
 | W43 | Web has no internet access: it sits on internal networks only, and the timers' wrapper hands the audit-check and disk-check results to the backup job, which sends the heartbeats | [Alerts and nightly checks](admin/alerts-and-checks.md) |
+| W86 | The documentation site is published on GitHub Pages at the address the app's manual already links to, built from `master` until the first release with a note saying so, and the whole user manual can be downloaded from it as the same PDF the app prints | [Help and the manual](getting-started/help.md) |

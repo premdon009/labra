@@ -6,6 +6,13 @@ collection centres, running on a small server at the main lab.
 
 Labra is in early development. Nothing here is ready for a live lab yet.
 
+!!! note "A development build"
+    This website is built from the newest code on `master`, so it can describe screens that no
+    release has yet. The manual inside a lab's Labra matches the version that lab runs.
+
+The whole user manual, runbooks included, is also one
+[PDF to download or print](manual/labra-manual.pdf), the same one Labra prints.
+
 ## Where to start
 
 | You are | Read |

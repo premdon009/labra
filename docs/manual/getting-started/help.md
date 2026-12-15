@@ -1,6 +1,6 @@
 ---
 title: Help and the manual
-features: [M25.3, M25.4, M25.5, M25.6]
+features: [M25.3, M25.4, M25.5, M25.6, W86]
 ---
 
 # Help and the manual
@@ -34,6 +34,11 @@ opens its own page, and the whole manual can be printed as one PDF for training.
 3. Print it, or keep it on a training PC. It starts with a contents list and has one
    section per screen, with its screenshot, then the runbooks.
 
+Without Labra at hand, the same manual is on the
+[Labra website](https://premdon009.github.io/labra/manual/), and the
+[whole manual as one PDF](https://premdon009.github.io/labra/manual/labra-manual.pdf) can be
+downloaded from there.
+
 ## Screenshot
 
 ![Help and the manual with the demo data](../img/getting-started-help.png)
@@ -47,6 +52,9 @@ opens its own page, and the whole manual can be printed as one PDF for training.
   the internet is down.
 - Links to the install guide and the developer pages open the Labra website, which needs the
   internet.
+- Until the first release, the website and its PDF show the newest code under development, so
+  they can be ahead of your Labra. The PDF from the website says "development build" on its
+  cover.
 
 ## Related pages
 
