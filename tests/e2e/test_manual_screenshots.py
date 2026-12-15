@@ -1,18 +1,22 @@
 """The screenshot script against the app in a real browser: two pictures that need no day's
-work, at the size the manual uses.
+work, at the size the manual uses, and how it frames a screen.
 
 Needs Postgres and a Chromium installed with `uv run playwright install chromium`. Without
 the browser the test is skipped with the reason "no browser for e2e tests".
 """
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 from PIL import Image
 from sqlalchemy import Engine
 
-from tests.e2e.conftest import NO_BROWSER, VIEWPORT
+from tests.e2e.conftest import NO_BROWSER, VIEWPORT, sign_in
 from tests.test_manual_screenshots import shots
+
+if TYPE_CHECKING:
+    from playwright.sync_api import FloatRect, Page
 
 
 @pytest.mark.e2e
@@ -34,3 +38,30 @@ def test_the_script_takes_pictures_at_the_manuals_size(
         with Image.open(path) as picture:
             assert picture.size == (VIEWPORT["width"], VIEWPORT["height"])
             assert picture.mode == "P"  # saved in 256 colours
+
+
+@pytest.mark.e2e
+@pytest.mark.item("W59")
+def test_the_new_visit_picture_shows_the_visit_fields(page: "Page") -> None:
+    """At the manual's size the sticky foot covers the visit fields until the page is
+    scrolled; the picture is framed so it shows them, and the phone above them. As in the
+    day, a new number has been looked up, so its message sits above the fields."""
+    from playwright.sync_api import expect
+
+    sign_in(page)
+    page.goto("/frontdesk/visits/new")
+    page.locator("#f-phone").focus()
+    page.keyboard.type("9000000099")
+    page.keyboard.press("Enter")
+    expect(page.locator("#patient-match")).to_contain_text("No patient here")
+    shots.frame(page, shots.SHOTS["frontdesk-new-visit"].heading)
+
+    def box(selector: str) -> "FloatRect":
+        found = page.locator(selector).bounding_box()
+        assert found is not None, selector
+        return found
+
+    foot = box(".visit-foot")
+    for field in ("#referrer-open", "#f-collection_mode", "#f-promised_at"):
+        assert box(field)["y"] + box(field)["height"] <= foot["y"], field
+    assert box("#f-phone")["y"] >= 0

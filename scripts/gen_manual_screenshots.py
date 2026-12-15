@@ -75,7 +75,8 @@ SHOTS: dict[str, Shot] = {
         "/frontdesk/visits/{visit_id}", "priya", "/frontdesk/visits/{visit1}"
     ),
     # Front desk
-    "frontdesk-new-visit": Shot("/frontdesk/visits/new", "priya"),
+    # Scrolled to the patient, so the visit fields sit above the sticky foot, not under it.
+    "frontdesk-new-visit": Shot("/frontdesk/visits/new", "priya", heading="Patient"),
     "frontdesk-find-patient": Shot("/frontdesk/patients", "priya", "/frontdesk/patients"),
     "frontdesk-patient-history": Shot(
         "/reports/patients/{patient_id}", "priya", "/reports/patients/{patient2}"
@@ -174,6 +175,21 @@ def optimise(path: Path) -> None:
     small.save(path, optimize=True)
 
 
+def frame(page: "Page", heading: str = "", centre: str = "") -> None:
+    """Scroll to put a heading at the top, or an element in the middle; with neither, the
+    screen stays as it is."""
+    if heading:
+        found = page.get_by_role("heading", name=heading, exact=True).first
+        found.evaluate(
+            "e => { e.scrollIntoView({block: 'start', behavior: 'instant'});"
+            " scrollBy({top: -24, behavior: 'instant'}); }"
+        )
+    if centre:
+        page.locator(centre).first.evaluate(
+            "e => e.scrollIntoView({block: 'center', behavior: 'instant'})"
+        )
+
+
 class Day:
     """The demo lab's day, driven in the browser, taking pictures on the way."""
 
@@ -188,20 +204,12 @@ class Day:
     # Pictures
 
     def snap(self, name: str, heading: str = "", centre: str = "") -> None:
-        """The screen as it is, or scrolled to put a heading at the top or an element in
-        the middle."""
+        """The screen framed as its SHOTS row says, unless the step names its own heading or
+        element to scroll to."""
         if name not in self.names:
             return
-        if heading:
-            found = self.page.get_by_role("heading", name=heading, exact=True).first
-            found.evaluate(
-                "e => { e.scrollIntoView({block: 'start', behavior: 'instant'});"
-                " scrollBy({top: -24, behavior: 'instant'}); }"
-            )
-        if centre:
-            self.page.locator(centre).first.evaluate(
-                "e => e.scrollIntoView({block: 'center', behavior: 'instant'})"
-            )
+        shot = SHOTS[name]
+        frame(self.page, heading or shot.heading, centre)
         path = self.out / f"{name}.png"
         self.page.screenshot(path=str(path))
         optimise(path)
@@ -215,7 +223,7 @@ class Day:
             self.sign_in(shot.user)
             self.page.goto(shot.url.format(**ids))
             self.page.wait_for_load_state("networkidle")
-            self.snap(name, shot.heading)
+            self.snap(name)
 
     # People
 

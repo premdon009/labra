@@ -47,7 +47,7 @@ The whole screen works from the keyboard. **Tab** moves forward, **Shift+Tab** m
 
 ## Screenshot
 
-![New visit with the demo data](../img/frontdesk-new-visit.png)
+![New visit with the demo data, scrolled to the patient, visit and test fields](../img/frontdesk-new-visit.png)
 
 ## Good to know
 

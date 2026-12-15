@@ -33,7 +33,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 3. **Release gate:** the pilot tag can't be created while any `W`, `M` or gate-P `EC` item is still open. The script checks this. A pilot candidate (`v0.1.0rcN`) skips W09, W11, W12 and EC-G02, which can only close on or after it (W47).
 4. **Later, mirror to GitHub Issues + Projects (X34).** While it's a one-person project, the markdown table is faster, works offline and gets reviewed in PRs. When outside contributors arrive, open one issue per open ID (e.g. `[X15] Culture & sensitivity`) on a Projects board, and decide in an ADR whether the issues or this file is the source of truth. Not now.
 
-**Progress** (maintained by the script): Work 44/55 · Minimal 43/44 · After pilot (P2) 3/16 · Checklist gate P 52/61 · gate 1 0/31
+**Progress** (maintained by the script): Work 44/55 · Minimal 43/44 · After pilot (P2) 3/17 · Checklist gate P 52/61 · gate 1 0/31
 
 **Gate `P2`** (owner, 2026-10-08, pilot-first cut, §18.2): the item is part of the minimal version but is built in the first release *after* the pilot. The pilot tag is checked against gate `P` only. `P2` items must be done before the first tagged release after the pilot.
 
@@ -100,6 +100,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | W56 | New visit: the sticky footer stays short over the patient and visit fields: the consent line spans the footer (its tick box stays a tick box since W51, radios too) and the payment hint is shorter | P | doing | |
 | W57 | The demo seed approves its reference ranges and prices every seeded test, so a demo can release a report; the release page is today the first place that says a range is unapproved | P2 | todo | |
 | W58 | Small layout fixes from the 2026-12-14 walkthrough: Collect samples' two fields at one height, the Settings table fits 1366 px, and the report visit page doesn't show "Holds: Every test" beside a Partial badge | P2 | todo | |
+| W59 | The manual's New visit picture shows the Referred by and Collection fields: at the counter laptop's 1366 × 657 the sticky footer covers them, so the picture has their labels with no fields under them | P2 | doing | |
 | ~~M01~~ | ~~Login and roles~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.1~~ | ~~Permission switches per role (`role_permission`)~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.2~~ | ~~Staff without login (collected/delivered by)~~ | P | done | 2026-10-09 · 635a0db |
