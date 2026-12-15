@@ -39,3 +39,9 @@ def test_the_settings_table_fits_the_screen(page: "Page", url: str) -> None:
     table = _box(page, "table:has(input[name=key])")
     assert table["x"] + table["width"] <= VIEWPORT["width"]
     assert page.evaluate("document.documentElement.scrollWidth") <= VIEWPORT["width"]
+    # A long setting label wraps rather than squeezing the value fields to a sliver.
+    widths = page.locator(".setting-rows :is(.input, .select)").evaluate_all(
+        "els => els.map(e => e.getBoundingClientRect().width)"
+    )
+    assert widths
+    assert min(widths) >= 320
