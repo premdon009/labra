@@ -11,7 +11,7 @@
 # tested as it is, uncommitted changes included. --if-needed runs nothing when neither the branch
 # (against master) nor the working tree changes a path the workflow watches. --keep leaves the
 # labs running to look inside. incus needs a VM and runs on GitHub only. Logs and results:
-# .ci/portability/<UTC time>/<row>/.
+# .ci/portability/<UTC time>/<row>/ (<UTC time>-<pid> when another run took that second).
 # Exit 0 every row passed or was skipped, 1 a row failed, 2 nothing ran (Docker unreachable).
 set -uo pipefail
 
@@ -73,11 +73,19 @@ if ! docker info >/dev/null 2>&1; then
   exit 2
 fi
 
+# A run of its own: two runs started in the same second, from one checkout or two, share no
+# lab, no label (which the exit trap removes by) and no log folder.
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
+id=$stamp-$$
 run=$ROOT/.ci/portability/$stamp
 cache=$ROOT/.ci/portability/cache
-label=org.labra.ci-portability=$stamp
-mkdir -p "$run/images/deps" "$cache"
+label=org.labra.ci-portability=$id
+mkdir -p "$ROOT/.ci/portability" "$cache"
+if ! mkdir "$run" 2>/dev/null; then
+  run=$ROOT/.ci/portability/$id
+  mkdir "$run"
+fi
+mkdir -p "$run/images/deps"
 
 # shellcheck disable=SC2329 # called by the trap below
 cleanup() {
@@ -146,7 +154,7 @@ fi
   tar --null --ignore-failed-read -T - -czf "$run/images/src.tgz" 2>/dev/null)
 
 run_row() {
-  local row=$1 dir=$run/$1 name=labra-ci-$stamp-$1 began=$SECONDS rc uid
+  local row=$1 dir=$run/$1 name=labra-ci-$id-$1 began=$SECONDS rc uid
   local home=/home/runner
   mkdir -p "$dir/results"
   finish() {

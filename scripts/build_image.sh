@@ -70,8 +70,10 @@ case $builder in
     fi
     name=labra-kaniko-$$
     trap '"$rt" rm -f "$name" >/dev/null 2>&1' EXIT
+    # Kaniko pulls the base images itself, past the engine's cache; it tries a pull only once
+    # unless told, and Docker Desktop's proxy drops a registry connection now and then.
     "$rt" run --name "$name" -v "$ctx:/workspace:ro" "$KANIKO_IMAGE" \
-      --context dir:///workspace --dockerfile Dockerfile \
+      --context dir:///workspace --dockerfile Dockerfile --image-download-retry 3 \
       ${platform:+--custom-platform "$platform"} \
       --no-push --destination "$tag" --tar-path /tmp/labra.tar || exit 1
     # `cp -` wraps the file in a tar stream; unwrap it before loading.

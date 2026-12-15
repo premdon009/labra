@@ -29,7 +29,7 @@ Problems seen on development machines, and their fixes. Add an entry when someth
 ## Docker Desktop pulls fail now and then
 **Symptom:** `docker pull` fails with "tls: error decoding message" or "server gave HTTP response to HTTPS client".
 **Cause:** Docker Desktop's built-in proxy drops a registry connection now and then.
-**Fix:** retry; `scripts/compare_runtimes.sh` retries pulls itself.
+**Fix:** retry; `scripts/compare_runtimes.sh` retries pulls itself, and `scripts/build_image.sh` has Kaniko retry its base-image pulls.
 
 ## `podman compose` output has a stray banner
 **Symptom:** a script that captures `podman compose exec …` output gets an extra line or escape codes.

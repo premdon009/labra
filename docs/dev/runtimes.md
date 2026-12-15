@@ -173,9 +173,11 @@ Kaniko's base images. It copies in the working tree, uncommitted changes include
 prints one line per row: PASS, FAIL with the log to read, or SKIP with the reason. It exits 1 if
 any row failed.
 
-Logs and each row's results go to `.ci/portability/<UTC time>/<row>/`. `--build` makes each row
-build its own images, as the runner does. `--keep` leaves the labs running, so you can look
-inside with `docker exec -it -u runner labra-ci-<UTC time>-<row> bash`.
+Logs and each row's results go to `.ci/portability/<UTC time>/<row>/`, or
+`<UTC time>-<pid>/` when another run took that second. `--build` makes each row build its own
+images, as the runner does. `--keep` leaves the labs running, so you can look inside with
+`docker exec -it -u runner labra-ci-<UTC time>-<pid>-<row> bash` (`docker ps` lists the names).
+Two runs at once, from one checkout or two, each have their own labs.
 
 The local run doesn't cover everything the GitHub run does:
 - **incus** is always SKIP: it needs a VM, so it runs on GitHub only.
@@ -186,9 +188,9 @@ The local run doesn't cover everything the GitHub run does:
   runs, instead of a service container.
 - **Kaniko in the builders row** fetches its base images from the registries itself, so its
   build can fail here when Docker Desktop drops a pull
-  ([tooling issues](tooling-issues.md#docker-desktop-pulls-fail-now-and-then)). A Kaniko
-  failure with a registry error in `build-kaniko.log` is the network, not the change; GitHub's
-  run checks Kaniko.
+  ([tooling issues](tooling-issues.md#docker-desktop-pulls-fail-now-and-then)). It tries each
+  pull up to three more times; a Kaniko failure that still has a registry error in
+  `build-kaniko.log` is the network, not the change, and GitHub's run checks Kaniko.
 
 The lab is built this way for these reasons:
 - systemd boots as PID 1 under `--privileged --cgroupns=private` with `/run` on tmpfs, also on
