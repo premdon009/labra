@@ -50,9 +50,24 @@ def test_the_new_visit_picture_shows_the_visit_fields(page: "Page") -> None:
 
     sign_in(page)
     page.goto("/frontdesk/visits/new")
+    # The number is looked up twice: once by Enter and once by the pause after typing. While a
+    # lookup runs, "Searching…" pushes the fields down, so both have to be back before measuring.
+    lookups: list[str] = []
+    page.on(
+        "requestfinished",
+        lambda request: (
+            lookups.append(request.url) if "/visits/new/patient" in request.url else None
+        ),
+    )
     page.locator("#f-phone").focus()
     page.keyboard.type("9000000099")
     page.keyboard.press("Enter")
+    for _ in range(200):
+        if len(lookups) >= 2:
+            break
+        page.wait_for_timeout(50)
+    assert len(lookups) >= 2, lookups
+    expect(page.locator("#phone-busy")).to_be_hidden()
     expect(page.locator("#patient-match")).to_contain_text("No patient here")
     shots.frame(page, shots.SHOTS["frontdesk-new-visit"].heading)
 
