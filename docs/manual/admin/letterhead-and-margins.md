@@ -1,6 +1,6 @@
 ---
 title: Letterhead and margins
-features: [M17, EC-K03, EC-A07, W64]
+features: [M17, EC-K03, EC-A07, W64, W66]
 ---
 
 # Letterhead and margins
@@ -72,6 +72,9 @@ publish.
 ## Screenshot
 
 ![Letterhead and margins with the demo data](../img/admin-letterhead.png)
+
+The demo data uses the **Banded** ready background: see it on a [sample report](../files/sample-report.pdf)
+and a [sample bill](../files/sample-bill.pdf).
 
 ## Good to know
 

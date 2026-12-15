@@ -1,6 +1,6 @@
 ---
 title: Print or send
-features: [M20, M21]
+features: [M20, M21, W66]
 ---
 
 # Print or send
@@ -30,6 +30,9 @@ print**.
 ## Screenshot
 
 ![Print or send with the demo data](../img/reports-print-vs-digital.png)
+
+To see a whole copy, open the digital PDF of a [sample report](../files/sample-report.pdf),
+made from the demo data on the demo letterhead.
 
 ## Good to know
 

@@ -9,6 +9,10 @@ amended. It writes docs/manual/img/<name>.png at the counter laptop's size (1366
     uv run python scripts/gen_manual_screenshots.py              # every picture
     uv run python scripts/gen_manual_screenshots.py --only admin-system lab-worklist
     uv run python scripts/gen_manual_screenshots.py --check      # SHOTS matches the pages
+    uv run python scripts/gen_manual_screenshots.py --pdfs       # the sample PDFs instead
+
+`--pdfs` seeds the demo day (`labra seed --with-day`) and saves a released report, an abnormal
+one and a bill with money due as docs/manual/files/<name>.pdf, as their users download them.
 
 Needs Docker (or `--database-url`) and `uv run playwright install chromium`. Only the demo
 data is ever on screen: made-up people and numbers.
@@ -39,6 +43,7 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parent.parent
 MANUAL = ROOT / "docs" / "manual"
 IMG = MANUAL / "img"
+FILES = MANUAL / "files"
 # A common counter laptop: 1366x768 with the browser's own bars taken off.
 VIEWPORT = {"width": 1366, "height": 657}
 PASSWORD = "demo-password-1"  # noqa: S105  the demo seed's, synthetic
@@ -46,6 +51,8 @@ POSTGRES_IMAGE = os.environ.get("LABRA_TEST_POSTGRES_IMAGE", "docker.io/library/
 # Where a page asks for its picture: the placeholder, or the picture once it is taken.
 PLACEHOLDER = re.compile(r"<!-- screenshot: ([a-z0-9-]+)\.png")
 PICTURE = re.compile(r"!\[[^\]]*\]\((?:\.\./)*img/([a-z0-9-]+)\.png\)")
+# A sample PDF a page links to.
+SAMPLE_LINK = re.compile(r"\]\((?:\.\./)*files/([a-z0-9-]+)\.pdf\)")
 
 
 @dataclass(frozen=True)
@@ -143,6 +150,34 @@ RESULTS = {
 CRITICAL_GLUCOSE = "400"  # the lab's own limit, set on the day; the catalog ships none
 
 
+@dataclass(frozen=True)
+class Sample:
+    """One sample PDF from the demo day (`labra seed --with-day`): who downloads it, the
+    demo patient's phone, and whether it is the report or the bill of their visit."""
+
+    user: str
+    phone: str
+    kind: str  # "report" or "bill"
+    query: str = "output=digital"
+
+
+SAMPLES = {
+    "sample-report": Sample("meera", "9000000001", "report"),
+    "sample-report-abnormal": Sample("meera", "9000000002", "report", "output=digital&dues=yes"),
+    "sample-bill": Sample("priya", "9000000002", "bill"),
+}
+
+
+def linked_samples() -> dict[str, Path]:
+    """Sample PDF name → the manual page that links to it."""
+    found: dict[str, Path] = {}
+    for page in sorted(MANUAL.rglob("*.md")):
+        if not page.name.startswith("_"):
+            for name in SAMPLE_LINK.findall(page.read_text()):
+                found[name] = page
+    return found
+
+
 def wanted_on_pages() -> dict[str, Path]:
     """Picture name → the manual page that asks for it."""
     found: dict[str, Path] = {}
@@ -164,6 +199,18 @@ def check() -> list[str]:
         if name not in SHOTS
     ]
     problems += [f"SHOTS row {n}: no manual page asks for it" for n in SHOTS if n not in wanted]
+    linked = linked_samples()
+    problems += [
+        f"{page.relative_to(ROOT)}: no SAMPLES row for {name}.pdf"
+        for name, page in linked.items()
+        if name not in SAMPLES
+    ]
+    problems += [f"SAMPLES row {n}: no manual page links to it" for n in SAMPLES if n not in linked]
+    problems += [
+        f"SAMPLES row {n}: docs/manual/files/{n}.pdf is missing (run --pdfs)"
+        for n in SAMPLES
+        if not (FILES / f"{n}.pdf").is_file()
+    ]
     return problems
 
 
@@ -556,9 +603,48 @@ def database(url: str | None) -> Iterator[str]:
         yield pg.get_connection_url()
 
 
+def save_samples(base_url: str, engine: Engine, out: Path) -> list[Path]:
+    """Download each sample PDF from the app at `base_url`, as its user would."""
+    from playwright.sync_api import sync_playwright
+
+    from labra.billing.models import Bill
+    from labra.patients.models import Patient
+    from labra.reports.models import Report
+    from labra.visits.models import Visit
+
+    out.mkdir(parents=True, exist_ok=True)
+    saved: list[Path] = []
+    with sync_playwright() as tools:
+        browser = tools.chromium.launch()
+        context = browser.new_context(viewport=VIEWPORT, base_url=base_url)  # type: ignore[arg-type]
+        day = Day(context.new_page(), engine, out, set())
+        for name, sample in SAMPLES.items():
+            model = Report if sample.kind == "report" else Bill
+            with Session(engine) as db:
+                found = db.scalars(
+                    select(model.id)
+                    .join(Visit, Visit.id == model.visit_id)
+                    .join(Patient, Patient.id == Visit.patient_id)
+                    .where(Patient.phone == sample.phone)
+                ).first()
+            if found is None:
+                raise SystemExit(f"{name}: the demo day has no {sample.kind} for {sample.phone}")
+            day.sign_in(sample.user)
+            where = "/reports" if sample.kind == "report" else "/frontdesk/bills"
+            answer = context.request.get(f"{where}/{found}/pdf?{sample.query}")
+            if answer.headers.get("content-type") != "application/pdf":
+                raise SystemExit(f"{name}: got {answer.status} {answer.headers}")
+            path = out / f"{name}.pdf"
+            path.write_bytes(answer.body())
+            saved.append(path)
+        browser.close()
+    return saved
+
+
 @contextmanager
-def demo_lab(url: str) -> Iterator[str]:
-    """The app on a free local port over plain HTTP, on `url` migrated and seeded."""
+def demo_lab(url: str, with_day: bool = False) -> Iterator[str]:
+    """The app on a free local port over plain HTTP, on `url` migrated and seeded, with the
+    demo day when asked."""
     with tempfile.TemporaryDirectory(prefix="labra-shots-") as scratch:
         for folder in ("files", "exports"):
             Path(scratch, folder).mkdir()
@@ -569,8 +655,8 @@ def demo_lab(url: str) -> Iterator[str]:
             "LABRA_EXPORT_DIR": f"{scratch}/exports",
         }
         labra = [str(Path(sys.executable).with_name("labra"))]
-        for command in ("migrate", "seed"):
-            subprocess.run([*labra, command], env=env, check=True)
+        subprocess.run([*labra, "migrate"], env=env, check=True)
+        subprocess.run([*labra, "seed", *(["--with-day"] if with_day else [])], env=env, check=True)
         port = free_port()
         server = subprocess.Popen(
             [*labra, "serve", "--host", "127.0.0.1", "--port", str(port)], env=env
@@ -603,7 +689,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=IMG, help="folder (docs/manual/img)")
     parser.add_argument("--database-url", help="an empty database, instead of a container")
     parser.add_argument("--check", action="store_true", help="only check SHOTS against pages")
+    parser.add_argument("--pdfs", action="store_true", help="the sample PDFs, not pictures")
     args = parser.parse_args(argv)
+    if args.pdfs:
+        with database(args.database_url) as url, demo_lab(url, with_day=True) as base:
+            engine = create_engine(url)
+            try:
+                saved = save_samples(base, engine, FILES)
+            finally:
+                engine.dispose()
+        for path in saved:
+            print(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)")
+        return 0
     problems = check()
     for problem in problems:
         print(problem, file=sys.stderr)

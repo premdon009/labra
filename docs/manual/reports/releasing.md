@@ -1,6 +1,6 @@
 ---
 title: Releasing reports
-features: [M12, M12.1, M20]
+features: [M12, M12.1, M20, W66]
 ---
 
 # Releasing reports
@@ -88,6 +88,9 @@ reports](amended.md).
 ## Screenshot
 
 ![Releasing reports with the demo data](../img/reports-releasing.png)
+
+Released reports from the demo data, as PDFs: a [report with every value normal](../files/sample-report.pdf)
+and an [abnormal report](../files/sample-report-abnormal.pdf), its high and low values flagged.
 
 ## Versions
 

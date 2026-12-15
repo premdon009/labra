@@ -32,6 +32,11 @@ IMG_SRC = re.compile(r'(src|href)="([^"#:?]*img/[a-z0-9-]+\.png)"')
 # The names the app serves from the manual's img/ folder: no folders, no other files.
 IMAGE_NAME = re.compile(r"[a-z0-9-]+\.png")
 SERVED_IMG = re.compile(r'src="/manual/img/([a-z0-9-]+\.png)"')
+# A sample document in a page (a report or bill made from the demo data): a relative href
+# ending in files/<name>.pdf, served from the manual's files/ folder.
+FILE_HREF = re.compile(r'href="([^"#:?]*files/[a-z0-9-]+\.pdf)"')
+FILE_NAME = re.compile(r"[a-z0-9-]+\.pdf")
+SERVED_FILE = re.compile(r'href="/manual/files/([a-z0-9-]+\.pdf)"')
 # Folders under docs/ that the app serves, and where: the manual's pages at /manual/<page>/,
 # the runbooks at /manual/runbooks/<page>/.
 SERVED = {"manual/": "", "runbooks/": "runbooks/"}
@@ -103,6 +108,21 @@ def image_path(name: str) -> Path | None:
     return path if path.is_file() else None
 
 
+def file_path(name: str) -> Path | None:
+    """The file behind /manual/files/<name>, or None when there is no such sample."""
+    if not FILE_NAME.fullmatch(name):
+        return None
+    path = manual_dir() / "files" / name
+    return path if path.is_file() else None
+
+
+def _file(source: str, target: str) -> str:
+    """A relative sample document in `source` (a path under docs/) as the app serves it."""
+    path = posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
+    folder, _, name = path.rpartition("/")
+    return f"/manual/files/{name}" if folder == "manual/files" else target
+
+
 def _image(source: str, target: str) -> str:
     """A relative picture in `source` (a path under docs/) as the app serves it."""
     path = posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
@@ -121,6 +141,7 @@ def render(source: str, text: str) -> tuple[str, str]:
     html = markdown.markdown(text, extensions=EXTENSIONS, output_format="html")
     html = HREF.sub(lambda m: f'{m[1]}="{_link(source, m[2], m[3] or "")}"', html)
     html = IMG_SRC.sub(lambda m: f'{m[1]}="{_image(source, m[2])}"', html)
+    html = FILE_HREF.sub(lambda m: f'href="{_file(source, m[1])}"', html)
     return title, html
 
 
@@ -169,6 +190,8 @@ def manual_pdf(version: str) -> bytes:
         sections=sections(), version=version
     )
     html = SERVED_IMG.sub(lambda m: f'src="{_data_uri(m[1])}"', html)
+    # A printed manual can't carry the sample PDFs: it links to them on the site.
+    html = SERVED_FILE.sub(lambda m: f'href="{SITE}manual/files/{m[1]}"', html)
     rendered = render_pdf(html, stylesheets=[BASE_CSS, "labra-asset:pdf/manual.css"])
     if rendered.refused:
         raise RuntimeError(f"the manual named files it may not fetch: {rendered.refused}")

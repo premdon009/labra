@@ -1,6 +1,6 @@
 """Synthetic demo data: the roles of the design's worked example (§1e), a few extra staff,
 and on request a priced catalog, referrers and patients for a demo day, a letterhead for the
-main lab, and the day itself (`labra.seed_day`). People's names are
+branches, and the day itself (`labra.seed_day`). People's names are
 drawn from Faker with a fixed seed, so none is written in the code; every number here is made
 up. Tests reuse the factory functions.
 """
@@ -63,9 +63,12 @@ DEMO_EXTERNAL_LABS = [
     ("Demo Referral Lab B", "MC-0000B", "620", 72, "D-TOTAL"),
 ]
 
-# The main lab's invented address and phone, printed on its demo letterhead.
-DEMO_MAIN_ADDRESS = "12 Example Road, Demo Town 560000"
-DEMO_MAIN_PHONE = "9000000000"
+# Each branch's invented address and phone, printed on its demo letterhead.
+DEMO_BRANCH_CONTACTS = {
+    "MAIN": ("12 Example Road, Demo Town 560000", "9000000000"),
+    "B2": ("4 Sample Street, Demo Town 560001", "9000000010"),
+    "B3": ("27 Placeholder Lane, Demo Town 560002", "9000000020"),
+}
 
 # (branch code, sex, age in years) of the demo patients; their phones are 9000000001 onwards.
 DEMO_PATIENTS = [
@@ -198,21 +201,24 @@ def _demo_people(db: Session, fake: "Faker", branches: dict[str, Branch], today:
             patients.register_patient(db, desks[code], data, today)
 
 
-def _demo_letterheads(db: Session, store: FileStore, main: Branch) -> None:
-    """The banded ready background with a made-up logo, published for the main lab's reports
-    and bills, so demo printouts look like the lab's stationery. Once only: a lab that has
-    published its own is left alone."""
-    main.address = main.address or DEMO_MAIN_ADDRESS
-    main.phone = main.phone or DEMO_MAIN_PHONE
-    admin = _acting(db, "anil", main)
-    for kind in DOC_KINDS:
-        if letterheads.published(db, main.id, kind) is not None:
-            continue
-        draft = letterheads.draft(db, main.id, kind)
-        layout = letterheads.use_starter(
-            db, store, admin, main.id, kind, "banded", draft.row_version if draft else 0, logo=True
-        )
-        letterheads.publish(db, admin, main.id, kind, layout.row_version)
+def _demo_letterheads(db: Session, store: FileStore, branches: dict[str, Branch]) -> None:
+    """The banded ready background with a made-up logo, published for each demo branch's
+    reports and bills, so demo printouts look like the lab's stationery. Once only: a branch
+    that has published its own is left alone."""
+    for code, (address, phone) in DEMO_BRANCH_CONTACTS.items():
+        branch = branches[code]
+        branch.address = branch.address or address
+        branch.phone = branch.phone or phone
+        admin = _acting(db, "anil", branch)
+        for kind in DOC_KINDS:
+            if letterheads.published(db, branch.id, kind) is not None:
+                continue
+            draft = letterheads.draft(db, branch.id, kind)
+            version = draft.row_version if draft else 0
+            layout = letterheads.use_starter(
+                db, store, admin, branch.id, kind, "banded", version, logo=True
+            )
+            letterheads.publish(db, admin, branch.id, kind, layout.row_version)
 
 
 def seed(
@@ -283,7 +289,7 @@ def seed(
     if with_day and not (with_catalog and with_people):
         raise ConfigError("The demo day needs the demo catalog and patients.")
     if with_letterhead and store is not None:
-        _demo_letterheads(db, store, branches["MAIN"])
+        _demo_letterheads(db, store, branches)
     if with_day and store is not None:
         from labra.seed_day import demo_day
 

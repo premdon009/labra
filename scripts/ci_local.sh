@@ -151,7 +151,9 @@ stage_tracker() {
   uv run python scripts/check_tracker.py
 }
 stage_manual() {
-  uv run python scripts/check_manual.py
+  uv run python scripts/check_manual.py || return 1
+  # Each picture and sample PDF a page names has its generator row and its file.
+  uv run python scripts/gen_manual_screenshots.py --check
 }
 stage_docs() {
   uv run python scripts/check_docs_linked.py || return 1

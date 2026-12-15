@@ -278,12 +278,12 @@ def test_no_seeded_persons_name_is_written_in_the_code(seeded: Session, platform
 
 
 @pytest.mark.item("W63")
-def test_seed_publishes_the_demo_letterhead_once(seeded: Session, platform: Platform) -> None:
+def test_seed_publishes_the_demo_letterheads_once(seeded: Session, platform: Platform) -> None:
     from labra.printing import service as letterheads
     from labra.printing.models import DOC_KINDS, LetterheadLayout
 
-    main = seeded.scalars(select(Branch).where(Branch.code == "MAIN")).one()
-    assert letterheads.published(seeded, main.id, "report_a4") is None
+    branches = seeded.scalars(select(Branch)).all()
+    assert all(letterheads.published(seeded, b.id, "report_a4") is None for b in branches)
     for _ in range(2):
         seed(
             seeded,
@@ -292,15 +292,15 @@ def test_seed_publishes_the_demo_letterhead_once(seeded: Session, platform: Plat
             store=platform.filestore,
             with_letterhead=True,
         )
-    for kind in DOC_KINDS:
-        layout = letterheads.published(seeded, main.id, kind)
-        assert layout is not None and (layout.version, layout.file_type) == (1, "svg")
-        assert layout.letterhead_file_id is not None
-        _, drawn = read_file(seeded, platform.filestore, layout.letterhead_file_id)
-        assert b"<circle" in drawn and main.address.encode() in drawn
-    assert len(seeded.scalars(select(LetterheadLayout)).all()) == len(DOC_KINDS)
-    others = seeded.scalars(select(Branch).where(Branch.code != "MAIN")).all()
-    assert all(letterheads.published(seeded, b.id, "report_a4") is None for b in others)
+    for branch in branches:
+        for kind in DOC_KINDS:
+            layout = letterheads.published(seeded, branch.id, kind)
+            assert layout is not None and (layout.version, layout.file_type) == (1, "svg")
+            assert layout.letterhead_file_id is not None
+            _, drawn = read_file(seeded, platform.filestore, layout.letterhead_file_id)
+            assert b"<circle" in drawn and branch.address.encode() in drawn
+    published = seeded.scalars(select(LetterheadLayout)).all()
+    assert len(published) == len(DOC_KINDS) * len(branches)
 
 
 @pytest.mark.item("M18")

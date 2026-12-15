@@ -1,6 +1,6 @@
 ---
 title: Bills and receipts
-features: [M07, M07.1, M07.4, M17, M23, M26, EC-B05, EC-J03]
+features: [M07, M07.1, M07.4, M17, M23, M26, EC-B05, EC-J03, W66]
 ---
 
 # Bills and receipts
@@ -52,6 +52,9 @@ To cancel a bill:
 ## Screenshot
 
 ![Bills and receipts with the demo data](../img/frontdesk-bills-and-receipts.png)
+
+A [sample bill](../files/sample-bill.pdf) from the demo data, as a PDF: part paid by UPI, with
+its receipt and the balance due.
 
 ## Good to know
 

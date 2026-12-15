@@ -31,7 +31,7 @@ INDEX = MANUAL / "index.md"
 SCREENS = MANUAL / "screens.md"
 TEMPLATES = "src/labra/templates/"
 # GET routes nobody looks at as a screen: probes, metrics, and the manual's own pictures.
-MACHINE_PATHS = {"/healthz", "/readyz", "/metrics", "/manual/img/{name}"}
+MACHINE_PATHS = {"/healthz", "/readyz", "/metrics", "/manual/img/{name}", "/manual/files/{name}"}
 FEATURES_RE = re.compile(r"^features:\s*\[([^\]]*)\]\s*$", re.MULTILINE)
 TITLE_RE = re.compile(r"^title:\s*(.+?)\s*$", re.MULTILINE)
 NO_CHANGE_RE = re.compile(r"^Manual: no change\b", re.MULTILINE)

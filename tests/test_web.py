@@ -240,7 +240,9 @@ def test_admin_routes_need_a_permission(app: FastAPI) -> None:
 
 
 # Not screens: probes, metrics and the manual's pictures (the same set as scripts/check_manual.py).
-MACHINE_PATHS = frozenset({"/healthz", "/readyz", "/metrics", "/manual/img/{name}"})
+MACHINE_PATHS = frozenset(
+    {"/healthz", "/readyz", "/metrics", "/manual/img/{name}", "/manual/files/{name}"}
+)
 
 
 @pytest.mark.item("M25.1")

@@ -25,9 +25,9 @@ same people and places:
 
 Its catalog is the starter catalog with a price on every test, and `meera` has already
 approved every reference range, so a demo visit can go all the way to a released report.
-The main lab has a made-up letterhead published for its reports and bills (the **Banded**
+Each branch has a made-up letterhead published for its reports and bills (the **Banded**
 ready background from [Letterhead and margins](../admin/letterhead-and-margins.md), with an
-invented logo), so its printouts look like a lab's stationery.
+invented logo and address), so its printouts look like a lab's stationery.
 
 To start with reports already there, run `labra seed --with-day`. It adds four Branch 2
 visits, each taken through the lab to a released report: one with every value normal, one

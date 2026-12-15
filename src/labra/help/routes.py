@@ -37,6 +37,19 @@ def manual_image(name: str) -> Response:
     return FileResponse(path, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
 
 
+@router.get("/files/{name}")
+def manual_file(name: str) -> Response:
+    """A sample report or bill linked from the manual. Not a screen of its own."""
+    path = service.file_path(name)
+    if path is None:
+        raise NotFoundError(f"no manual file {name!r}")
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        headers={"Cache-Control": "max-age=3600", "Content-Disposition": "inline"},
+    )
+
+
 @router.get("/{name:path}/", response_class=HTMLResponse)
 @page("getting-started/help", "help/page.html")
 def manual_page(request: Request, name: str) -> Response:
