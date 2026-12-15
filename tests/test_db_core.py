@@ -277,6 +277,26 @@ def test_no_seeded_persons_name_is_written_in_the_code(seeded: Session, platform
     assert (signatory.qualification, signatory.council_reg_no) == ("MD (Pathology)", "XMC 00000")
 
 
+@pytest.mark.item("W63")
+def test_seed_publishes_the_demo_letterhead_once(seeded: Session, platform: Platform) -> None:
+    from labra.printing import service as letterheads
+    from labra.printing.models import DOC_KINDS, LetterheadLayout
+
+    main = seeded.scalars(select(Branch).where(Branch.code == "MAIN")).one()
+    assert letterheads.published(seeded, main.id, "report_a4") is None
+    for _ in range(2):
+        seed(seeded, platform.identity, date(2026, 10, 9), letterhead_store=platform.filestore)
+    for kind in DOC_KINDS:
+        layout = letterheads.published(seeded, main.id, kind)
+        assert layout is not None and (layout.version, layout.file_type) == (1, "svg")
+        assert layout.letterhead_file_id is not None
+        _, drawn = read_file(seeded, platform.filestore, layout.letterhead_file_id)
+        assert b"<circle" in drawn and main.address.encode() in drawn
+    assert len(seeded.scalars(select(LetterheadLayout)).all()) == len(DOC_KINDS)
+    others = seeded.scalars(select(Branch).where(Branch.code != "MAIN")).all()
+    assert all(letterheads.published(seeded, b.id, "report_a4") is None for b in others)
+
+
 @pytest.mark.item("M18")
 @pytest.mark.item("M04")
 def test_seed_demo_day_is_synthetic_and_idempotent(seeded: Session, platform: Platform) -> None:

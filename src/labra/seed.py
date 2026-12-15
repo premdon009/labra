@@ -1,5 +1,6 @@
 """Synthetic demo data: the roles of the design's worked example (§1e), a few extra staff,
-and on request a priced catalog, referrers and patients for a demo day. People's names are
+and on request a priced catalog, referrers and patients for a demo day, and a letterhead for
+the main lab. People's names are
 drawn from Faker with a fixed seed, so none is written in the code; every number here is made
 up. Tests reuse the factory functions.
 """
@@ -20,13 +21,15 @@ from labra.catalog.starter import import_starter
 from labra.core import lab_settings
 from labra.core.errors import ConfigError
 from labra.core.numbering import ensure_series
-from labra.core.ports import IdentityProvider
+from labra.core.ports import FileStore, IdentityProvider
 from labra.extlabs import service as extlabs
 from labra.extlabs.models import ExternalLab
 from labra.org.models import AppUser, Branch, Role, UserBranchRole
 from labra.org.service import sync_system_roles
 from labra.patients import service as patients
 from labra.patients.models import Patient, Referrer
+from labra.printing import service as letterheads
+from labra.printing.models import DOC_KINDS
 
 if TYPE_CHECKING:
     from faker import Faker
@@ -59,6 +62,10 @@ DEMO_EXTERNAL_LABS = [
     ("Demo Referral Lab A", "MC-0000A", "700", 48, "VD25"),
     ("Demo Referral Lab B", "MC-0000B", "620", 72, "D-TOTAL"),
 ]
+
+# The main lab's invented address and phone, printed on its demo letterhead.
+DEMO_MAIN_ADDRESS = "12 Example Road, Demo Town 560000"
+DEMO_MAIN_PHONE = "9000000000"
 
 # (branch code, sex, age in years) of the demo patients; their phones are 9000000001 onwards.
 DEMO_PATIENTS = [
@@ -191,12 +198,30 @@ def _demo_people(db: Session, fake: "Faker", branches: dict[str, Branch], today:
             patients.register_patient(db, desks[code], data, today)
 
 
+def _demo_letterheads(db: Session, store: FileStore, main: Branch) -> None:
+    """The banded ready background with a made-up logo, published for the main lab's reports
+    and bills, so demo printouts look like the lab's stationery. Once only: a lab that has
+    published its own is left alone."""
+    main.address = main.address or DEMO_MAIN_ADDRESS
+    main.phone = main.phone or DEMO_MAIN_PHONE
+    admin = _acting(db, "anil", main)
+    for kind in DOC_KINDS:
+        if letterheads.published(db, main.id, kind) is not None:
+            continue
+        draft = letterheads.draft(db, main.id, kind)
+        layout = letterheads.use_starter(
+            db, store, admin, main.id, kind, "banded", draft.row_version if draft else 0, logo=True
+        )
+        letterheads.publish(db, admin, main.id, kind, layout.row_version)
+
+
 def seed(
     db: Session,
     identity: IdentityProvider,
     today: date,
     with_catalog: bool = False,
     with_people: bool = False,
+    letterhead_store: FileStore | None = None,
 ) -> None:
     known = {c[0] for c in CAST} | {f"staff{i}" for i in range(1, 4)}
     others = db.scalars(select(AppUser.username).where(AppUser.username.not_in(known))).first()
@@ -250,6 +275,8 @@ def seed(
         _demo_catalog(db, _acting(db, "anil"), _acting(db, signatory_user), today)
     if with_people:
         _demo_people(db, fake, branches, today)
+    if letterhead_store is not None:
+        _demo_letterheads(db, letterhead_store, branches["MAIN"])
 
 
 def run() -> None:
@@ -258,5 +285,13 @@ def run() -> None:
     from labra.core.registry import get_platform
 
     with Session(get_engine()) as db:
-        seed(db, get_platform().identity, lab_today(), with_catalog=True, with_people=True)
+        platform = get_platform()
+        seed(
+            db,
+            platform.identity,
+            lab_today(),
+            with_catalog=True,
+            with_people=True,
+            letterhead_store=platform.filestore,
+        )
         db.commit()

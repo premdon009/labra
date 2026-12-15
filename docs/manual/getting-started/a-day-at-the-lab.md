@@ -1,6 +1,6 @@
 ---
 title: A day at the lab
-features: [EC-L02]
+features: [EC-L02, W63]
 ---
 
 # A day at the lab
@@ -25,6 +25,9 @@ same people and places:
 
 Its catalog is the starter catalog with a price on every test, and `meera` has already
 approved every reference range, so a demo visit can go all the way to a released report.
+The main lab has a made-up letterhead published for its reports and bills (the **Banded**
+ready background from [Letterhead and margins](../admin/letterhead-and-margins.md), with an
+invented logo), so its printouts look like a lab's stationery.
 
 ## Steps
 
