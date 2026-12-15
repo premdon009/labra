@@ -15,9 +15,13 @@
 # Every run keeps its logs in ${LABRA_CI_LOGS:-.ci/runs}/<UTC time>/: one <stage>.log per
 # stage, the test output (pytest.txt), JUnit XML reports (junit.xml; junit-serial.xml for the
 # tests marked serial), coverage.json,
-# summary.txt, and the failed and flaky tests (failed-tests.txt, flaky.txt). The newest 10
-# runs are kept, and the newest failed run is never removed. Each tests stage also appends
-# to history.tsv there, which scripts/flaky_report.py reads.
+# summary.txt, and the failed and flaky tests (failed-tests.txt, flaky.txt, and the end of each
+# flaky test's first failure in flaky-detail.txt). The newest 10 runs are kept, and the newest
+# failed run is never removed. Each tests stage also appends to history.tsv there, which
+# scripts/flaky_report.py reads.
+# Every run appends each stage's time to a ledger outside the repo
+# (LABRA_CI_LEDGER, by default ~/.local/state/labra/ci-ledger.tsv; "off" turns it off), which
+# scripts/ci_ledger.py shows week by week.
 # Another CI system points LABRA_CI_LOGS at its artifact directory and collects it.
 # The stage_* functions are called by name ("stage_$s"), which shellcheck can't see.
 # shellcheck disable=SC2329
@@ -33,7 +37,7 @@ while (($#)); do
     --dry-run) dry=1; shift ;;
     --quiet) quiet=1; shift ;;
     --strict) strict=1; shift ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -121,6 +125,7 @@ stage_tests() {
   # CPU, at most 8 (LABRA_TEST_WORKERS=0 runs them one at a time); a file's tests stay together.
   # Tests marked serial hold a time budget, so they run afterwards on an idle machine.
   local pytest=(uv run pytest -q -rfEsR --reruns 1 --cov --cov-fail-under=0)
+  export LABRA_RERUN_DETAIL=$RUN_DIR/rerun-detail.txt
   "${pytest[@]}" -m "not serial" --junitxml="$RUN_DIR/junit.xml" \
     -n "${LABRA_TEST_WORKERS:-auto}" --maxprocesses 8 --dist loadfile \
     --cov-report= | tee "$out"
@@ -232,9 +237,29 @@ summary() {
   fi
 }
 
+# One row per stage run: time, run, commit, mode, stage, result, seconds.
+ledger() {
+  local file=${LABRA_CI_LEDGER:-${XDG_STATE_HOME:-$HOME/.local/state}/labra/ci-ledger.tsv}
+  local now commit mode=full s
+  [[ $file == off ]] && return
+  ((fast)) && mode=fast
+  ((${#only[@]})) && mode=only
+  now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  commit=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+  [[ -n $(git status --porcelain 2>/dev/null) ]] && commit+=-dirty
+  mkdir -p "$(dirname "$file")" || return
+  [[ -s $file ]] || printf 'time\trun\tcommit\tmode\tstage\tresult\tseconds\n' >"$file"
+  for s in "${STAGES[@]}"; do
+    [[ ${RESULT[$s]} == SKIP ]] && continue
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$now" "${RUN_DIR##*/}" "$commit" "$mode" "$s" \
+      "${RESULT[$s]}" "${SECONDS_TAKEN[$s]}" >>"$file"
+  done
+}
+
 echo
 if ((dry)); then summary; exit 0; fi
 summary | tee "$RUN_DIR/summary.txt"
+ledger || echo "could not write the stage-time ledger" >&2
 ((fail)) && touch "$RUN_DIR/failed"
 prune_runs
 echo "Logs: $RUN_DIR"

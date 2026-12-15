@@ -17,6 +17,7 @@ import warnings
 from collections.abc import Iterator
 from datetime import date
 from functools import cache
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -91,6 +92,25 @@ def postgres_available() -> bool:
             ok = False
         gc.collect()
     return ok
+
+
+# The gate sets LABRA_RERUN_DETAIL to a file in its run folder. A test that fails and is run
+# again leaves the end of its first failure there, so a flaky one can be traced afterwards.
+RERUN_DETAIL_LINES = 40
+
+
+def pytest_runtest_logreport(report: pytest.TestReport) -> None:
+    keep_rerun_detail(report, os.environ.get("LABRA_RERUN_DETAIL"))
+
+
+def keep_rerun_detail(report: pytest.TestReport, path: str | None) -> None:
+    # Under xdist the controller sees every worker's reports; a worker writing too would
+    # write each one twice.
+    if not path or report.outcome != "rerun" or os.environ.get("PYTEST_XDIST_WORKER"):
+        return
+    tail = report.longreprtext.splitlines()[-RERUN_DETAIL_LINES:]
+    with Path(path).open("a", encoding="utf-8") as out:
+        out.write(f"== {report.nodeid} ({report.when})\n" + "\n".join(tail) + "\n\n")
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

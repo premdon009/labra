@@ -4,7 +4,9 @@
 Usage: pytest_summary.py PYTEST_TXT RUN_DIR [--history TSV --run ID --commit SHA]
 
 Reads output from `pytest -rfER --reruns 1`. A test is flaky when it failed, was re-run and
-then passed; its ID goes to RUN_DIR/flaky.txt. Prints one line per failed or flaky test.
+then passed; its ID goes to RUN_DIR/flaky.txt, and the end of its first failure, from the
+RUN_DIR/rerun-detail.txt that tests/conftest.py writes, to RUN_DIR/flaky-detail.txt. Prints one
+line per failed or flaky test.
 With --history, appends the run and each failed or flaky test to a tab-separated history
 (columns: run, commit, test, outcome; test `*` with outcome `run` marks a run), and says how
 often each flaky test was flaky in recent runs. scripts/flaky_report.py reads that history.
@@ -51,6 +53,18 @@ def read(text: str) -> tuple[list[str], list[str]]:
             if test not in failed:
                 failed.append(test)
     return failed, flaky
+
+
+def rerun_details(text: str) -> dict[str, str]:
+    """Blocks of rerun-detail.txt by test ID; a test re-run more than once keeps each block."""
+    details: dict[str, str] = {}
+    test = ""
+    for line in text.splitlines(keepends=True):
+        if line.startswith("== "):
+            test = line[3:].rsplit(" (", 1)[0].strip()
+        if test:
+            details[test] = details.get(test, "") + line
+    return details
 
 
 def record(history: Path, run: str, commit: str, failed: list[str], flaky: list[str]) -> None:
@@ -106,6 +120,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  flaky {seen} in {over}; see scripts/flaky_report.py")
     if flaky:
         (args.run_dir / "flaky.txt").write_text("".join(f"{t}\n" for t in flaky), encoding="utf-8")
+        raw = args.run_dir / "rerun-detail.txt"
+        details = rerun_details(raw.read_text(encoding="utf-8")) if raw.exists() else {}
+        kept = [details[t] for t in flaky if t in details]
+        if kept:
+            (args.run_dir / "flaky-detail.txt").write_text("".join(kept), encoding="utf-8")
+            print(f"  first failures: {args.run_dir / 'flaky-detail.txt'}")
     return 1 if failed or flaky else 0
 
 

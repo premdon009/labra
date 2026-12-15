@@ -1,5 +1,5 @@
 ---
-items: [W01, W08, W23, W25, W32, W37, W46]
+items: [W01, W08, W23, W25, W32, W37, W46, W72, W87]
 ---
 
 # Developer setup
@@ -43,14 +43,18 @@ Every gate run keeps its logs in `.ci/runs/<UTC time>/`, and prints the director
 | `pytest.txt` | the test output, with the failed, errored, skipped and re-run tests named at the end |
 | `failed-tests.txt` | one line per failed or flaky test |
 | `flaky.txt` | the flaky tests' IDs, one per line (only when there are some) |
+| `rerun-detail.txt` | the last 40 lines of each re-run test's first failure, flaky or not |
+| `flaky-detail.txt` | the same for the flaky tests only: what went wrong the first time |
 | `junit.xml` | the test results as JUnit XML, which GitLab, Forgejo, Jenkins, Allure, IDEs and most CI systems read; a re-run test is listed twice |
 | `junit-serial.xml` | the same for the tests marked `serial`, which run after the others |
 | `coverage.json` | coverage per file |
 | `failed` | an empty marker: some stage failed |
 
-The gate re-runs a failed test once. A test that fails both times fails the gate as before. A test that passes on its re-run is **flaky**: it still fails the gate, labelled `flaky (passed on re-run)` and listed in `flaky.txt`. Fix it; don't re-run the gate until it goes green. A plain `uv run pytest` doesn't re-run anything.
+The gate re-runs a failed test once. A test that fails both times fails the gate as before. A test that passes on its re-run is **flaky**: it still fails the gate, labelled `flaky (passed on re-run)` and listed in `flaky.txt`, and the end of its first failure is in `flaky-detail.txt` (`tests/conftest.py` writes it as the test runs). Fix it; don't re-run the gate until it goes green. A plain `uv run pytest` doesn't re-run anything.
 
 Each tests stage also appends to `.ci/runs/history.tsv`, which the pruning never removes: one row per run, and one per failed or flaky test, with the run and the commit (`-dirty` when the tree had changes). It's tab-separated, so a spreadsheet, `awk` or pandas read it as it is. `uv run python scripts/flaky_report.py` lists the tests that went wrong, the most flaky first (`--last 20` for the newest runs only); delete the file to start again. In CI the history starts fresh each run (X45).
+
+Every run also appends each stage's result and seconds to a ledger outside the repo, `~/.local/state/labra/ci-ledger.tsv` (set `LABRA_CI_LEDGER` to another file, or to `off`), with the run, the commit and the mode (`full`, `fast` or `only`). `uv run python scripts/ci_ledger.py` prints each stage's median time per week, from the runs where it passed (`--weeks 12` for more weeks), so a stage that slowly gets slower shows.
 
 The newest 10 runs are kept, and so is the newest failed run, however old, so an intermittent failure can be found after a green run. `.ci/` is ignored by git and by the gate's own scans.
 

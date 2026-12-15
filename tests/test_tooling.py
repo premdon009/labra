@@ -1103,7 +1103,7 @@ def test_compose_flow_style_services_refused(text: str, line: int) -> None:
 
 
 def _gate(logs: Path, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
-    env = {**os.environ, "LABRA_CI_LOGS": str(logs), **env}
+    env = {**os.environ, "LABRA_CI_LOGS": str(logs), "LABRA_CI_LEDGER": "off", **env}
     return subprocess.run(
         [str(ROOT / "scripts" / "ci_local.sh"), *args],
         env=env,
@@ -1673,3 +1673,112 @@ def test_an_unreachable_runtime_leaves_no_socket_for_a_later_test_to_trip_on(
         assert conftest.postgres_available.__wrapped__() is False
         gc.collect()
     assert [w.message for w in caught if issubclass(w.category, ResourceWarning)] == []
+
+
+RERUN_DETAIL = """\
+== tests/test_a.py::test_flaky (call)
+>       assert clock() < 5
+E       assert 7 < 5
+
+tests/test_a.py:12: AssertionError
+
+== tests/test_a.py::test_broken (call)
+E       assert 1 == 2
+
+"""
+
+
+@pytest.mark.item("W87")
+def test_a_flaky_tests_first_failure_is_kept(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "pytest.txt").write_text(PYTEST_RERUNS, encoding="utf-8")
+    (tmp_path / "rerun-detail.txt").write_text(RERUN_DETAIL, encoding="utf-8")
+    assert _script("pytest_summary").main([str(tmp_path / "pytest.txt"), str(tmp_path)]) == 1
+    detail = (tmp_path / "flaky-detail.txt").read_text(encoding="utf-8")
+    # Only the test that passed on its re-run: a test that failed twice is in the output.
+    assert detail.startswith("== tests/test_a.py::test_flaky (call)\n")
+    assert "E       assert 7 < 5" in detail
+    assert "test_broken" not in detail
+    assert f"first failures: {tmp_path / 'flaky-detail.txt'}" in capsys.readouterr().out
+
+
+@pytest.mark.item("W87")
+@pytest.mark.parametrize(
+    ("outcome", "worker", "kept"),
+    [("rerun", "", True), ("rerun", "gw1", False), ("passed", "", False)],
+)
+def test_the_tests_write_a_reruns_first_failure_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: str, worker: str, kept: bool
+) -> None:
+    from tests.conftest import RERUN_DETAIL_LINES, keep_rerun_detail
+
+    if worker:
+        monkeypatch.setenv("PYTEST_XDIST_WORKER", worker)
+    else:
+        monkeypatch.delenv("PYTEST_XDIST_WORKER", raising=False)
+    report = pytest.TestReport(
+        "tests/test_a.py::test_flaky",
+        ("tests/test_a.py", 1, "test_flaky"),
+        {},
+        outcome,  # type: ignore[arg-type]  # pytest-rerunfailures' own outcome
+        "\n".join(f"line {i}" for i in range(100)),
+        "call",
+    )
+    path = tmp_path / "rerun-detail.txt"
+    keep_rerun_detail(report, str(path))
+    if not kept:
+        assert not path.exists()
+        return
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "== tests/test_a.py::test_flaky (call)"
+    assert lines[1:-1] == [f"line {i}" for i in range(100 - RERUN_DETAIL_LINES, 100)]
+
+
+@pytest.mark.item("W72")
+def test_ci_local_appends_stage_times_to_the_ledger(tmp_path: Path) -> None:
+    ledger = tmp_path / "state" / "ci-ledger.tsv"
+    for _ in range(2):
+        done = _gate(
+            tmp_path / "runs", "--only", "services", "--quiet", LABRA_CI_LEDGER=str(ledger)
+        )
+        assert done.returncode == 0, done.stdout + done.stderr
+    header, *rows = ledger.read_text(encoding="utf-8").splitlines()
+    assert header == "time\trun\tcommit\tmode\tstage\tresult\tseconds"
+    assert len(rows) == 2
+    for row in rows:
+        time, run, _commit, mode, stage, result, seconds = row.split("\t")
+        assert datetime.fromisoformat(time).tzinfo is not None
+        assert (tmp_path / "runs" / run).is_dir()
+        assert (mode, stage, result) == ("only", "services", "PASS")
+        assert seconds.isdigit()
+    off = _gate(tmp_path / "runs", "--only", "services", "--quiet")
+    assert off.returncode == 0
+    assert len(ledger.read_text(encoding="utf-8").splitlines()) == 3
+
+
+@pytest.mark.item("W72")
+def test_ci_ledger_shows_weekly_medians_of_passing_stages(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ledger = tmp_path / "ci-ledger.tsv"
+    rows = [
+        ("2026-12-01T10:00:00Z", "tests", "PASS", 200),
+        ("2026-12-02T10:00:00Z", "tests", "PASS", 220),
+        ("2026-12-03T10:00:00Z", "tests", "PASS", 240),
+        ("2026-12-04T10:00:00Z", "tests", "FAIL", 900),
+        ("2026-12-08T10:00:00Z", "tests", "PASS", 300),
+        ("2026-12-08T10:00:00Z", "lint", "PASS", 1),
+    ]
+    ledger.write_text(
+        "time\trun\tcommit\tmode\tstage\tresult\tseconds\n"
+        + "".join(f"{t}\tr\tc\tfull\t{s}\t{r}\t{n}\n" for t, s, r, n in rows),
+        encoding="utf-8",
+    )
+    assert _script("ci_ledger").main([str(ledger)]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[1].split() == ["stage", "2026-W49", "2026-W50"]
+    assert out[2].split() == ["tests", "220", "300"]
+    assert out[3].split() == ["lint", "1"]
+    assert _script("ci_ledger").main([str(tmp_path / "missing.tsv")]) == 0
+    assert "No ledger" in capsys.readouterr().out
