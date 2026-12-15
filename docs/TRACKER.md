@@ -33,7 +33,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 3. **Release gate:** the pilot tag can't be created while any `W`, `M` or gate-P `EC` item is still open. The script checks this. A pilot candidate (`v0.1.0rcN`) skips W09, W11, W12 and EC-G02, which can only close on or after it (W47).
 4. **Later, mirror to GitHub Issues + Projects (X34).** While it's a one-person project, the markdown table is faster, works offline and gets reviewed in PRs. When outside contributors arrive, open one issue per open ID (e.g. `[X15] Culture & sensitivity`) on a Projects board, and decide in an ADR whether the issues or this file is the source of truth. Not now.
 
-**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 12/43 · Checklist gate P 53/61 · gate 1 0/31
+**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 12/44 · Checklist gate P 53/61 · gate 1 0/31
 
 **Gate `P2`** (owner, 2026-10-08, pilot-first cut, §18.2): the item is part of the minimal version but is built in the first release *after* the pilot. The pilot tag is checked against gate `P` only. `P2` items must be done before the first tagged release after the pilot.
 
@@ -127,6 +127,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | W83 | Each pytest-xdist worker's test database is cloned from one migrated template database (`CREATE DATABASE … TEMPLATE`) instead of running every migration again. A cut under W73 | P2 | todo | |
 | W84 | `scripts/ci_portability.sh --if-needed` maps the watched paths to the rows they affect instead of running all or none, and the builders row skips Kaniko unless the Containerfile or its inputs change: a local run took 25–35 min on 2026-12-15, the builders row 13 min. A cut under W73 | P2 | todo | |
 | W85 | An affected-tests loop for work in progress (pytest-testmon or similar) is documented in `docs/dev/`, with the full gate unchanged before every commit. A new dev dependency gets its `docs/DEPENDENCIES.md` row. A cut under W73 | P2 | todo | |
+| W86 | The documentation site is published on GitHub Pages at the address the app's manual already links to, built from `master` until the first release with a note saying so, and the whole user manual can be downloaded from it as the same PDF the app prints | P2 | doing | |
 | ~~M01~~ | ~~Login and roles~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.1~~ | ~~Permission switches per role (`role_permission`)~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.2~~ | ~~Staff without login (collected/delivered by)~~ | P | done | 2026-10-09 · 635a0db |

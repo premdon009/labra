@@ -56,6 +56,7 @@ All notable changes to Labra are recorded here. The format follows [Keep a Chang
 - The runbooks are in the app's manual and its PDF, so they open with the internet down.
 - Anyone signed in can change their own password from the **Password** link in the header; their other sessions end.
 - `scripts/ci_portability.sh` runs the portability workflow's rows on a developer's machine before a push, each in its own lab container, and prints which passed; the workflow and the local runner share the same steps.
+- The documentation website is published on GitHub Pages from `master`, marked as a development build until the first release, with the whole user manual as a PDF to download.
 
 ### Changed
 - The app and backup image builds use a Dockerfile frontend pinned by version and digest, so a build no longer fetches whatever `docker/dockerfile:1` points to that day.

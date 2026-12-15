@@ -114,6 +114,8 @@ the next release.
 | `docker/setup-buildx-action` | action | P | Apache-2.0 | v4.4.1 · 2026-09-16 | — | — | Active | company | multi-arch image builds (W11) | — | 2026-10-21 |
 | `docker/login-action` | action | P | Apache-2.0 | v4.6.0 · 2026-07-29 | — | — | Active | company | push release images to GHCR (W12) | — | 2026-10-21 |
 | `docker/build-push-action` | action | P | Apache-2.0 | v7.4.0 · 2026-09-15 | — | — | Active | company | build and push release images (W12) | — | 2026-10-21 |
+| `actions/upload-pages-artifact` | action | P | MIT | v5.0.0 · 2026-04-08 | — | — | Active | company | packs the documentation site and the manual PDF for GitHub Pages (W86) | — | 2026-12-15 |
+| `actions/deploy-pages` | action | P | MIT | v5.0.1 · 2026-09-01 | — | — | Active | company | publishes the documentation site on GitHub Pages (W86) | — | 2026-12-15 |
 | `uv` | CLI | P | MIT OR Apache-2.0 | 0.12 | 0.12.18 | many | Active | company | Python, virtualenv and lock file | pip + pip-tools · low | 2026-10-09 |
 | `gitleaks` | binary | P | MIT | 8.30.1 · 2026-03-21 | 8.30.1 · 2026-03-21 | 4 | Active | company | secret scan (`scripts/check_secrets.sh`); release binary for GitHub's runners pinned by SHA-256 in `scripts/install_ci_tools.sh` | trufflehog · low | 2026-10-09 |
 | `osv-scanner` | binary | P | Apache-2.0 | 2.7.0 · 2026-10-12 | 2.7.0 · 2026-10-12 | 13 | Active | company | vulnerability scan of `uv.lock` and images; release binary for GitHub's runners pinned by SHA-256 in `scripts/install_ci_tools.sh` | grype · low | 2026-10-09 |
