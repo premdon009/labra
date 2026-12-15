@@ -144,6 +144,47 @@ def test_repo_docs_keep_no_status_copy() -> None:
     assert _script("check_tracker").check_copies() == []
 
 
+GATED_TRACKER = """\
+| ID | Item | Gate | Status | Done (date · PR) |
+|---|---|---|---|---|
+| W06 | Laptop install | P | doing | |
+| W09 | Pilot week | P | todo | |
+| W12 | Release pipeline | P | doing | |
+| M22 | Status board | P2 | todo | |
+"""
+
+GATED_CHECKLIST = """\
+- [ ] **P** `EC-G02` Upgrade from the last tag
+- [ ] **P** `EC-A12` Disk encryption
+"""
+
+
+@pytest.mark.item("W47")
+@pytest.mark.parametrize(
+    ("tag", "still_open"),
+    [
+        ("v0.0.9", ""),
+        ("v0.1.0rc1", "W06, EC-A12"),
+        ("v0.1.0", "W06, W09, W12, EC-G02, EC-A12"),
+        ("v0.1.1rc1", "W06, W09, W12, M22, EC-G02, EC-A12"),
+    ],
+)
+def test_pilot_release_candidate_skips_items_that_need_the_tag(tag: str, still_open: str) -> None:
+    tracker = _script("check_tracker")
+    problems = tracker.check_tag(
+        tag, tracker.parse_tracker(GATED_TRACKER), tracker.parse_checklist(GATED_CHECKLIST)
+    )
+    assert problems == (
+        [
+            f"{tag} is a {'pilot' if tag.startswith('v0.1.0') else 'post-pilot'} "
+            f"tag; open gate {'P' if tag.startswith('v0.1.0') else 'P/P2'} items: "
+            f"{still_open}"
+        ]
+        if still_open
+        else []
+    )
+
+
 @pytest.mark.item("W08.1")
 @pytest.mark.parametrize(
     ("subject", "ok"),
@@ -1420,18 +1461,26 @@ def test_flaky_report_orders_same_second_runs_by_suffix(
 
 
 def _path_without(tool: str, tmp_path: Path) -> str:
-    """PATH without the directories that hold `tool`, with uv and git still on it."""
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    for name in ("uv", "git"):
-        found = shutil.which(name)
-        assert found is not None, f"{name} is not installed"
-        (bin_dir / name).symlink_to(found)
-    dirs = [d for d in os.environ["PATH"].split(os.pathsep) if d and not (Path(d) / tool).exists()]
-    return os.pathsep.join([str(bin_dir), *dirs])
+    """PATH without `tool`. A directory that holds it is replaced by links to everything else in
+    it, in its place, since on a merged /usr the same directory holds bash, env and the rest."""
+    dirs: list[str] = []
+    for n, d in enumerate(os.environ["PATH"].split(os.pathsep)):
+        if not d or not (Path(d) / tool).exists():
+            dirs.extend([d] if d else [])
+            continue
+        links = tmp_path / f"bin{n}"
+        links.mkdir()
+        for entry in Path(d).iterdir():
+            if entry.name != tool:
+                (links / entry.name).symlink_to(entry)
+        dirs.append(str(links))
+    path = os.pathsep.join(dirs)
+    assert shutil.which(tool, path=path) is None
+    return path
 
 
 @pytest.mark.item("W37")
+@pytest.mark.item("W48")
 def test_strict_counts_a_stage_that_could_not_be_checked_as_failed(tmp_path: Path) -> None:
     path = _path_without("gitleaks", tmp_path)
     loose = _gate(tmp_path / "loose", "--only", "preflight", "--quiet", PATH=path)

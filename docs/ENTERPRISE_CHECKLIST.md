@@ -16,7 +16,7 @@ CI enforces the items marked *(CI)*. The release checklist (section M) links bac
 - [x] **P** `EC-A05` Role check on **every** route by default (deny unless allowed) + branch scoping in the service layer; tests prove a front-desk user of branch B2 can't open branch B3's patient *(CI)*
 - [x] **P** `EC-A06` Security headers via Caddy: CSP (no inline scripts except nonce, no `unsafe-eval`: so Alpine's **CSP build** and htmx with `allowEval` off, §19.3), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`. The app sets the CSP and the other headers itself (`web/middleware.py`), so they hold behind Caddy, nginx or none; the proxy adds HSTS, and `scripts/stack_smoke.sh` checks the policy through it. htmx 4 has no `allowEval` switch: it evaluates only `hx-on`, `js:` values and trigger filters, which no template uses (a test scans them), and the CSP refuses eval anyway
 - [x] **P** `EC-A07` Upload safety: type sniffed (not trusted from the filename), size cap, SVG sanitised, PDFs never executed, files served with `Content-Disposition` and a safe content type
-- [ ] **P** `EC-A08` Jinja autoescape on; report/bill templates rendered in the **sandboxed** Jinja environment
+- [x] **P** `EC-A08` Jinja autoescape on; report/bill templates rendered in the **sandboxed** Jinja environment
 - [x] **P** `EC-A09` All SQL through SQLAlchemy parameters; no string-built SQL *(CI: ruff `S608`)*
 - [x] **P** `EC-A10` Secrets only from env / `.env` (mode 600) / Docker secrets; never in the database, logs, CLI args or Git *(CI: gitleaks)*
 - [x] **P** `EC-A11` Remote access only through Cloudflare Tunnel + Cloudflare Access (email OTP); no open router ports; Postgres not exposed outside Docker
@@ -39,9 +39,9 @@ CI enforces the items marked *(CI)*. The release checklist (section M) links bac
 ## C. Privacy and compliance (India)
 - [x] **P** `EC-C01` Consent recorded before testing and before referral-lab sharing; consent text versioned
 - [x] **P** `EC-C02` Data sent to external labs is the minimum needed (no phone/address unless the lab requires it, setting per lab)
-- [ ] **P** `EC-C03` No patient data in logs, error messages, URLs or analytics *(CI: log-scrubbing test)*
+- [x] **P** `EC-C03` No patient data in logs, error messages, URLs or analytics *(CI: log-scrubbing test)*
 - [x] **P** `EC-C04` PC-PNDT: no fetal-sex fields or output anywhere
-- [ ] **P** `EC-C05` Retention: reports and audit kept ≥ 2 years (NABL); nothing hard-deleted
+- [x] **P** `EC-C05` Retention: reports and audit kept ≥ 2 years (NABL); nothing hard-deleted
 - [ ] **1** `EC-C06` DPDP: privacy notice, patient data-access export, correction workflow, erasure request handling (anonymise beyond the retention period), breach register and 72-hour notification runbook
 - [ ] **1** `EC-C07` Data-processing agreement template for external labs and any cloud provider; list of sub-processors (Google Drive, Cloudflare, WhatsApp provider)
 - [ ] **1** `EC-C08` `docs/compliance/COMPLIANCE_CHECKLIST.md` reviewed by a CA (GST) and a lawyer (DPDP, IT Act signatures)
@@ -59,7 +59,7 @@ CI enforces the items marked *(CI)*. The release checklist (section M) links bac
 - [ ] **L** `EC-D09` Warm standby (second laptop/mini PC with streaming replication)
 
 ## E. Observability and support
-- [ ] **P** `EC-E01` Structured JSON logs (structlog) with a request ID; IDs only, never names/phones; log rotation
+- [x] **P** `EC-E01` Structured JSON logs (structlog) with a request ID; IDs only, never names/phones; log rotation
 - [x] **P** `EC-E02` Uptime monitor (Uptime Kuma or Healthchecks.io) for the web app, backup job and Tunnel; alerts to the owner by email/Telegram
 - [x] **P** `EC-E03` Friendly error page with an error reference number, matching a log entry, so staff can report it
 - [x] **P** `EC-E04` `Admin ▸ System` page: version, last backup, disk space, database size, pending migrations, certificate expiry
@@ -68,7 +68,7 @@ CI enforces the items marked *(CI)*. The release checklist (section M) links bac
 
 ## F. Performance and capacity
 - [ ] **P** `EC-F01` Budgets on the 4 GB laptop: page load < 1 s on LAN, search < 300 ms, report PDF < 3 s, memory < 2 GB with 3 users
-- [ ] **P** `EC-F02` Indexes for every list/search screen (patient phone/name trigram, visit date, order status); `EXPLAIN` checked in a test for the 5 main queries
+- [x] **P** `EC-F02` Indexes for every list/search screen (patient phone/name trigram, visit date, order status); `EXPLAIN` checked in a test for the 5 main queries
 - [x] **P** `EC-F03` Pagination everywhere; no unbounded lists
 - [ ] **1** `EC-F04` Load test (Locust) with 10 concurrent users and 5 years of synthetic data (about 160k visits)
 
@@ -82,7 +82,7 @@ CI enforces the items marked *(CI)*. The release checklist (section M) links bac
 
 ## H. Code quality and testing
 - [x] **P** `EC-H01` Every change ships a test; coverage report in CI (target ≥ 80% on `service.py` modules) *(CI)*
-- [ ] **P** `EC-H02` ruff (lint + format), pyright strict on `service` and `billing`, pytest against real Postgres (testcontainers) *(CI)*
+- [x] **P** `EC-H02` ruff (lint + format), pyright strict on `service` and `billing`, pytest against real Postgres (testcontainers) *(CI)*
 - [x] **P** `EC-H03` One Playwright end-to-end test of the full day; PDF snapshot tests for report and bill *(CI)*
 - [x] **P** `EC-H04` Single local gate script = same as CI (`scripts/ci_local.sh`)
 - [x] **P** `EC-H05` Branch protection on `master`: CI must pass, PR required
@@ -96,7 +96,7 @@ CI enforces the items marked *(CI)*. The release checklist (section M) links bac
 - [ ] **1** `EC-I04` SBOM (CycloneDX) attached to every release; images built in GitHub Actions and signed (cosign); provenance attestation
 - [ ] **1** `EC-I05` Container image vulnerability scan with osv-scanner (or grype), pinned by SHA *(CI)*. Not Trivy: its Actions and v0.69.4 binary were compromised in March 2026 (§19.2)
 - [ ] **P** `EC-I06` Every GitHub Action pinned to a full commit SHA, every image to a digest, every vendored asset to a recorded SHA-256; Renovate updates the pins *(CI: check refuses a tag-only `uses:`)*
-- [ ] **P** `EC-I07` Every dependency (Python, image, vendored asset, CLI tool) has a row in `docs/DEPENDENCIES.md`; the register is reviewed each quarter and before each release *(CI: `audit_deps.py --check`)*
+- [x] **P** `EC-I07` Every dependency (Python, image, vendored asset, CLI tool) has a row in `docs/DEPENDENCIES.md`; the register is reviewed each quarter and before each release *(CI: `audit_deps.py --check`)*
 
 ## J. Usability and accessibility
 - [x] **P** `EC-J01` Keyboard-first front desk (barcode scanner + Enter flows, shortcuts for new patient / bill / print)
