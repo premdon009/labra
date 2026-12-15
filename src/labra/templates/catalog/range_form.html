@@ -54,7 +54,7 @@
 
 {% endif %}
 
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
 
 <form method="post" action="/admin/catalog/ranges">
 
@@ -161,7 +161,7 @@
   <p class="muted">Saving a change takes away the approval; a signatory must approve the range again.</p>
   <div class="form-actions">
     <button type="submit" class="btn">Save</button>
-    <a class="btn-outline" href="/admin/catalog/parameters/{{ parameter.id }}">Cancel</a>
+    <a class="btn" data-variant="outline" href="/admin/catalog/parameters/{{ parameter.id }}">Cancel</a>
   </div>
 
   {% endif %}

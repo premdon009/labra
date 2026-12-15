@@ -12,7 +12,7 @@
       {% for code, label in statuses.items() %}<option value="{{ code }}" {% if status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
   </div>
-  <button type="submit" class="btn-outline">Show</button>
+  <button type="submit" class="btn" data-variant="outline">Show</button>
 </form>
 <table class="table">
   <thead><tr><th>Bill number</th><th>Date</th><th>Patient</th><th class="num">{{ money_head('Net', fmt) }}</th><th class="num">{{ money_head('Paid', fmt) }}</th><th class="num">{{ money_head('Due', fmt) }}</th><th>Status</th><th></th></tr></thead>

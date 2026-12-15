@@ -17,7 +17,7 @@
 
 {{ catalog_menu('departments') }}
 
-{% if errors %}<div class="alert-destructive" role="alert"><h2>That change was not saved. See the highlighted row.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>That change was not saved. See the highlighted row.</h2></div>{% endif %}
 
 <h2>Departments</h2>
 <p class="muted">Reports group tests by department, in this order.</p>
@@ -43,7 +43,7 @@
 
           <input type="hidden" name="department_id" value="{{ d.id }}">
           <input type="hidden" name="row_version" value="{{ d.row_version }}">
-          <button type="submit" class="btn-sm-outline">Save</button>
+          <button type="submit" class="btn" data-size="sm" data-variant="outline">Save</button>
         </form>
 
         {% endif %}
@@ -71,7 +71,7 @@
   <input class="input" id="f-new-department" name="name" required>
   <label class="label" for="f-new-order">Order</label>
   <input class="input" id="f-new-order" type="number" name="report_order" value="{{ next_order }}">
-  <button type="submit" class="btn-outline">Add department</button>
+  <button type="submit" class="btn" data-variant="outline">Add department</button>
 </form>
 
 {{ error('name', 'department-new') }}{{ error('report_order', 'department-new') }}
@@ -103,7 +103,7 @@
 
           <input type="hidden" name="specimen_type_id" value="{{ s.id }}">
           <input type="hidden" name="row_version" value="{{ s.row_version }}">
-          <button type="submit" class="btn-sm-outline">Save</button>
+          <button type="submit" class="btn" data-size="sm" data-variant="outline">Save</button>
         </form>
 
         {% endif %}
@@ -133,7 +133,7 @@
   <input class="input" id="f-new-name" name="name" required placeholder="Whole blood (EDTA)">
   <label class="label" for="f-new-container">Container</label>
   <input class="input" id="f-new-container" name="container" placeholder="Lavender-top tube">
-  <button type="submit" class="btn-outline">Add specimen type</button>
+  <button type="submit" class="btn" data-variant="outline">Add specimen type</button>
 </form>
 
 {{ error('code', 'specimen-new') }}{{ error('name', 'specimen-new') }}

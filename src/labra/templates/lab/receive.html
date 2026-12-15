@@ -11,7 +11,7 @@
 </div>
 {% endif %}
 {% if errors %}
-<div class="alert-destructive" role="alert"><h2>{{ errors.values()|join(' ') }}</h2></div>
+<div class="alert" data-variant="destructive" role="alert"><h2>{{ errors.values()|join(' ') }}</h2></div>
 {% endif %}
 <form method="post" action="/lab/receive" class="stack">
   {{ csrf(csrf_token) }}

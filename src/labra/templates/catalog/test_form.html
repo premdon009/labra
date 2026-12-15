@@ -13,7 +13,7 @@
 
 <p><a href="/admin/catalog">Back to the catalog</a></p>
 
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
 
 <form method="post" action="/admin/catalog/tests">
 
@@ -83,7 +83,7 @@
 
   <div class="form-actions">
     <button type="submit" class="btn">Save</button>
-    <a class="btn-outline" href="/admin/catalog">Cancel</a>
+    <a class="btn" data-variant="outline" href="/admin/catalog">Cancel</a>
   </div>
 
   {% endif %}
@@ -95,7 +95,7 @@
 <div class="page-head">
   <h2>Parameters</h2>
 
-  {% if can_edit %}<a class="btn-outline" href="/admin/catalog/tests/{{ test.id }}/parameters/new">Add parameter</a>{% endif %}
+  {% if can_edit %}<a class="btn" data-variant="outline" href="/admin/catalog/tests/{{ test.id }}/parameters/new">Add parameter</a>{% endif %}
 
 </div>
 <table class="table">

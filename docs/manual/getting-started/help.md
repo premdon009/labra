@@ -1,6 +1,6 @@
 ---
 title: Help and the manual
-features: [M25.3, M25.4]
+features: [M25.3, M25.4, M25.5, M25.6]
 ---
 
 # Help and the manual
@@ -15,7 +15,10 @@ opens its own page, and the whole manual can be printed as one PDF for training.
 - **Help** at the top of every screen, or **Alt+H**, opens the page for that screen in a new
   tab. The sign-in screen has it too.
 - **Help ▸ User manual** (the link at the top of any manual page) lists every page.
-- Anyone can open the manual, signed in or not. It holds no lab data.
+- [Every screen](../screens.md) lists each screen's address, its page in this manual, which
+  of the starting roles can open it, and its screenshot.
+- Anyone can open the manual, signed in or not. It holds no lab data: its screenshots are
+  taken with the made-up demo data, not a real lab's.
 
 ## Steps
 
@@ -29,11 +32,11 @@ opens its own page, and the whole manual can be printed as one PDF for training.
 1. Open any manual page and select **User manual** at the top.
 2. Select **Download the whole manual (PDF)**.
 3. Print it, or keep it on a training PC. It starts with a contents list and has one
-   section per screen, then the runbooks.
+   section per screen, with its screenshot, then the runbooks.
 
 ## Screenshot
 
-<!-- screenshot: getting-started-help.png (taken with the demo data) -->
+![Help and the manual with the demo data](../img/getting-started-help.png)
 
 ## Good to know
 

@@ -26,7 +26,7 @@ the new password.
 
 ## Screenshot
 
-<!-- screenshot: getting-started-change-password.png (taken with the demo data) -->
+![Changing my password with the demo data](../img/getting-started-change-password.png)
 
 ## Good to know
 

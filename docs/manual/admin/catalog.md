@@ -65,7 +65,7 @@ open the package, untick the test and select **Save**.
 
 ## Screenshot
 
-<!-- screenshot: admin-catalog.png (taken with demo data) -->
+![Test catalog with the demo data](../img/admin-catalog.png)
 
 ## Good to know
 

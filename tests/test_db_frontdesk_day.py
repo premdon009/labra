@@ -37,7 +37,7 @@ def test_front_desk_day_on_the_demo_data(
     sign_in(db_client, "priya")
 
     # The phone finds the patient; each code or alias finds its test and its price.
-    match = db_client.get("/frontdesk/visits/new/patient", params={"phone": patient.phone}).text
+    match = post(db_client, "/frontdesk/visits/new/patient", {"phone": patient.phone}).text
     assert f'href="/frontdesk/visits/new?patient_id={patient.id}"' in match
     for typed, code, price in (
         ("sf", "fbs", "₹80.00"),
@@ -85,7 +85,7 @@ def test_front_desk_day_on_the_demo_data(
     assert "Bill of Supply" in printed and "999316" in printed and UTR in printed
     assert f"Referred by: {referrer.name}" in printed
     labels = db_client.get(f"/frontdesk/visits/{visit.id}/labels").text
-    assert labels.count('<section class="label"') == 3 and "Container not set" not in labels
+    assert labels.count('<section class="sample-label"') == 3 and "Container not set" not in labels
 
     samples = seeded.scalars(select(Sample).where(Sample.visit_id == visit.id)).all()
     for tube in samples:

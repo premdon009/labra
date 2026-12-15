@@ -221,6 +221,23 @@ def test_labs_are_removed_when_one_fails_to_start_but_kept_on_request(repo: Path
     assert "rm -f" not in calls(repo)
 
 
+@pytest.mark.item("W61")
+def test_two_runs_in_the_same_second_have_labs_and_logs_of_their_own(repo: Path) -> None:
+    stubs = repo.parent / "stubs"
+    (stubs / "date").write_text("#!/usr/bin/env bash\necho 20261215T062910Z\n")
+    (stubs / "date").chmod(0o755)
+    for _ in range(2):
+        result = run(repo, "docker-caddy")
+        assert result.returncode == 0, result.stdout + result.stderr
+    labs = re.findall(r"^run -d --name (\S+) .*--label (\S+) ", calls(repo), re.MULTILINE)
+    assert len(labs) == 2
+    (first_name, first_label), (second_name, second_label) = labs
+    assert first_name != second_name
+    assert first_label != second_label
+    summaries = list((repo / ".ci" / "portability").glob("*/summary.md"))
+    assert sorted(s.parent.name[:16] for s in summaries) == ["20261215T062910Z"] * 2
+
+
 @pytest.mark.parametrize(
     ("change", "runs"),
     [
@@ -436,3 +453,38 @@ def test_outside_postgres_uses_the_given_server_or_a_throwaway_one(job: Path) ->
     assert pinned is not None and started.endswith(pinned.group(0))
     assert log[-2] == "uv run pytest -q -rs -m db and not e2e and serial"
     assert log[-1].startswith("docker rm -f labra-outside-pg-")
+
+
+KANIKO_ENGINE = r"""#!/usr/bin/env bash
+echo "$*" >>"$STUBS/calls.log"
+case $1 in
+  cp) tar -cf - -T /dev/null ;;  # an empty image, unwrapped and loaded
+esac
+exit 0
+"""
+
+
+@pytest.mark.item("W60")
+def test_kaniko_retries_its_base_image_pulls(tmp_path: Path) -> None:
+    """Kaniko pulls past the engine's cache, once unless told; a dropped connection to the
+    registry then failed the whole build."""
+    (tmp_path / "docker").write_text(KANIKO_ENGINE)
+    (tmp_path / "docker").chmod(0o755)
+    result = subprocess.run(  # noqa: S603
+        ["/bin/bash", str(ROOT / "scripts" / "build_image.sh"), "--builder", "kaniko"],
+        env={"PATH": f"{tmp_path}:{os.environ['PATH']}", "STUBS": str(tmp_path)},
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    started = next(
+        line
+        for line in (tmp_path / "calls.log").read_text().splitlines()
+        if line.startswith("run ")
+    )
+    retries = re.search(r" --image-download-retry (\d+) ", started)
+    assert retries is not None, started
+    assert int(retries.group(1)) >= 3

@@ -44,7 +44,7 @@ works here**. Their name stays on the records they made.
 
 ## Screenshot
 
-<!-- screenshot: admin-users-and-roles.png (taken with the demo data) -->
+![Staff and roles with the demo data](../img/admin-users-and-roles.png)
 
 ## Good to know
 

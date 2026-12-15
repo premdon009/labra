@@ -23,7 +23,7 @@ turnaround time. Some apply to the whole lab; some can be different at each bran
 
 ## Screenshot
 
-<!-- screenshot: admin-settings.png (taken with the demo data) -->
+![Settings with the demo data](../img/admin-settings.png)
 
 ## Good to know
 

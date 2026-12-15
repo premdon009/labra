@@ -33,7 +33,7 @@ To find a referrer in a long list, type part of the **Name** and select **Find**
 
 ## Screenshot
 
-<!-- screenshot: frontdesk-referrers.png (taken with the demo data) -->
+![Referrers with the demo data](../img/frontdesk-referrers.png)
 
 ## Good to know
 

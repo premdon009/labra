@@ -19,7 +19,7 @@
 
 <p class="muted">Ready-made comments the technician can add to a result. A preset for one test is offered only on that test; a preset for any test is offered on all of them.</p>
 
-{% if errors %}<div class="alert-destructive" role="alert"><h2>That change was not saved. See the highlighted row.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>That change was not saved. See the highlighted row.</h2></div>{% endif %}
 
 <table class="table">
   <thead><tr><th>Label</th><th>Comment</th><th>For</th><th>In use</th><th></th></tr></thead>
@@ -45,7 +45,7 @@
           <input type="hidden" name="preset_id" value="{{ p.id }}">
           <input type="hidden" name="test_id" value="{{ p.test_id or '' }}">
           <input type="hidden" name="row_version" value="{{ p.row_version }}">
-          <button type="submit" class="btn-sm-outline">Save</button>
+          <button type="submit" class="btn" data-size="sm" data-variant="outline">Save</button>
         </form>
 
         {% endif %}
@@ -85,7 +85,7 @@
     <p class="muted">Leave it empty for a comment that fits any test.</p>
     {{ error('test_id', 'preset-new') }}
   </div>
-  <div class="form-actions"><button type="submit" class="btn-outline">Add preset</button></div>
+  <div class="form-actions"><button type="submit" class="btn" data-variant="outline">Add preset</button></div>
 </form>
 
 {% endif %}

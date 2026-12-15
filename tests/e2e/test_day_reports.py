@@ -30,6 +30,7 @@ RECEIVED_BY = "Synthetic Relative"
 @pytest.mark.item("M21")
 @pytest.mark.item("M13")
 @pytest.mark.item("EC-H03")
+@pytest.mark.item("W58")
 def test_release_print_hand_over_and_the_owners_evening_check(
     page: "Page", committed_engine: Engine, platform: Platform
 ) -> None:
@@ -59,6 +60,9 @@ def test_release_print_hand_over_and_the_owners_evening_check(
     expect(versions).to_contain_text("v1")
     expect(versions).to_contain_text("Partial")
     expect(versions).to_contain_text("Current")
+    # A partial report holds what is ready, not every test.
+    expect(versions).to_contain_text("The tests ready so far")
+    expect(versions).not_to_contain_text("Every test")
 
     # The front desk finds it waiting to be handed over; the bill is unpaid, so a tick first.
     page.context.clear_cookies()

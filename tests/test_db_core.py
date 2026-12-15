@@ -23,7 +23,7 @@ from labra.core.models import AuditLog, NumberSeries
 from labra.core.numbering import next_number, upcoming
 from labra.core.registry import Platform
 from labra.org.models import AppUser, Branch
-from labra.seed import seed
+from labra.seed import DEMO_PRICES, seed
 
 # Migrations
 
@@ -316,3 +316,39 @@ def test_seed_demo_day_is_synthetic_and_idempotent(seeded: Session, platform: Pl
     assert sorted(prices.values()) == [80, 150, 500, 1200]
     # The demo order: 1,930 before the 10% discount of the worked example.
     assert sum(prices.values()) == 1930
+
+
+@pytest.mark.item("W57")
+def test_the_demo_seed_approves_every_range_and_prices_every_test(
+    seeded: Session, platform: Platform
+) -> None:
+    from sqlalchemy import func
+
+    from labra.catalog import service as catalog
+    from labra.catalog.models import Price, ReferenceRange, Test
+
+    seed(seeded, platform.identity, date(2026, 10, 9), with_catalog=True, with_people=True)
+
+    ranges = seeded.scalars(select(ReferenceRange).where(ReferenceRange.is_active)).all()
+    assert len(ranges) > 10
+    meera = seeded.scalars(select(AppUser.id).where(AppUser.username == "meera")).one()
+    assert {(r.approved_by, r.approved_at is not None) for r in ranges} == {(meera, True)}
+    active = seeded.scalars(select(Test.id).where(Test.is_active)).all()
+    prices = catalog.lab_prices(seeded, list(active))
+    assert set(prices) == set(active)
+    # The four tests of the demo order keep their amounts; every other test has one price.
+    codes = dict(seeded.execute(select(Test.id, Test.code)).all())
+    others = {amount for test_id, amount in prices.items() if codes[test_id] not in DEMO_PRICES}
+    assert len(others) == 1
+
+    def rows() -> tuple[int | None, ...]:
+        return (
+            seeded.scalar(select(func.count()).select_from(Price)),
+            seeded.scalar(
+                select(func.count()).where(AuditLog.action.in_(["range.approve", "price.set"]))
+            ),
+        )
+
+    before = rows()
+    seed(seeded, platform.identity, date(2026, 10, 9), with_catalog=True, with_people=True)
+    assert rows() == before

@@ -2,6 +2,7 @@
 
     check_manual.py           exit 1 on any problem
     check_manual.py --write   also regenerate the features overview (docs/manual/index.md)
+                              and the list of every screen (docs/manual/screens.md)
 
 Rules:
 - Every page route names its manual page (`@page("area/screen", ...)`), and that page exists.
@@ -9,6 +10,8 @@ Rules:
 - On a branch, a changed screen template needs its manual page changed too, unless a commit
   on the branch says `Manual: no change — <reason>`.
 - docs/manual/index.md is the overview generated from the front matter, and is current.
+- docs/manual/screens.md lists every screen with who can open it, generated from the routes,
+  their guards and the roles every install starts with, and is current.
 """
 
 from __future__ import annotations
@@ -17,19 +20,27 @@ import argparse
 import re
 import subprocess
 import sys
+import tomllib
+from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parent.parent
 MANUAL = ROOT / "docs" / "manual"
 INDEX = MANUAL / "index.md"
+SCREENS = MANUAL / "screens.md"
 TEMPLATES = "src/labra/templates/"
-MACHINE_PATHS = {"/healthz", "/readyz", "/metrics"}
+# GET routes nobody looks at as a screen: probes, metrics, and the manual's own pictures.
+MACHINE_PATHS = {"/healthz", "/readyz", "/metrics", "/manual/img/{name}"}
 FEATURES_RE = re.compile(r"^features:\s*\[([^\]]*)\]\s*$", re.MULTILINE)
 TITLE_RE = re.compile(r"^title:\s*(.+?)\s*$", re.MULTILINE)
 NO_CHANGE_RE = re.compile(r"^Manual: no change\b", re.MULTILINE)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_tracker import CHECK_RE, CHECKLIST, TRACKER, parse_tracker  # noqa: E402
+
+if TYPE_CHECKING:
+    from fastapi.routing import RouteContext
 
 
 def front_matter(path: Path) -> str:
@@ -54,8 +65,9 @@ def manual_pages() -> list[Path]:
     return sorted(p for p in MANUAL.rglob("*.md") if not p.name.startswith("_") and p != INDEX)
 
 
-def screens() -> dict[str, tuple[str | None, str | None]]:
-    """Route path → (manual page, template) for every GET route a person looks at."""
+@lru_cache
+def screen_routes() -> dict[str, RouteContext]:
+    """Route path → route, for every GET route a person looks at."""
     from fastapi.routing import APIRoute, iter_route_contexts
 
     from labra.app import create_app
@@ -68,12 +80,19 @@ def screens() -> dict[str, tuple[str | None, str | None]]:
             continue
         if route.path in MACHINE_PATHS:
             continue
-        endpoint = route.endpoint
-        found[route.path] = (
-            getattr(endpoint, "__manual_page__", None),
-            getattr(endpoint, "__template__", None),
-        )
+        found[route.path] = route
     return found
+
+
+def screens() -> dict[str, tuple[str | None, str | None]]:
+    """Route path → (manual page, template) for every GET route a person looks at."""
+    return {
+        path: (
+            getattr(route.endpoint, "__manual_page__", None),
+            getattr(route.endpoint, "__template__", None),
+        )
+        for path, route in screen_routes().items()
+    }
 
 
 def check_registry(registry: dict[str, tuple[str | None, str | None]]) -> list[str]:
@@ -162,6 +181,100 @@ def overview(titles: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def manual_sections() -> dict[str, str]:
+    """Manual page ("admin/system") → its section in the site's nav, in the nav's order."""
+    nav = tomllib.loads((ROOT / "zensical.toml").read_text(encoding="utf-8"))["project"]["nav"]
+    found = {}
+    for entry in nav:
+        for paths in entry.get("User manual", []):
+            if not isinstance(paths, dict):
+                continue
+            for section, pages in paths.items():
+                for page in pages:
+                    found[page.removeprefix("manual/").removesuffix(".md")] = section
+    return found
+
+
+def who_can_open(path: str, guards: set[str]) -> str:
+    """The roles every install starts with that may open a screen behind these guards."""
+    from labra.auth.deps import PUBLIC_PATHS
+    from labra.org.permissions import SYSTEM_ROLES
+
+    needed = guards - {"signed_in"}
+    if not guards and path in PUBLIC_PATHS:
+        return "Anyone"
+    if not needed:
+        return "Everyone signed in"
+    roles = [r.name for r in SYSTEM_ROLES.values() if needed <= r.permissions]
+    if len(roles) == len(SYSTEM_ROLES):
+        return "Every role"
+    return ", ".join(roles) or "No role, until an administrator gives one the permission"
+
+
+def screens_page() -> str:
+    """docs/manual/screens.md: every screen, grouped as the manual is, with who can open it,
+    its guide page and its pictures."""
+    import gen_manual_screenshots as shots
+
+    from labra.auth.deps import route_guards
+
+    sections = manual_sections()
+    order = {name: n for n, name in enumerate(sections)}
+    pictures: dict[str, list[str]] = {}
+    for name, shot in sorted(shots.SHOTS.items()):
+        pictures.setdefault(shot.route, []).append(name)
+    asked_by = shots.wanted_on_pages()
+
+    grouped: dict[str, list[tuple[int, str, str]]] = {}
+    for path, route in screen_routes().items():
+        template = getattr(route.endpoint, "__template__", None) or ""
+        if template.rpartition("/")[2].startswith("_"):  # a part of a screen, not a screen
+            continue
+        guide = getattr(route.endpoint, "__manual_page__", None) or ""
+        section = sections.get(guide, "Other")
+        link = f"[{title(MANUAL / f'{guide}.md')}]({guide}.md)"
+        shown = " · ".join(
+            f"[{title(asked_by[n])}](img/{n}.png)" for n in pictures.get(path, []) if n in asked_by
+        )
+        row = (
+            f"| `{path}` | {link} | {who_can_open(path, route_guards(route.dependant))} | {shown} |"
+        )
+        grouped.setdefault(section, []).append((order.get(guide, len(order)), path, row))
+
+    lines = [
+        "---",
+        "title: Every screen",
+        "features: [M25.6]",
+        "---",
+        "",
+        "# Every screen",
+        "",
+        "<!-- Generated by scripts/check_manual.py --write from the app's routes. -->",
+        "",
+        "Every screen in Labra: its address, the page of this manual that explains it, who can",
+        "open it, and its picture when the manual has one. Parts of an address in braces, like",
+        "`{visit_id}`, stand for one record.",
+        "",
+        "*Who can open it* lists the roles every install starts with. An administrator can",
+        "give a person more than one role, in each branch, on",
+        "[Staff and roles](admin/users-and-roles.md).",
+        "",
+    ]
+    for section in [*dict.fromkeys(sections.values()), "Other"]:
+        rows = sorted(grouped.get(section, []))
+        if not rows:
+            continue
+        lines += [
+            f"## {section}",
+            "",
+            "| Address | Screen | Who can open it | Picture |",
+            "|---|---|---|---|",
+            *(row for *_, row in rows),
+            "",
+        ]
+    return "\n".join(lines)
+
+
 def _id_key(fid: str) -> tuple[str, list[int]]:
     m = re.match(r"([A-Z-]+[A-O]?)(\d+(?:\.\d+)?)", fid)
     if not m:
@@ -186,7 +299,9 @@ def checklist_titles() -> dict[str, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Keep the user manual in step with the screens.")
-    parser.add_argument("--write", action="store_true", help="regenerate the overview")
+    parser.add_argument(
+        "--write", action="store_true", help="regenerate the overview and the screens"
+    )
     args = parser.parse_args()
 
     rows = parse_tracker(TRACKER.read_text(encoding="utf-8"))
@@ -196,14 +311,18 @@ def main() -> int:
     problems += check_front_matter(set(titles))
     problems += check_staleness(registry)
 
-    wanted = overview(titles)
-    current = INDEX.read_text(encoding="utf-8") if INDEX.is_file() else ""
-    if wanted != current:
+    # The screens page first: the overview lists it from its front matter.
+    for generated, make in ((SCREENS, screens_page), (INDEX, lambda: overview(titles))):
+        wanted = make()
+        current = generated.read_text(encoding="utf-8") if generated.is_file() else ""
+        if wanted == current:
+            continue
+        name = f"docs/manual/{generated.name}"
         if args.write:
-            INDEX.write_text(wanted, encoding="utf-8")
-            print(f"wrote {INDEX.relative_to(ROOT)}")
+            generated.write_text(wanted, encoding="utf-8")
+            print(f"wrote {name}")
         else:
-            problems.append("docs/manual/index.md is stale; run scripts/check_manual.py --write")
+            problems.append(f"{name} is stale; run scripts/check_manual.py --write")
 
     for p in problems:
         print(p)

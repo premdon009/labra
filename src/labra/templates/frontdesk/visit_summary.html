@@ -4,10 +4,10 @@
 {% block content %}
 <div class="page-head">
   <h1>Visit {{ s.visit.visit_no }}</h1>
-  <a class="btn-outline" href="/frontdesk/visits/new">New visit</a>
+  <a class="btn" data-variant="outline" href="/frontdesk/visits/new">New visit</a>
 </div>
 {% if s.visit.status == 'cancelled' %}
-<div class="alert-destructive" role="alert"><h2>This visit is cancelled{% if s.bill and s.bill.cancel_reason %}: {{ s.bill.cancel_reason }}{% endif %}</h2></div>
+<div class="alert" data-variant="destructive" role="alert"><h2>This visit is cancelled{% if s.bill and s.bill.cancel_reason %}: {{ s.bill.cancel_reason }}{% endif %}</h2></div>
 {% endif %}
 <div class="summary-grid">
   <section class="stack" aria-labelledby="h-who">
@@ -23,7 +23,7 @@
   <section class="stack" aria-labelledby="h-samples">
     <div class="page-head">
       <h2 id="h-samples">Samples</h2>
-      {% if has_labels %}<a class="btn-outline" href="/frontdesk/visits/{{ s.visit.id }}/labels?print=1" {{ keys('alt+l') }}>Print labels <kbd>Alt+L</kbd></a>{% endif %}
+      {% if has_labels %}<a class="btn" data-variant="outline" href="/frontdesk/visits/{{ s.visit.id }}/labels?print=1" {{ keys('alt+l') }}>Print labels <kbd>Alt+L</kbd></a>{% endif %}
     </div>
     <table class="table">
       <thead><tr><th>Sample number</th><th>Container</th><th>Tests</th><th>Status</th><th>Collected</th></tr></thead>
@@ -46,13 +46,13 @@
 {% if s.bill %}
 <section class="stack" aria-labelledby="h-bill">
   <div class="page-head">
-    <h2 id="h-bill">Bill {{ s.bill.bill_no }} · <span class="badge{% if s.bill.status != 'paid' %}-outline{% endif %}">{{ bill_statuses[s.bill.status] }}</span></h2>
+    <h2 id="h-bill">Bill {{ s.bill.bill_no }} · <span class="badge"{% if s.bill.status != 'paid' %} data-variant="outline"{% endif %}>{{ bill_statuses[s.bill.status] }}</span></h2>
     <div class="form-actions">
       <a class="btn" href="/frontdesk/bills/{{ s.bill.id }}/print?auto=1" {{ keys('alt+r') }}>Print bill and receipt <kbd>Alt+R</kbd></a>
-      <a class="btn-outline" href="/frontdesk/bills/{{ s.bill.id }}/pdf" target="_blank" rel="noopener">PDF to print</a>
-      <a class="btn-outline" href="/frontdesk/bills/{{ s.bill.id }}/pdf?output=digital" target="_blank" rel="noopener">PDF to send</a>
-      {% if can_pay and s.bill.status == 'open' %}<a class="btn-outline" href="/frontdesk/bills/{{ s.bill.id }}/pay">Take payment</a>{% endif %}
-      {% if can_cancel and s.bill.status != 'cancelled' %}<a class="btn-outline" href="/frontdesk/bills/{{ s.bill.id }}/cancel">Cancel bill</a>{% endif %}
+      <a class="btn" data-variant="outline" href="/frontdesk/bills/{{ s.bill.id }}/pdf" target="_blank" rel="noopener">PDF to print</a>
+      <a class="btn" data-variant="outline" href="/frontdesk/bills/{{ s.bill.id }}/pdf?output=digital" target="_blank" rel="noopener">PDF to send</a>
+      {% if can_pay and s.bill.status == 'open' %}<a class="btn" data-variant="outline" href="/frontdesk/bills/{{ s.bill.id }}/pay">Take payment</a>{% endif %}
+      {% if can_cancel and s.bill.status != 'cancelled' %}<a class="btn" data-variant="outline" href="/frontdesk/bills/{{ s.bill.id }}/cancel">Cancel bill</a>{% endif %}
     </div>
   </div>
   <table class="table">

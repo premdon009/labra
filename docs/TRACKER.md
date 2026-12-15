@@ -30,10 +30,10 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
    - a status row or progress line in any other doc (statuses live only in `docs/TRACKER.md`)
 
    It also rewrites the progress line and the checklist counts, so nobody counts by hand.
-3. **Release gate:** the pilot tag can't be created while any `W`, `M` or gate-P `EC` item is still open. The script checks this.
+3. **Release gate:** the pilot tag can't be created while any `W`, `M` or gate-P `EC` item is still open. The script checks this. A pilot candidate (`v0.1.0rcN`) skips W09, W11, W12 and EC-G02, which can only close on or after it (W47).
 4. **Later, mirror to GitHub Issues + Projects (X34).** While it's a one-person project, the markdown table is faster, works offline and gets reviewed in PRs. When outside contributors arrive, open one issue per open ID (e.g. `[X15] Culture & sensitivity`) on a Projects board, and decide in an ADR whether the issues or this file is the source of truth. Not now.
 
-**Progress** (maintained by the script): Work 37/45 · Minimal 43/44 · After pilot (P2) 3/12 · Checklist gate P 45/61 · gate 1 0/31
+**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 12/43 · Checklist gate P 53/61 · gate 1 0/31
 
 **Gate `P2`** (owner, 2026-10-08, pilot-first cut, §18.2): the item is part of the minimal version but is built in the first release *after* the pilot. The pilot tag is checked against gate `P` only. `P2` items must be done before the first tagged release after the pilot.
 
@@ -58,9 +58,9 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~W14~~ | ~~Supply-chain pinning: GitHub Actions by commit SHA, images by digest, vendored JS/CSS with recorded SHA-256 (§19.1)~~ | P | done | 2026-10-09 · d954bd5 |
 | ~~W15~~ | ~~Platform ports: `labra.core.ports`, built-in adapters chosen from settings with fail-fast startup, one contract test suite per port, import-linter "core imports ports only", ADR-0008 (§17.6)~~ | P | done | 2026-10-09 · 662312a |
 | ~~W16~~ | ~~Observability endpoints: `/readyz`, `/metrics` (Prometheus, internal or token only), request and job metrics without personal labels, job heartbeat pings (§17.6)~~ | P | done | 2026-10-16 · 05ed7dc (backup heartbeat; readyz verified under Compose earlier) |
-| W17 | Container runtimes: same image and Compose file on Docker, Podman and Podman Desktop, containerd (nerdctl) and Incus; `scripts/stack_smoke.sh`, `scripts/compare_runtimes.sh`, tests on any Postgres, ADR-0009 (§19.2) | P | doing | verified in nested labs; CI matrix unrun; Incus full stack and Podman Desktop need a real host |
-| W18 | Image builders: Docker BuildKit, Podman, Buildah and Kaniko (fork) build the same image; `scripts/build_image.sh`, `scripts/check_image.sh` (§19.2) | P | doing | all four checked locally; CI matrix unrun |
-| W19 | Edge alternatives: nginx for Caddy, Tailscale/Headscale and NetBird profiles for Cloudflare Tunnel, WireGuard documented (§19.2) | P | doing | nginx 16/16 checks; tunnel logins need real keys; CI matrix unrun |
+| W17 | Container runtimes: same image and Compose file on Docker, Podman and Podman Desktop, containerd (nerdctl) and Incus; `scripts/stack_smoke.sh`, `scripts/compare_runtimes.sh`, tests on any Postgres, ADR-0009 (§19.2) | P | doing | verified in nested labs; the weekly portability matrix passes (2026-11-16); Incus full stack and Podman Desktop need a real host |
+| ~~W18~~ | ~~Image builders: Docker BuildKit, Podman, Buildah and Kaniko (fork) build the same image; `scripts/build_image.sh`, `scripts/check_image.sh` (§19.2)~~ | P | done | 2026-11-19 · a3ff652 |
+| W19 | Edge alternatives: nginx for Caddy, Tailscale/Headscale and NetBird profiles for Cloudflare Tunnel, WireGuard documented (§19.2) | P | doing | nginx 16/16 checks, and in the weekly portability matrix (2026-11-16); tunnel logins need real keys |
 | ~~W20~~ | ~~Service swap register, gate and database seam: `docs/dev/services.md` lists every replaceable part (database server and driver, identity, files, errors, heartbeats, mail, logs, metrics, health, web proxy, remote access, container runtime, image builder, backups, PDF engine, UI assets, barcode, money formatting) with its default, alternatives, the setting that selects it and the test that proves the swap, or a tracker row or ADR; `scripts/check_services.py` fails when a port, entry point, setting, Compose service or vendored asset has no row, a row has no proof, or Postgres-only code sits outside `labra.core.dialect`; PostgreSQL family supported, second engine X40, second driver X44 (ADR-0008, §17.6, §19.2)~~ | P2 | done | 2026-10-14 · 34004e4 |
 | ~~W21~~ | ~~Minimum release age: no dependency version younger than 7 days (uv `exclude-newer`), `scripts/audit_deps.py --check` fails on a younger Python package, Action, image or vendored file unless an Age exceptions row names a published advisory (§19.1)~~ | P | done | 2026-10-14 · a5a1e67 |
 | ~~W22~~ | ~~One status copy: plan §0 keeps the ID scheme and rules, its stale status tables and progress line are removed, and `scripts/check_tracker.py` fails on a status row or progress line in any doc other than `docs/TRACKER.md`~~ | P | done | 2026-10-14 · d119e52 |
@@ -88,6 +88,45 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | W44 | nerdctl: make the `db` and `edge` networks internal there too. nerdctl compose ignores `internal: true`; networks made with `nerdctl network create --internal` and named as external ones in an override file do hold | P2 | todo | |
 | ~~W45~~ | ~~The audit stage checks the locked Python packages by their hashes in `uv.lock` (`pip-audit --require-hashes`) instead of `--no-deps`, which made pip-audit print two warnings on every run~~ | P | done | 2026-10-27 · a116256 |
 | ~~W46~~ | ~~GitHub CI runs the banned-terms check with the list from the `BANNED_TERMS` secret; without it (a fork's pull request) the check skips instead of failing the `--strict` gate, and a release fails~~ | P | done | 2026-10-27 · 8bf5472 |
+| ~~W47~~ | ~~A pilot release candidate (`v0.1.0rcN`) may be tagged with W09, W11, W12 and EC-G02 still open, since each needs the tag first; the final pilot tag checks them~~ | P | done | 2026-11-19 · 398dd4b |
+| ~~W48~~ | ~~The gate's "tool missing" test hides only that tool from PATH, so it also runs where one directory holds the tool and the shell (a merged `/usr`, as on Arch) instead of failing with `env: bash` not found~~ | P | done | 2026-11-19 · 6cbc2cc |
+| ~~W49~~ | ~~The three-page report render test holds the documented 3 s report PDF budget instead of 2 s, which a 2015 dual-core laptop of the kind the pilot runs on missed by half a second~~ | P | done | 2026-11-19 · 6cbc2cc |
+| ~~W50~~ | ~~The log scrubber no longer cuts a 10-digit run out of a request ID's hex as if it were a phone, which left some request IDs in the logs unmatchable to the error page~~ | P | done | 2026-11-19 · 6ba4c5f |
+| ~~W51~~ | ~~On the new-visit screen the consent tick box stays a tick box: it was stretched to the full width of its column, which squeezed the consent text to a word a line and grew the foot until it covered the patient's sex and date of birth at 1366 x 768~~ | P | done | 2026-11-19 · 88fbc0b |
+| ~~W52~~ | ~~filelock 4.3.3 in the lock: 4.2.4 had thirty published advisories (fixed in 4.3.0), which failed the audit stage once W21's pypdf and opentelemetry-api fixes were in~~ | P | done | 2026-12-14 · dd45e49 |
+| ~~W53~~ | ~~The 50 × 25 mm sample label stacks barcode, sample number, patient, container and tests: it no longer takes Basecoat's `.label` (a flex row for form labels), which cut the sample number to a few characters on paper~~ | P | done | 2026-12-15 · 4182cc8 |
+| ~~W54~~ | ~~Buttons, badges and alerts use Basecoat 1.0's `data-variant` and `data-size` attributes instead of the 0.x class names (`btn-outline`, `alert-destructive`, …) that 1.0.2 no longer has, so secondary and destructive buttons and error alerts are styled again; a test fails on any component class or variant the stylesheets don't define~~ | P | done | 2026-12-15 · 4182cc8 |
+| ~~W55~~ | ~~The app's pages have base type (headings, `<dl>` labels, underlined links, smaller field hints), and the test catalog's menu is a row of buttons like the owner tabs instead of a column of links with stray dots~~ | P | done | 2026-12-15 · 4182cc8 |
+| ~~W56~~ | ~~New visit: the sticky footer stays short over the patient and visit fields: the consent line spans the footer (its tick box stays a tick box since W51, radios too) and the payment hint is shorter~~ | P | done | 2026-12-15 · 4182cc8 |
+| ~~W57~~ | ~~The demo seed approves its reference ranges and prices every seeded test, so a demo can release a report; the release page is today the first place that says a range is unapproved~~ | P2 | done | 2026-12-15 · c81bc7b |
+| ~~W58~~ | ~~Small layout fixes from the 2026-12-14 walkthrough: Collect samples' two fields at one height, the Settings table fits 1366 px, and the report visit page doesn't show "Holds: Every test" beside a Partial badge~~ | P2 | done | 2026-12-15 · 542b88b |
+| ~~W59~~ | ~~The manual's New visit picture shows the Referred by and Collection fields: at the counter laptop's 1366 × 657 the sticky footer covers them, so the picture has their labels with no fields under them~~ | P2 | done | 2026-12-15 · 86cb66d |
+| ~~W60~~ | ~~The portability run's builders row retries Kaniko's base-image pulls: Docker Desktop's proxy now and then answers "server gave HTTP response to HTTPS client", which failed Kaniko's first build on 2026-12-15 though the rebuild passed, and the row counts only the first build~~ | P2 | done | 2026-12-15 · 84b8c37 |
+| ~~W61~~ | ~~Two portability runs started in the same second each get a lab of their own: the lab's container name is only the UTC second and the row, so the second run can't start and the first run's cleanup removes the other's lab~~ | P2 | done | 2026-12-15 · 84b8c37 |
+| ~~W62~~ | ~~New visit: looking up a phone number no longer makes the form jump: while a lookup runs, "Searching…" wraps under the Look up button at 1366 px and pushes every field below it 22 px down, then back; the Referred by picker's search moved its list 32 px the same way~~ | P2 | done | 2026-12-15 · fae5dc8 |
+| W63 | Demo letterhead backgrounds: synthetic A4 backgrounds (a made-up lab name, a logo shape, a footer band) that the demo seed publishes as the `report_a4` and `bill_a4` letterhead layouts, so demo printouts look like stationery | P2 | todo | |
+| W64 | Starter letterhead backgrounds: a few ready A4 backgrounds (plain, banded, bordered) that a lab can pick on the **Letterheads** screen before it has its own scanned | P2 | todo | |
+| W65 | More sample results in the demo: the seed releases normal, abnormal, critical and outsourced reports, so a demo has reports to open and print straight away (builds on W57) | P2 | todo | |
+| W66 | Sample report and bill PDFs in the manual, generated from the demo data alongside the screenshot generator and shown on the reports, bills and letterhead pages | P2 | todo | |
+| W67 | A test fails when a `# noqa` has no written reason, trailing or on the line above (about 33 in `src` and `scripts` today) | P2 | todo | |
+| W68 | A test checks that every `src/labra/*` package is named in the import-linter contracts: `pyproject.toml` lists the modules by hand, so a new package escapes every contract | P2 | todo | |
+| W69 | Developer pages `docs/dev/ci.md` (gate stages, lanes, timings, what each check catches) and `docs/dev/testing.md` (what to test, golden outputs, drift gates), plus a short note of the ruff rules measured and rejected | P2 | todo | |
+| W70 | `.gitleaks.toml` extends the default rules with Labra's own secret shapes and a scoped allowlist for test fixtures; `scripts/check_secrets.sh` runs the defaults only | P2 | todo | |
+| W71 | An AST test that every `open`, `read_text` and `write_text` in `src` passes `encoding=` (about 16 calls don't): an old laptop's locale may not be UTF-8 (PEP 686) | P2 | todo | |
+| W72 | `scripts/ci_local.sh` appends each full run's stage times to a ledger outside the repo, so a slow drift shows over weeks | P2 | todo | |
+| W73 | Where development time goes, measured and cut: the slowest tests and fixture setup (testcontainers, the browser start), which portability rows a change needs, image-build cache reuse and Kaniko's rebuild check, stack start-up, GitHub job steps. A report in `docs/dev/ci.md` gives each cut's measured saving; each cut gets its own row, and nothing a gate depends on is dropped | P2 | todo | |
+| W74 | A web vitals check for the app and the docs site, in the existing Playwright Chromium at 1366 × 657 with a CPU slowdown and a branch-link network profile: LCP, CLS and event timing (for INP) on the main screens and the local docs build; a screen over Google's "good" lines (LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms) fails an e2e test | P2 | todo | |
+| W75 | The portability run's builders row retries the docker builder's base-image pulls as W60 does Kaniko's: on 2026-12-15 ghcr.io answered "not found" for the pinned uv image on docker's first build though the rebuild pulled it, and the row counts only the first build | P2 | todo | |
+| W76 | The nerdctl portability row starts its stack every time: on 2026-12-15 it failed twice in a row because the CNI portmap plugin raced to create its iptables chain when the proxy started ("CHAIN_USER_ADD failed (File exists)"), though it had passed that morning with nothing in deploy or scripts changed | P2 | todo | |
+| W77 | The portability workflow runs on pull requests into `master` and pushes to `master` only, not on a pull request stacked on another branch: on 2026-12-15 a stacked pull request re-ran all nine rows for commits its base had just tested. A cut under W73 | P2 | todo | |
+| W78 | The CI and portability workflows get a concurrency group with cancel-in-progress, so a new push to a branch stops the run it supersedes. A cut under W73 | P2 | todo | |
+| W79 | The GitHub gate splits into a fast job (lint, types, imports, services, tracker, manual, docs, audit; about a minute) and the test job, so a docs or lint failure shows in a minute instead of after the tests. A cut under W73 | P2 | todo | |
+| W80 | The GitHub test job is split across two or three jobs by recorded test durations: the gate took 6½–7¾ min on 2026-12-15, most of it pytest. A new dev dependency gets its `docs/DEPENDENCIES.md` row. A cut under W73 | P2 | todo | |
+| W81 | The GitHub gate's apt packages are cached or baked into its runner image (31 s on 2026-12-15), and the image job reuses a buildx layer cache (its build took about 2¾ min). A cut under W73 | P2 | todo | |
+| W82 | `scripts/ci_local.sh` runs its independent stages (types, docs, audit, manual) alongside the tests instead of one after another, keeping each stage's own pass or fail line. A cut under W73 | P2 | todo | |
+| W83 | Each pytest-xdist worker's test database is cloned from one migrated template database (`CREATE DATABASE … TEMPLATE`) instead of running every migration again. A cut under W73 | P2 | todo | |
+| W84 | `scripts/ci_portability.sh --if-needed` maps the watched paths to the rows they affect instead of running all or none, and the builders row skips Kaniko unless the Containerfile or its inputs change: a local run took 25–35 min on 2026-12-15, the builders row 13 min. A cut under W73 | P2 | todo | |
+| W85 | An affected-tests loop for work in progress (pytest-testmon or similar) is documented in `docs/dev/`, with the full gate unchanged before every commit. A new dev dependency gets its `docs/DEPENDENCIES.md` row. A cut under W73 | P2 | todo | |
 | ~~M01~~ | ~~Login and roles~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.1~~ | ~~Permission switches per role (`role_permission`)~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.2~~ | ~~Staff without login (collected/delivered by)~~ | P | done | 2026-10-09 · 635a0db |
@@ -134,11 +173,13 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | ~~M23.1~~ | ~~Admin price headings use the currency symbol from settings~~ | P | done | 2026-10-13 · 9123107 |
 | ~~M24~~ | ~~Starter catalog import: the tests the lab already reports (Appendix A), ranges cited (§1c)~~ | P | done | 2026-10-12 · 00f924d |
 | M24.1 | Rest of the ~300-test starter set | P2 | todo | |
-| M25 | User manual, in-app help, screenshot generator (§13a); done when M25.1–M25.3 are done | P / P2 | todo | |
-| M25.1 | Manual site (Zensical, reads `mkdocs.yml`; §19.3), page template, `manual_page=` registry gate, staleness gate (§16.1) | P | doing | screenshots pending, to be taken by hand |
-| M25.2 | Playwright screenshot generator; until then manual pages carry hand-taken screenshots of seed data | P2 | todo | |
+| ~~M25~~ | ~~User manual, in-app help, screenshot generator (§13a); done when M25.1–M25.3 are done~~ | P / P2 | done | 2026-12-15 · f0ebf59 |
+| ~~M25.1~~ | ~~Manual site (Zensical, reads `mkdocs.yml`; §19.3), page template, `manual_page=` registry gate, staleness gate (§16.1)~~ | P | done | 2026-12-15 · f0ebf59 (screenshots taken by the M25.2 generator) |
+| ~~M25.2~~ | ~~Playwright screenshot generator; until then manual pages carry hand-taken screenshots of seed data~~ | P2 | done | 2026-12-15 · f0ebf59 |
 | ~~M25.3~~ | ~~In-app `?` help and printable manual PDF~~ | P2 | done | 2026-10-21 · ea7847a (help key is Alt+H) |
 | ~~M25.4~~ | ~~The runbooks inside the app's manual and its PDF: a Runbooks section in the contents at `/manual/runbooks/<page>/`, links between the manual and the runbooks stay in the app, the image carries `docs/runbooks`~~ | P2 | done | 2026-10-21 · c6c0255 |
+| ~~M25.5~~ | ~~Pictures in the manual inside the app and its PDF: the pages' screenshots in `docs/manual/img/` shown at `/manual/img/<name>.png` (open to anyone, like the manual), and inlined in the printable PDF so it fetches nothing~~ | P2 | done | 2026-12-15 · 7e3f432 |
+| ~~M25.6~~ | ~~Every screen in the manual: `docs/manual/screens.md`, generated by `check_manual.py --write` from the routes, lists each screen's address, guide page, the starting roles that can open it (from its guards and `SYSTEM_ROLES`) and its pictures; the manual gate fails when it is stale~~ | P2 | done | 2026-12-15 · 5b8b3c4 |
 | ~~M26~~ | ~~Integration seam: event outbox + daily accounting export + full data export (CSV + Parquet) (§17)~~ | P | done | 2026-10-14 · 0585060 (outsourcing events 2026-10-13) |
 | M26.1 | Monthly Parquet archive of closed months into the restic repository (§17.3) | P2 | todo | |
 | ~~M27~~ | ~~Change my own password: the current one, then a new one twice; a wrong current password counts towards the sign-in lockout; other sessions end; audited~~ | P | done | 2026-10-21 · 4667930 |
@@ -228,18 +269,18 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 ## Enterprise checklist (counts only; tick the items in §14a)
 | Section | IDs | Gate P | Gate 1 | Gate L |
 |---|---|---|---|---|
-| A Security | EC-A01–A16 | 10/12 | 0/3 | 0/1 |
+| A Security | EC-A01–A16 | 11/12 | 0/3 | 0/1 |
 | B Data integrity and money | EC-B01–B08 | 7/7 | 0/1 | — |
-| C Privacy and compliance | EC-C01–C09 | 3/5 | 0/3 | 0/1 |
+| C Privacy and compliance | EC-C01–C09 | 5/5 | 0/3 | 0/1 |
 | D Reliability, backup, DR | EC-D01–D09 | 4/7 | 0/1 | 0/1 |
-| E Observability and support | EC-E01–E06 | 3/4 | 0/2 | — |
-| F Performance | EC-F01–F04 | 1/3 | 0/1 | — |
+| E Observability and support | EC-E01–E06 | 4/4 | 0/2 | — |
+| F Performance | EC-F01–F04 | 2/3 | 0/1 | — |
 | G Upgrades and migrations | EC-G01–G06 | 3/4 | 0/2 | — |
-| H Code quality and testing | EC-H01–H07 | 4/5 | 0/2 | — |
-| I Supply chain | EC-I01–I07 | 3/5 | 0/2 | — |
+| H Code quality and testing | EC-H01–H07 | 5/5 | 0/2 | — |
+| I Supply chain | EC-I01–I07 | 4/5 | 0/2 | — |
 | J Usability | EC-J01–J05 | 3/3 | 0/2 | — |
 | K Configuration safety | EC-K01–K05 | 3/3 | 0/2 | — |
-| L Documentation | EC-L01–L05 | 1/3 | 0/2 | — |
+| L Documentation | EC-L01–L05 | 2/3 | 0/2 | — |
 | O Open-source health | EC-O01–O08 | — | 0/8 | — |
 
 The release checklist (§14a M) repeats every release, so it has no IDs; each release PR carries its own ticked copy.

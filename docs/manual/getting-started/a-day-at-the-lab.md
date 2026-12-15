@@ -23,6 +23,9 @@ same people and places:
 | Signatory (pathologist) | `meera` | the main lab |
 | Owner | `anil` | everywhere |
 
+Its catalog is the starter catalog with a price on every test, and `meera` has already
+approved every reference range, so a demo visit can go all the way to a released report.
+
 ## Steps
 
 ### 1. 08:40, Branch 2 front desk: the visit
@@ -113,7 +116,7 @@ dues with this patient's balance, pending tests, and what was sent out with its 
 
 ## Screenshot
 
-<!-- screenshot: getting-started-a-day-at-the-lab.png (taken with the demo data) -->
+![A day at the lab with the demo data](../img/getting-started-a-day-at-the-lab.png)
 
 ## Good to know
 

@@ -31,7 +31,7 @@ administrators see it.
 
 ## Screenshot
 
-<!-- screenshot: frontdesk-dues-and-payments.png (taken with the demo data) -->
+![Dues and payments with the demo data](../img/frontdesk-dues-and-payments.png)
 
 ## Good to know
 

@@ -3,7 +3,7 @@
 {% block main_class %}label-sheet{% endblock %}
 {% block sheet %}
 {% for label in labels %}
-<section class="label" aria-label="Label {{ label.sample.sample_no }}">
+<section class="sample-label" aria-label="Label {{ label.sample.sample_no }}">
   <svg viewBox="0 0 {{ label.bars.modules }} 10" width="{{ label.bars.width_mm }}mm" height="8mm" preserveAspectRatio="none" role="img" aria-label="Barcode {{ label.sample.sample_no }}">
     {% for x, width in label.bars.runs %}<rect x="{{ x }}" y="0" width="{{ width }}" height="10" fill="#000"></rect>{% endfor %}
   </svg>

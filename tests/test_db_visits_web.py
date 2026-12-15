@@ -94,10 +94,11 @@ def test_visit_saved_from_one_screen_only_once(
     assert "Take payment" not in summary
 
     # Someone already registered: the screen offers them by phone and skips the consent tick.
-    match = db_client.get("/frontdesk/visits/new/patient?phone=9000000001").text
+    lookup = "/frontdesk/visits/new/patient"
+    match = post(db_client, lookup, {"phone": "9000000001"}).text
     assert f"/frontdesk/visits/new?patient_id={visit.patient_id}" in match
-    assert "No patient here" in db_client.get("/frontdesk/visits/new/patient?phone=9000000009").text
-    assert db_client.get("/frontdesk/visits/new/patient?phone=900").text.strip() == ""
+    assert "No patient here" in post(db_client, lookup, {"phone": "9000000009"}).text
+    assert post(db_client, lookup, {"phone": "900"}).text.strip() == ""
     known = db_client.get(f"/frontdesk/visits/new?patient_id={visit.patient_id}").text
     assert "Consent on file" in known and 'name="consent"' not in known
     assert 'name="full_name"' not in known
@@ -457,7 +458,9 @@ def test_empty_states_and_error_region(
         html = db_client.get(url).text
         assert words in html
         # Where a failed background request is reported, and never swapped into the page.
-        assert '<div id="flash" class="alert-destructive" role="alert" hidden>' in html
+        assert (
+            '<div id="flash" class="alert" data-variant="destructive" role="alert" hidden>' in html
+        )
         assert '"noSwap": [204, 304, 401, 403, 404, 409, "5xx"]' in html
     # Each background search shows that it is working.
     screen = db_client.get("/frontdesk/visits/new").text

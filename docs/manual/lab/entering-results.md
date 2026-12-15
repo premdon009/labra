@@ -67,7 +67,7 @@ Only a signatory sees these buttons.
 
 ## Screenshot
 
-<!-- screenshot: lab-entering-results.png (taken with the demo data) -->
+![Entering results with the demo data](../img/lab-entering-results.png)
 
 ## Good to know
 

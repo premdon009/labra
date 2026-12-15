@@ -49,7 +49,7 @@ To approve ranges (signatory):
 
 ## Screenshot
 
-<!-- screenshot: admin-reference-ranges.png (taken with demo data) -->
+![Reference ranges with the demo data](../img/admin-reference-ranges.png)
 
 ## Good to know
 

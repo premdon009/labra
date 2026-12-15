@@ -20,7 +20,7 @@
     {% if row.error %}
     <p class="field-error" id="{{ box }}-error" role="alert">{{ row.error }}</p>
     {% if row.needs_confirm %}
-    <button type="button" class="btn-sm-outline" hx-post="{{ url }}" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML" hx-vals='{{ {"row_version": row.row_version, "confirm": "1", "csrf_token": token}|tojson }}'>Save {{ row.value }} anyway</button>
+    <button type="button" class="btn" data-size="sm" data-variant="outline" hx-post="{{ url }}" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML" hx-vals='{{ {"row_version": row.row_version, "confirm": "1", "csrf_token": token}|tojson }}'>Save {{ row.value }} anyway</button>
     {% endif %}
     {% endif %}
   </td>
@@ -44,7 +44,7 @@
       <input class="input" type="tel" id="{{ box }}-phone" name="phone" maxlength="15" autocomplete="off" inputmode="tel">
       <label for="{{ box }}-at">When (empty means now)</label>
       <input class="input" type="datetime-local" id="{{ box }}-at" name="informed_at">
-      <button type="submit" class="btn-sm">Record</button>
+      <button type="submit" class="btn" data-size="sm">Record</button>
     </form>
     {% elif row.must_inform %}
     <p class="result-informed">Nobody informed yet</p>

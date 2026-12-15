@@ -91,20 +91,20 @@
           <option value="{{ id }}" {% if id == principal.branch_id %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
         </select>
-        <button type="submit" class="btn-sm-outline">Switch</button>
+        <button type="submit" class="btn" data-size="sm" data-variant="outline">Switch</button>
       </form>
       <div class="app-user">
-        {% if manual_url %}<a class="btn-sm-ghost" href="{{ manual_url }}" target="_blank" rel="noopener" {{ keys('alt+h') }}>Help</a>{% endif %}
+        {% if manual_url %}<a class="btn" data-size="sm" data-variant="ghost" href="{{ manual_url }}" target="_blank" rel="noopener" {{ keys('alt+h') }}>Help</a>{% endif %}
         <span>{{ principal.full_name }}</span>
-        <a class="btn-sm-ghost" href="/account/password">Password</a>
+        <a class="btn" data-size="sm" data-variant="ghost" href="/account/password">Password</a>
         <form method="post" action="/logout">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button type="submit" class="btn-sm-outline">Sign out</button>
+          <button type="submit" class="btn" data-size="sm" data-variant="outline">Sign out</button>
         </form>
       </div>
     </header>
     <main id="content">
-      <div id="flash" class="alert-destructive" role="alert" hidden></div>
+      <div id="flash" class="alert" data-variant="destructive" role="alert" hidden></div>
       {% block content %}{% endblock %}
     </main>
     <footer class="app-foot">Labra {{ app_version }}</footer>
@@ -112,7 +112,7 @@
 </div>
 {% else %}
 <main class="app-alone{% block alone_class %}{% endblock %}">
-  {% if manual_url %}<p class="app-alone-help"><a class="btn-sm-ghost" href="{{ manual_url }}" target="_blank" rel="noopener" {{ keys('alt+h') }}>Help</a></p>{% endif %}
+  {% if manual_url %}<p class="app-alone-help"><a class="btn" data-size="sm" data-variant="ghost" href="{{ manual_url }}" target="_blank" rel="noopener" {{ keys('alt+h') }}>Help</a></p>{% endif %}
   {{ self.content() }}
 </main>
 {% endif %}

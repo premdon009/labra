@@ -33,7 +33,7 @@ close a branch, untick **Active**: its records stay, but no new work can be adde
 
 ## Screenshot
 
-<!-- screenshot: admin-branches.png (taken with the demo data) -->
+![Branches with the demo data](../img/admin-branches.png)
 
 ## Good to know
 

@@ -29,7 +29,7 @@ print**.
 
 ## Screenshot
 
-<!-- screenshot: reports-print-vs-digital.png (taken with the demo data) -->
+![Print or send with the demo data](../img/reports-print-vs-digital.png)
 
 ## Good to know
 

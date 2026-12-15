@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from labra.auth.principal import Principal
 from labra.auth.service import grants_for
 from labra.catalog import service as catalog
-from labra.catalog.models import Test
+from labra.catalog.models import ReferenceRange, Test
 from labra.catalog.starter import import_starter
 from labra.core import lab_settings
 from labra.core.errors import ConfigError
@@ -50,6 +50,8 @@ DEMO_SIGNATORY = ("meera", "MD (Pathology)", "XMC 00000")
 
 # Lab-wide demo prices by test code. The starter catalog ships without prices.
 DEMO_PRICES = {"fbs": "80", "lipid": "500", "urine": "150", "vitd": "1200"}
+# What every other active test costs in the demo, so any of them can be ordered.
+DEMO_OTHER_PRICE = "250"
 
 # Invented referral labs with a different cost and wait for the outsourced demo test:
 # (name, certificate, cost, hours, their code).
@@ -112,9 +114,9 @@ def _acting(db: Session, username: str, branch: Branch | None = None) -> Princip
     )
 
 
-def _demo_catalog(db: Session, admin: Principal, today: date) -> None:
-    """The starter catalog, an outsourced test it lacks, prices for a demo order, and two
-    external labs that do the outsourced test."""
+def _demo_catalog(db: Session, admin: Principal, signatory: Principal, today: date) -> None:
+    """The starter catalog, an outsourced test it lacks, a price for every active test, the
+    signatory's approval of every range, and two external labs that do the outsourced test."""
     import_starter(db, admin)
     tests = {code: test_id for test_id, code in db.execute(select(Test.id, Test.code))}
     if "vitd" not in tests:
@@ -148,10 +150,18 @@ def _demo_catalog(db: Session, admin: Principal, today: date) -> None:
                 display_order=10,
             ),
         )
-    priced = catalog.lab_prices(db, [tests[code] for code in DEMO_PRICES])
-    for code, amount in DEMO_PRICES.items():
-        if tests[code] not in priced:
-            catalog.set_price(db, admin, "test", tests[code], amount)
+    active = dict(db.execute(select(Test.code, Test.id).where(Test.is_active)).all())
+    priced = catalog.lab_prices(db, list(active.values()))
+    for code, test_id in sorted(active.items()):
+        if test_id not in priced:
+            amount = DEMO_PRICES.get(code, DEMO_OTHER_PRICE)
+            catalog.set_price(db, admin, "test", test_id, amount)
+    # The starter ranges come unapproved, and a demo can't release a report without them.
+    waiting = select(ReferenceRange).where(
+        ReferenceRange.approved_at.is_(None), ReferenceRange.is_active
+    )
+    for rng in db.scalars(waiting.order_by(ReferenceRange.id)).all():
+        catalog.approve_range(db, signatory, rng.id, rng.row_version)
     for name, cert, cost, hours, their_code in DEMO_EXTERNAL_LABS:
         if db.scalar(select(ExternalLab.id).where(ExternalLab.name == name)) is None:
             lab = extlabs.create_lab(db, admin, extlabs.LabInput(name, cert, dpa_signed_on=today))
@@ -237,7 +247,7 @@ def seed(
         )
     db.flush()
     if with_catalog:
-        _demo_catalog(db, _acting(db, "anil"), today)
+        _demo_catalog(db, _acting(db, "anil"), _acting(db, signatory_user), today)
     if with_people:
         _demo_people(db, fake, branches, today)
 

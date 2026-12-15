@@ -38,7 +38,7 @@ To add a comment preset:
 
 ## Screenshot
 
-<!-- screenshot: admin-methods.png (taken with demo data) -->
+![Methods and comment presets with the demo data](../img/admin-methods.png)
 
 ## Good to know
 
