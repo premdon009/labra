@@ -144,7 +144,10 @@ def test_frontdesk_lists_paginate(
     search = "/frontdesk/patients/search"
     first = post(db_client, search, {"q": "e"}).text
     assert first.count(">Edit</a>") == 25
-    assert 'form="patient-search" class="btn-outline" name="page" value="2">Next' in first
+    assert (
+        'form="patient-search" class="btn" data-variant="outline" name="page" value="2">Next'
+        in first
+    )
     second = post(db_client, search, {"q": "e", "page": "2"}).text
     assert second.count(">Edit</a>") == 1
     assert ">Previous</button>" in second and ">Next</button>" not in second

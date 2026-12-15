@@ -35,9 +35,9 @@
 {% if patients.has_prev or patients.has_next %}
 {# Pages are posted with the search, so it never shows in an address. #}
 <nav class="pager" aria-label="Pages">
-  {% if patients.has_prev %}<button type="submit" form="patient-search" class="btn-outline" name="page" value="{{ patients.number - 1 }}">Previous</button>{% endif %}
+  {% if patients.has_prev %}<button type="submit" form="patient-search" class="btn" data-variant="outline" name="page" value="{{ patients.number - 1 }}">Previous</button>{% endif %}
   <span>Page {{ patients.number }}</span>
-  {% if patients.has_next %}<button type="submit" form="patient-search" class="btn-outline" name="page" value="{{ patients.number + 1 }}">Next</button>{% endif %}
+  {% if patients.has_next %}<button type="submit" form="patient-search" class="btn" data-variant="outline" name="page" value="{{ patients.number + 1 }}">Next</button>{% endif %}
 </nav>
 {% endif %}
 {% endblock %}
