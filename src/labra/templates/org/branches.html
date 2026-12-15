@@ -15,7 +15,7 @@
       <td>{{ b.name }}</td>
       <td>{{ 'Main lab' if b.kind == 'main_lab' else 'Collection centre' }}</td>
       <td>{{ b.state_code }}</td>
-      <td>{% if b.is_active %}<span class="badge">Active</span>{% else %}<span class="badge-outline">Closed</span>{% endif %}</td>
+      <td>{% if b.is_active %}<span class="badge">Active</span>{% else %}<span class="badge" data-variant="outline">Closed</span>{% endif %}</td>
       <td>{% if can_edit %}<a href="/admin/branches/{{ b.id }}">Edit</a>{% endif %}</td>
     </tr>
     {% else %}

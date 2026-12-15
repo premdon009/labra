@@ -458,7 +458,9 @@ def test_empty_states_and_error_region(
         html = db_client.get(url).text
         assert words in html
         # Where a failed background request is reported, and never swapped into the page.
-        assert '<div id="flash" class="alert-destructive" role="alert" hidden>' in html
+        assert (
+            '<div id="flash" class="alert" data-variant="destructive" role="alert" hidden>' in html
+        )
         assert '"noSwap": [204, 304, 401, 403, 404, 409, "5xx"]' in html
     # Each background search shows that it is working.
     screen = db_client.get("/frontdesk/visits/new").text

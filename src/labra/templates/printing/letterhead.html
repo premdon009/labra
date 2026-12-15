@@ -12,7 +12,7 @@
   {% if editor.published %}In use: version {{ editor.published.version }}, published {{ editor.published.published_at | local_time }}.{% else %}No version published yet: documents print the built-in header.{% endif %}
   {% if draft %}<span class="badge">Draft open</span> Changes below are not used until you publish them.{% endif %}
 </p>
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2>{% if errors.file %}<p>{{ errors.file }}</p>{% endif %}</div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2>{% if errors.file %}<p>{{ errors.file }}</p>{% endif %}</div>{% endif %}
 {% if removed %}
 <div class="alert" role="status">
   <h2>The SVG was cleaned before use</h2>
@@ -36,13 +36,13 @@
       <p class="muted">SVG or PDF stays sharp at any size. PNG, JPEG or WebP pictures are resized to A4 and made smaller. Up to 20 MB.</p>
       {% if errors.file %}<p class="field-error" id="e-file">{{ errors.file }}</p>{% endif %}
     </div>
-    <div class="form-actions"><button type="submit" class="btn-outline">Upload</button></div>
+    <div class="form-actions"><button type="submit" class="btn" data-variant="outline">Upload</button></div>
   </form>
   {% if current and current.file_type %}
   <form method="post" action="{{ url }}/remove-file">
     {{ csrf(csrf_token) }}
     <input type="hidden" name="row_version" value="{{ row_version }}">
-    <button type="submit" class="btn-sm-outline">Use the built-in header instead</button>
+    <button type="submit" class="btn" data-size="sm" data-variant="outline">Use the built-in header instead</button>
   </form>
   {% endif %}
 </section>
@@ -90,7 +90,7 @@
 <section class="card">
   <header><h2>Check on paper, then publish</h2></header>
   <p>Open the calibration page and print it on the letterhead paper with the scale at <strong>Actual size / 100%</strong>, not "Fit to page". The corner marks should meet the printed frame and the 100 mm line should measure 100 mm. If everything is shifted, set the printer offset for this branch in <a href="/admin/settings">Settings</a>.</p>
-  <p><a class="btn-outline" href="{{ url }}/calibration" target="_blank" rel="noopener">Open the calibration page</a></p>
+  <p><a class="btn" data-variant="outline" href="{{ url }}/calibration" target="_blank" rel="noopener">Open the calibration page</a></p>
   {% if draft %}
   <div class="form-actions">
     <form method="post" action="{{ url }}/publish">
@@ -101,7 +101,7 @@
     <form method="post" action="{{ url }}/discard">
       {{ csrf(csrf_token) }}
       <input type="hidden" name="row_version" value="{{ row_version }}">
-      <button type="submit" class="btn-outline">Discard the draft</button>
+      <button type="submit" class="btn" data-variant="outline">Discard the draft</button>
     </form>
   </div>
   {% endif %}

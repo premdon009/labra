@@ -60,7 +60,7 @@ publish.
 
 ## Screenshot
 
-<!-- screenshot: admin-letterhead.png (taken with demo data) -->
+![Letterhead and margins with the demo data](../img/admin-letterhead.png)
 
 ## Good to know
 

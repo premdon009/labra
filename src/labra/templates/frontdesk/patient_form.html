@@ -20,7 +20,7 @@
   <p>If this is a different person, register them below.</p>
 </div>
 {% elif errors %}
-<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>
+<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>
 {% endif %}
 <form method="post" action="/frontdesk/patients">
   {{ csrf(csrf_token) }}
@@ -62,7 +62,7 @@
     {% else %}
     <button type="submit" class="btn" {{ keys('alt+s') }}>Save</button>
     {% endif %}
-    <a class="btn-outline" href="/frontdesk/patients">Cancel</a>
+    <a class="btn" data-variant="outline" href="/frontdesk/patients">Cancel</a>
   </div>
 </form>
 {% endblock %}

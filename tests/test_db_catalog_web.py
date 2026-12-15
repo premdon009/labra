@@ -115,6 +115,7 @@ def test_front_desk_sees_the_catalog_but_cannot_change_it(
 
 
 @pytest.mark.item("M14")
+@pytest.mark.item("W55")
 def test_every_catalog_screen_renders(seeded: Session, db_client: TestClient) -> None:
     _sign_in(db_client, "anil")
     assert "The catalog is empty." in db_client.get("/admin/catalog").text
@@ -152,7 +153,18 @@ def test_every_catalog_screen_renders(seeded: Session, db_client: TestClient) ->
     ):
         page = db_client.get(url)
         assert page.status_code == 200, (url, page.text)
-        assert 'class="btn-sm-ghost" href="' in page.text, url  # the manual link
+        assert 'class="btn" data-size="sm" data-variant="ghost" href="' in page.text, (
+            url
+        )  # the manual link
+    # The catalog's own menu is a row of buttons, the current one filled.
+    for url, current in [
+        ("/admin/catalog", "Tests"),
+        ("/admin/catalog/ranges", "Ranges to approve"),
+    ]:
+        text = db_client.get(url).text
+        assert '<nav class="form-actions" aria-label="Test catalog">' in text
+        assert f'<a class="btn" href="{url}" aria-current="page">{current}</a>' in text
+        assert "</a> ·" not in text
     assert "waiting for a signatory" in db_client.get("/admin/catalog").text
     assert db_client.get("/admin/catalog/tests/not-an-id").status_code == 404
     assert db_client.get(f"/admin/prices/visit/{lipid.id}").status_code == 404

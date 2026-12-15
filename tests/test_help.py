@@ -1,5 +1,6 @@
 """The user manual inside the app: each screen's help page, the contents and the PDF."""
 
+import base64
 import re
 import tomllib
 from io import BytesIO
@@ -118,6 +119,79 @@ def test_only_manual_pages_are_served(client: TestClient, name: str) -> None:
     assert client.get(f"/manual/{name}/").status_code == 404
 
 
+def _png(path: Path) -> bytes:
+    from PIL import Image
+
+    Image.new("RGB", (4, 3), "white").save(path)
+    return path.read_bytes()
+
+
+@pytest.mark.item("M25.5")
+def test_a_manual_picture_is_served_to_anyone(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "img").mkdir()
+    data = _png(tmp_path / "img" / "admin-catalog.png")
+    (tmp_path / "img" / "notes.txt").write_text("not a picture")
+    (tmp_path / "secret.png").write_bytes(data)
+    monkeypatch.setattr(service, "manual_dir", lambda: tmp_path)
+    response = client.get("/manual/img/admin-catalog.png")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    assert response.content == data
+    for name in ["notes.txt", "missing.png", "Admin-Catalog.png", "..%2Fsecret.png", "x.png.txt"]:
+        assert client.get(f"/manual/img/{name}").status_code == 404, name
+    assert service.image_path("../secret.png") is None
+
+
+@pytest.mark.item("M25.5")
+@pytest.mark.item("M25.6")
+def test_pictures_in_a_page_point_at_the_apps_picture_route() -> None:
+    _, html = service.render("manual/admin/catalog.md", "![The catalog](../img/admin-catalog.png)")
+    assert 'src="/manual/img/admin-catalog.png"' in html
+    _, html = service.render("runbooks/disk-full.md", "![x](../manual/img/admin-system.png)")
+    assert 'src="/manual/img/admin-system.png"' in html
+    # A picture outside the manual's img/ folder is left alone.
+    _, html = service.render("manual/admin/catalog.md", "![x](../../img/other.png)")
+    assert 'src="../../img/other.png"' in html
+    # A link to a picture, as the list of every screen has, opens it from the app too.
+    _, html = service.render("manual/screens.md", "[System](img/admin-system.png)")
+    assert 'href="/manual/img/admin-system.png"' in html
+
+
+IMAGE_REF = re.compile(r"!\[[^\]]*\]\(([^)\s]+\.png)\)")
+
+
+@pytest.mark.item("M25.5")
+def test_every_picture_named_in_the_manual_exists_and_every_picture_is_used() -> None:
+    manual = ROOT / "docs" / "manual"
+    named = set()
+    for page in manual.rglob("*.md"):
+        if page.name.startswith("_"):  # the page template, left out of the site
+            continue
+        for target in IMAGE_REF.findall(page.read_text()):
+            path = (page.parent / target).resolve()
+            assert path.is_file(), f"{page.relative_to(ROOT)}: {target}"
+            assert path.parent == manual / "img", f"{page.relative_to(ROOT)}: {target}"
+            assert service.IMAGE_NAME.fullmatch(path.name), path.name
+            named.add(path.name)
+    assert {p.name for p in (manual / "img").glob("*")} == named
+
+
+@pytest.mark.item("M25.5")
+def test_the_manual_pdf_carries_the_pictures_inside_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "img").mkdir()
+    data = _png(tmp_path / "img" / "admin-catalog.png")
+    monkeypatch.setattr(service, "manual_dir", lambda: tmp_path)
+    uri = service._data_uri("admin-catalog.png")
+    assert uri.startswith("data:image/png;base64,")
+    assert base64.b64decode(uri.split(",", 1)[1]) == data
+    # One that isn't there stays a link, which the PDF refuses and reports.
+    assert service._data_uri("missing.png") == "/manual/img/missing.png"
+
+
 @pytest.mark.item("M25.3")
 def test_the_help_button_and_alt_h_open_this_screens_page_inside_the_app(
     client: TestClient,
@@ -140,3 +214,7 @@ def test_the_manual_pdf_holds_every_page_and_fetches_nothing(client: TestClient)
     for page in service.pages().values():
         assert page.title in text, page.title
     assert "Restore from backup" in text
+    pictures = list((ROOT / "docs" / "manual" / "img").glob("*.png"))
+    assert pictures
+    reader = PdfReader(BytesIO(response.content))
+    assert sum(len(p.images) for p in reader.pages) >= len(pictures)

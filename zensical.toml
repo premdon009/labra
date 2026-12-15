@@ -23,6 +23,7 @@ nav = [
       "manual/getting-started/keyboard-shortcuts.md",
       "manual/getting-started/help.md",
       "manual/getting-started/a-day-at-the-lab.md",
+      "manual/screens.md",
     ] },
     { "Admin" = [
       "manual/admin/branches.md",
@@ -84,6 +85,7 @@ nav = [
     "dev/running-the-stack.md",
     "dev/runtimes.md",
     "dev/performance.md",
+    "dev/manual-screenshots.md",
     "dev/services.md",
     "dev/releasing.md",
     "dev/tooling-issues.md",

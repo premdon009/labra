@@ -31,7 +31,7 @@ Front desk staff, branch managers, technicians, signatories and administrators s
 
 ## Screenshot
 
-<!-- screenshot: frontdesk-patient-history.png (taken with the demo data) -->
+![Patient history with the demo data](../img/frontdesk-patient-history.png)
 
 ## Good to know
 

@@ -25,7 +25,7 @@ calculator and the number can't be mistyped.
 
 ## Screenshot
 
-<!-- screenshot: lab-calculated-values.png (taken with the demo data) -->
+![Calculated values with the demo data](../img/lab-calculated-values.png)
 
 ## Good to know
 

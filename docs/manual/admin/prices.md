@@ -36,7 +36,7 @@ again** on its row under **Branch prices in force**.
 
 ## Screenshot
 
-<!-- screenshot: admin-prices.png (taken with demo data) -->
+![Prices with the demo data](../img/admin-prices.png)
 
 ## Good to know
 

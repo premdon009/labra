@@ -15,8 +15,8 @@
       <td>{{ lab.nabl_cert_no }}</td>
       <td>{{ lab.contact_name }}</td>
       <td>{{ lab.phone }}</td>
-      <td>{% if lab.dpa_signed_on %}Signed {{ lab.dpa_signed_on.strftime('%d %b %Y') }}{% else %}<span class="badge-outline">Not signed</span>{% endif %}</td>
-      <td>{% if lab.is_active %}<span class="badge">Active</span>{% else %}<span class="badge-outline">Not in use</span>{% endif %}</td>
+      <td>{% if lab.dpa_signed_on %}Signed {{ lab.dpa_signed_on.strftime('%d %b %Y') }}{% else %}<span class="badge" data-variant="outline">Not signed</span>{% endif %}</td>
+      <td>{% if lab.is_active %}<span class="badge">Active</span>{% else %}<span class="badge" data-variant="outline">Not in use</span>{% endif %}</td>
       <td><a href="/admin/external-labs/{{ lab.id }}">Open</a></td>
     </tr>
     {% else %}

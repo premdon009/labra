@@ -63,6 +63,17 @@ def _approve(db: Session, platform: Platform, test: str) -> None:
         catalog.approve_range(db, meera, rng.id, rng.row_version)
 
 
+def _unapprove(db: Session, test: str) -> None:
+    """The demo catalog comes approved; put a test's ranges back to waiting for a signatory."""
+    for rng in db.scalars(
+        select(ReferenceRange)
+        .join(TestParameter, TestParameter.id == ReferenceRange.parameter_id)
+        .where(TestParameter.test_id == _test_id(db, test))
+    ):
+        rng.approved_by = rng.approved_at = None
+    db.flush()
+
+
 def _in_lab(
     db: Session, platform: Platform, code: str = "lipid", patient_id: uuid.UUID | None = None
 ) -> OrderTest:
@@ -173,6 +184,7 @@ def test_a_value_keeps_the_range_it_was_read_against(lab: Session, platform: Pla
 @pytest.mark.item("M11")
 def test_a_range_that_isnt_approved_gives_no_flag(db: Session, platform: Platform) -> None:
     seed(db, platform.identity, SEED_DAY, with_catalog=True)
+    _unapprove(db, "lipid")
     ordered = _in_lab(db, platform)
     assert _grid(db, ordered)["TC"].range_unapproved
 

@@ -2,7 +2,7 @@
 too, and the manual holds nothing private (it is the published documentation)."""
 
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 
 from labra import __version__
 from labra.core.errors import NotFoundError
@@ -26,6 +26,15 @@ def manual_pdf() -> Response:
         media_type="application/pdf",
         headers={"Content-Disposition": 'inline; filename="labra-manual.pdf"'},
     )
+
+
+@router.get("/img/{name}")
+def manual_image(name: str) -> Response:
+    """A screenshot in the manual. Not a screen of its own."""
+    path = service.image_path(name)
+    if path is None:
+        raise NotFoundError(f"no manual picture {name!r}")
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
 
 
 @router.get("/{name:path}/", response_class=HTMLResponse)

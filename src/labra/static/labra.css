@@ -27,18 +27,33 @@
 .manual code { font-size: 0.9em; background: var(--muted, #f3f4f6); padding: 0 0.2em; border-radius: 0.2rem; }
 .manual pre { background: var(--muted, #f3f4f6); padding: 0.6rem; overflow-x: auto; }
 .manual pre code { padding: 0; }
+.manual img { max-width: 100%; height: auto; border: 1px solid var(--border, #e5e7eb); border-radius: 0.3rem; }
 .manual table { border-collapse: collapse; display: block; overflow-x: auto; }
 .manual th, .manual td { border: 1px solid var(--border, #e5e7eb); padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
 .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
 .form-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+nav.form-actions { flex-wrap: wrap; margin-bottom: 0.75rem; }
 .field-error { color: var(--destructive, #b91c1c); font-size: 0.85rem; }
-.field-row { display: grid; gap: 0.4rem; }
+.field-row { display: grid; gap: 0.4rem; align-content: start; }
 .stack { display: flex; flex-direction: column; gap: 0.75rem; }
 .muted { opacity: 0.7; }
+/* Base type for the app's own pages. It sits in Basecoat's components layer, so Basecoat's
+   own component rules (an alert's title) still win, and :where() keeps any screen's rule here stronger. */
+@layer components {
+  :where(#content, .app-alone) h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.25; margin: 0 0 1rem; }
+  :where(#content, .app-alone) h2 { font-size: 1.15rem; font-weight: 600; line-height: 1.3; margin: 1.25rem 0 0.5rem; }
+  :where(#content, .app-alone) h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.4rem; }
+  :where(#content, .app-alone) dt { font-weight: 600; }
+  :where(#content, .app-alone) a:where(:not(.btn, .badge)) { text-decoration: underline; text-underline-offset: 0.15em; }
+}
+.field-row > .muted { font-size: 0.8rem; line-height: 1.25; }
 .pager { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
 @media (max-width: 48rem) { .app { grid-template-columns: 1fr; } .app-nav { border-right: 0; } }
 .table-scroll { overflow-x: auto; }
+.setting-rows td { white-space: normal; }
+.setting-rows td:last-child { width: 26rem; }
+.setting-rows :is(.input, .select) { width: 100%; max-width: 26rem; }
 .search-row { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin-bottom: 1rem; }
 .num { text-align: right; white-space: nowrap; }
 kbd { font-size: 0.75rem; opacity: 0.7; margin-left: 0.35rem; }
@@ -70,7 +85,8 @@ kbd { font-size: 0.75rem; opacity: 0.7; margin-left: 0.35rem; }
 .visit-foot > * { grid-column: span 2; min-width: 0; }
 .visit-foot > .wide { grid-column: span 4; }
 .visit-foot > .full { grid-column: 1 / -1; }
-.visit-foot .input:not([type=checkbox]), .visit-foot .select { width: 100%; }
+.visit-foot > .consent { grid-column: span 10; }
+.visit-foot .input:not([type=checkbox], [type=radio]), .visit-foot .select { width: 100%; }
 .picker { width: min(32rem, 92vw); padding: 1rem; border-radius: 0.5rem; }
 @media (max-width: 64rem) { .visit-grid { grid-template-columns: 1fr; } }
 @media print { .app-nav, .app-top, .app-foot, .no-print { display: none !important; } .app { display: block; } }

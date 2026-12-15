@@ -6,13 +6,13 @@
 {% if bill.status == 'cancelled' %}
 <p>This bill is already cancelled. <a href="/frontdesk/visits/{{ bill.visit_id }}">Back to the visit</a></p>
 {% elif blocked %}
-<div class="alert-destructive" role="alert">
+<div class="alert" data-variant="destructive" role="alert">
   <h2>This bill can't be cancelled</h2>
   <p>One of its tests was already sent to an outside lab or has a result.</p>
 </div>
 <p><a href="/frontdesk/visits/{{ bill.visit_id }}">Back to the visit</a></p>
 {% else %}
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Not cancelled. Please correct the highlighted fields.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Not cancelled. Please correct the highlighted fields.</h2></div>{% endif %}
 <div class="alert" role="note">
   <h2>Cancelling can't be undone</h2>
   <p>The bill for {{ bill.recipient_name }} ({{ bill.net|money(fmt) }}) and its visit are cancelled, with the tests and any samples not yet in the lab.
@@ -37,8 +37,8 @@
   <label class="label"><input class="input" type="checkbox" name="confirm" value="yes" {% if errors.get('confirm') %}aria-invalid="true"{% endif %}> Yes, cancel this bill{% if bill.paid %} and record the refund{% endif %}</label>
   {% if errors.get('confirm') %}<p class="field-error">{{ errors.confirm }}</p>{% endif %}
   <div class="form-actions">
-    <button type="submit" class="btn-destructive">Cancel the bill</button>
-    <a class="btn-outline" href="/frontdesk/visits/{{ bill.visit_id }}">Keep the bill</a>
+    <button type="submit" class="btn" data-variant="destructive">Cancel the bill</button>
+    <a class="btn" data-variant="outline" href="/frontdesk/visits/{{ bill.visit_id }}">Keep the bill</a>
   </div>
 </form>
 {% endif %}

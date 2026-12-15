@@ -274,7 +274,9 @@ def test_the_system_page_shows_everything_an_admin_checks(
     assert "Not checked." in html
     assert "usb: no repository at /backup/usb" in html
     assert "Audit log intact: 12 rows checked." in html
-    assert html.count("badge-destructive") == 4  # disk, failed backup, never: drill, disk check
+    assert (
+        html.count('class="badge" data-variant="destructive"') == 4
+    )  # disk, failed backup, never: drill, disk check
     assert "need attention" in html
 
 

@@ -28,7 +28,7 @@ which tests are on the copy.
 
 ## Screenshot
 
-<!-- screenshot: reports-options.png (taken with the demo data) -->
+![Report options with the demo data](../img/reports-options.png)
 
 ## Good to know
 

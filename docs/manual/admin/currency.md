@@ -25,7 +25,7 @@ can't open it.
 
 ## Screenshot
 
-<!-- screenshot: admin-currency.png (taken with the demo data) -->
+![Currency with the demo data](../img/admin-currency.png)
 
 ## Good to know
 

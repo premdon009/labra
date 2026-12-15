@@ -4,7 +4,7 @@
 {% block title %}{{ 'Edit referrer' if editing else 'Add referrer' }}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>{{ 'Edit ' ~ referrer.name if editing else 'Add referrer' }}</h1></div>
-{% if errors %}<div class="alert-destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
+{% if errors %}<div class="alert" data-variant="destructive" role="alert"><h2>Please correct the highlighted fields.</h2></div>{% endif %}
 <form method="post" action="/frontdesk/referrers">
   {{ csrf(csrf_token) }}
   <input type="hidden" name="referrer_id" value="{{ referrer.id if editing else '' }}">
@@ -27,7 +27,7 @@
   {% if editing %}<p>{{ checkbox('is_active', 'Still refers patients', referrer.is_active) }}</p>{% endif %}
   <div class="form-actions">
     <button type="submit" class="btn" {{ keys('alt+s') }}>Save</button>
-    <a class="btn-outline" href="/frontdesk/referrers">Cancel</a>
+    <a class="btn" data-variant="outline" href="/frontdesk/referrers">Cancel</a>
   </div>
 </form>
 {% endblock %}

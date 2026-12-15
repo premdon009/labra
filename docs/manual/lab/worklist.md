@@ -27,7 +27,7 @@ see it.
 
 ## Screenshot
 
-<!-- screenshot: lab-worklist.png (taken with the demo data) -->
+![Lab worklist with the demo data](../img/lab-worklist.png)
 
 ## Good to know
 

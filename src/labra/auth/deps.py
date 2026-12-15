@@ -12,6 +12,7 @@ from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request
+from fastapi.dependencies.models import Dependant
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
@@ -33,6 +34,7 @@ PUBLIC_PATHS = frozenset(
         "/v/{token}",
         "/manual/",
         "/manual/labra-manual.pdf",
+        "/manual/img/{name}",
         "/manual/{name:path}/",
     }
 )
@@ -103,6 +105,20 @@ def require(permission: str) -> Callable[..., Principal]:
 
     check.__guard__ = permission  # type: ignore[attr-defined]
     return check
+
+
+def route_guards(dependant: Dependant) -> set[str]:
+    """The guards a route's dependencies name, at any depth: `signed_in` and the
+    permissions given to `require`."""
+    found = set()
+    stack = list(dependant.dependencies)
+    while stack:
+        dep = stack.pop()
+        guard = getattr(dep.call, "__guard__", None)
+        if guard:
+            found.add(guard)
+        stack.extend(dep.dependencies)
+    return found
 
 
 def tokens_match(expected: str | None, submitted: str | None) -> bool:

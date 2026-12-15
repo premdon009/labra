@@ -19,7 +19,7 @@
     {% endfor %}
 
   </select>
-  <button type="submit" class="btn-outline">Show</button>
+  <button type="submit" class="btn" data-variant="outline">Show</button>
 </form>
 
 <table class="table">
@@ -30,7 +30,7 @@
 
     <tr>
       <td>{{ r.code }}</td>
-      <td>{{ r.name }}{% if not r.is_active %} <span class="badge-outline">Not in use</span>{% endif %}</td>
+      <td>{{ r.name }}{% if not r.is_active %} <span class="badge" data-variant="outline">Not in use</span>{% endif %}</td>
       <td>{{ 'Package' if r.item_type == 'package' else 'Test' }}</td>
       <td>{{ r.lab_price if r.lab_price is not none else 'No price' }}</td>
 

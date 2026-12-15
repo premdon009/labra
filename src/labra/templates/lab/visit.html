@@ -12,7 +12,7 @@
     {% if principal.can('report.release', principal.branch_id) and sheet.blocks|selectattr('status', 'in', ['verified', 'released'])|list %}
     <a class="btn" href="/reports/visits/{{ sheet.visit_id }}">Report</a>
     {% endif %}
-    <a class="btn-outline" href="/lab/worklist">Back to the worklist</a>
+    <a class="btn" data-variant="outline" href="/lab/worklist">Back to the worklist</a>
   </div>
 </div>
 {% if sheet.sharing_consent_missing and sheet.blocks|selectattr('choices')|list %}
@@ -21,7 +21,7 @@
   <p>This patient hasn't agreed to their details going to an outside lab. Ask them before a test is sent out, then record it here. You can still move a test.</p>
   <form method="post" action="/lab/visits/{{ sheet.visit_id }}/sharing-consent">
     {{ csrf(csrf_token) }}
-    <button type="submit" class="btn-sm-outline">Record consent</button>
+    <button type="submit" class="btn" data-size="sm" data-variant="outline">Record consent</button>
   </form>
 </div>
 {% endif %}
@@ -39,7 +39,7 @@
     </select>
     <label for="why-{{ block.order_test_id }}">Reason (optional)</label>
     <input class="input" type="text" id="why-{{ block.order_test_id }}" name="reason" maxlength="200" autocomplete="off">
-    <button type="submit" class="btn-sm-outline">Move the test</button>
+    <button type="submit" class="btn" data-size="sm" data-variant="outline">Move the test</button>
   </form>
   {% endif %}
   {% if block.sample %}
@@ -49,7 +49,7 @@
     <input type="hidden" name="order_test_id" value="{{ block.order_test_id }}">
     <label for="rm-{{ block.order_test_id }}">Sample {{ block.sample.sample_no }} remarks</label>
     <input class="input" type="text" id="rm-{{ block.order_test_id }}" name="remarks" value="{{ block.sample.remarks }}" maxlength="300" autocomplete="off" placeholder="For example: mildly haemolysed">
-    <button type="submit" class="btn-sm-outline">Save remarks</button>
+    <button type="submit" class="btn" data-size="sm" data-variant="outline">Save remarks</button>
   </form>
   {% elif block.sample.remarks %}
   <p class="muted">Sample {{ block.sample.sample_no }}: {{ block.sample.remarks }}</p>
@@ -64,7 +64,7 @@
       <option value="{{ '' if m.is_default else m.id }}"{% if m.id == block.method_id or (m.is_default and not block.method_id) %} selected{% endif %}>{{ m.name }}{% if m.is_default %} (usual){% endif %}</option>
       {% endfor %}
     </select>
-    <button type="submit" class="btn-sm-outline">Use this method</button>
+    <button type="submit" class="btn" data-size="sm" data-variant="outline">Use this method</button>
   </form>
   {% elif block.method_id %}
   {% for m in block.methods if m.id == block.method_id %}<p class="muted">Method: {{ m.name }}</p>{% endfor %}
@@ -108,7 +108,7 @@
     </fieldset>
     <label for="pdf-{{ group.lab_id }}">Result PDF</label>
     <input class="input" type="file" id="pdf-{{ group.lab_id }}" name="file" accept="application/pdf,.pdf" required>
-    <button type="submit" class="btn-sm">Attach the PDF</button>
+    <button type="submit" class="btn" data-size="sm">Attach the PDF</button>
   </form>
   {% endif %}
   {% endfor %}

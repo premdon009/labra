@@ -40,7 +40,7 @@ signatories can open the screen and make copies, but don't see the hand-over for
 
 ## Screenshot
 
-<!-- screenshot: reports-delivery.png (taken with the demo data) -->
+![Handing over reports with the demo data](../img/reports-delivery.png)
 
 ## The log
 

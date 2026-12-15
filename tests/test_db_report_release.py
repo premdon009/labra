@@ -32,7 +32,7 @@ from labra.results.models import OrderTestEvent
 from labra.visits.models import OrderTest, Visit
 from tests import test_db_report_content as content
 from tests.frontdesk import as_user, post, sign_in
-from tests.test_db_lab_entry import _approve, _enter
+from tests.test_db_lab_entry import _approve, _enter, _unapprove
 from tests.test_db_report_content import _day, _ordered, _pages, _received, _sign
 
 lab = content.lab
@@ -48,9 +48,11 @@ def _release(db: Session, platform: Platform, visit: Visit, username: str = "mee
 
 
 def _tsh(db: Session, platform: Platform, visit: Visit, approved: bool = True) -> OrderTest:
-    """The visit's TSH resulted and signed off; its range approved first if asked."""
+    """The visit's TSH resulted and signed off; its range approved first, or else waiting."""
     if approved:
         _approve(db, platform, "tsh")
+    else:
+        _unapprove(db, "tsh")
     tsh = _ordered(db, visit, "tsh")
     _enter(db, platform, tsh, test="tsh", TSH="2.1")
     _sign(db, platform, tsh)

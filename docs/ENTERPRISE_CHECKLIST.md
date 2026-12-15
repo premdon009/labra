@@ -114,7 +114,7 @@ CI enforces the items marked *(CI)*. The release checklist (section M) links bac
 
 ## L. Documentation and training
 - [ ] **P** `EC-L01` Install guide for the old laptop (OS → Docker → Labra → backup setup), tested by someone other than the author
-- [ ] **P** `EC-L02` User manual (§13a) covering every minimal-version screen, screenshots generated from synthetic data; screen-registry and staleness gates green *(CI)*
+- [x] **P** `EC-L02` User manual (§13a) covering every minimal-version screen, screenshots generated from synthetic data; screen-registry and staleness gates green *(CI)*
 - [x] **P** `EC-L03` Runbooks: restore from backup, laptop dead, internet down at a branch, forgotten admin password, certificate/Tunnel renewal, disk full
 - [ ] **1** `EC-L04` Docs site (Zensical, §19.3), architecture + ADRs, API reference, contributor guide
 - [ ] **1** `EC-L05` Training checklist for new staff; one-page quick-reference cards per role

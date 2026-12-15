@@ -28,7 +28,7 @@ area you can use.
 
 ## Screenshot
 
-<!-- screenshot: getting-started-screen-layout.png (taken with the demo data) -->
+![Screen layout with the demo data](../img/getting-started-screen-layout.png)
 
 ## Good to know
 

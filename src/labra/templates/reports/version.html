@@ -5,21 +5,21 @@
 <div class="page-head">
   <h1>Report {{ s.report.report_no }} v{{ s.report.version }} <span class="muted">{{ s.patient.full_name }} · {{ s.visit.visit_no }}</span></h1>
   <div class="form-actions">
-    <a class="btn-outline" href="/reports/patients/{{ s.patient.id }}">Patient history</a>
-    <a class="btn-outline" href="/reports">Back to reports</a>
+    <a class="btn" data-variant="outline" href="/reports/patients/{{ s.patient.id }}">Patient history</a>
+    <a class="btn" data-variant="outline" href="/reports">Back to reports</a>
   </div>
 </div>
 <p>
-  {% if s.report.status == 'released' %}<span class="badge">Current</span>{% else %}<span class="badge-outline">Superseded</span> <a href="/reports/{{ s.current.id }}">Open v{{ s.current.version }}, the version in force</a>{% endif %}
-  {% if s.report.is_partial %}<span class="badge-outline">Partial</span>{% endif %}
-  {% if s.report.amendment_reason %}<span class="badge-outline">Amended</span>{% endif %}
+  {% if s.report.status == 'released' %}<span class="badge">Current</span>{% else %}<span class="badge" data-variant="outline">Superseded</span> <a href="/reports/{{ s.current.id }}">Open v{{ s.current.version }}, the version in force</a>{% endif %}
+  {% if s.report.is_partial %}<span class="badge" data-variant="outline">Partial</span>{% endif %}
+  {% if s.report.amendment_reason %}<span class="badge" data-variant="outline">Amended</span>{% endif %}
   <span class="muted">Released {{ s.report.released_at|local_time }}</span>
 </p>
 {% if s.due > 0 %}
-<div class="alert-destructive" role="alert"><p><strong>Due {{ s.due|money(fmt) }} on the bill.</strong> You can still print or hand over the report: tick the box to go ahead.</p></div>
+<div class="alert" data-variant="destructive" role="alert"><p><strong>Due {{ s.due|money(fmt) }} on the bill.</strong> You can still print or hand over the report: tick the box to go ahead.</p></div>
 {% endif %}
 {% if errors.get('dues') and form is none %}
-<div class="alert-destructive" role="alert"><p>{{ errors.dues }}</p></div>
+<div class="alert" data-variant="destructive" role="alert"><p>{{ errors.dues }}</p></div>
 {% endif %}
 
 <form method="get" action="/reports/{{ s.report.id }}/pdf" target="_blank" rel="noopener" class="stack" aria-labelledby="h-copy">
@@ -46,7 +46,7 @@
   {% endif %}
   <div class="form-actions">
     <button type="submit" class="btn" name="output" value="{{ print_mode }}">PDF to print</button>
-    <button type="submit" class="btn-outline" name="output" value="digital">PDF to send</button>
+    <button type="submit" class="btn" data-variant="outline" name="output" value="digital">PDF to send</button>
   </div>
 </form>
 
