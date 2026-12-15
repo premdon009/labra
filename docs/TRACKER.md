@@ -33,7 +33,7 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 3. **Release gate:** the pilot tag can't be created while any `W`, `M` or gate-P `EC` item is still open. The script checks this. A pilot candidate (`v0.1.0rcN`) skips W09, W11, W12 and EC-G02, which can only close on or after it (W47).
 4. **Later, mirror to GitHub Issues + Projects (X34).** While it's a one-person project, the markdown table is faster, works offline and gets reviewed in PRs. When outside contributors arrive, open one issue per open ID (e.g. `[X15] Culture & sensitivity`) on a Projects board, and decide in an ADR whether the issues or this file is the source of truth. Not now.
 
-**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 12/32 · Checklist gate P 53/61 · gate 1 0/31
+**Progress** (maintained by the script): Work 48/55 · Minimal 44/44 · After pilot (P2) 12/34 · Checklist gate P 53/61 · gate 1 0/31
 
 **Gate `P2`** (owner, 2026-10-08, pilot-first cut, §18.2): the item is part of the minimal version but is built in the first release *after* the pilot. The pilot tag is checked against gate `P` only. `P2` items must be done before the first tagged release after the pilot.
 
@@ -116,6 +116,8 @@ Every feature, work item and checklist item has a **permanent ID**. This table i
 | W72 | `scripts/ci_local.sh` appends each full run's stage times to a ledger outside the repo, so a slow drift shows over weeks | P2 | todo | |
 | W73 | Where development time goes, measured and cut: the slowest tests and fixture setup (testcontainers, the browser start), which portability rows a change needs, image-build cache reuse and Kaniko's rebuild check, stack start-up, GitHub job steps. A report in `docs/dev/ci.md` gives each cut's measured saving; each cut gets its own row, and nothing a gate depends on is dropped | P2 | todo | |
 | W74 | A web vitals check for the app and the docs site, in the existing Playwright Chromium at 1366 × 657 with a CPU slowdown and a branch-link network profile: LCP, CLS and event timing (for INP) on the main screens and the local docs build; a screen over Google's "good" lines (LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms) fails an e2e test | P2 | todo | |
+| W75 | The portability run's builders row retries the docker builder's base-image pulls as W60 does Kaniko's: on 2026-12-15 ghcr.io answered "not found" for the pinned uv image on docker's first build though the rebuild pulled it, and the row counts only the first build | P2 | todo | |
+| W76 | The nerdctl portability row starts its stack every time: on 2026-12-15 it failed twice in a row because the CNI portmap plugin raced to create its iptables chain when the proxy started ("CHAIN_USER_ADD failed (File exists)"), though it had passed that morning with nothing in deploy or scripts changed | P2 | todo | |
 | ~~M01~~ | ~~Login and roles~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.1~~ | ~~Permission switches per role (`role_permission`)~~ | P | done | 2026-10-09 · 635a0db |
 | ~~M01.2~~ | ~~Staff without login (collected/delivered by)~~ | P | done | 2026-10-09 · 635a0db |
